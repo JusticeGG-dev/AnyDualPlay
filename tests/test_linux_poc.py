@@ -98,7 +98,15 @@ class LinuxProofOfConcept(unittest.TestCase):
         self.addCleanup(recovered.stop)
         recovered.start()
         self.key(recovered, 1)
-        recovered.stop()
+        os.kill(recovered.server.pid, signal.SIGKILL)
+        wait_for(recovered.reap)
+        self.assertTrue(all(p.poll() is not None for p in recovered.children))
+        self.key(b, 12)
+        revoked = Session("alpha", self.budgets, self.root / "revoked", self.probe)
+        self.addCleanup(revoked.stop)
+        revoked.start()
+        revoked.stop()
+        self.key(b, 13)
         b.stop()  # local revocation: routing disabled, processes reaped, cookie removed
         b.stop()  # idempotent
         with self.assertRaises(RuntimeError):
@@ -129,3 +137,12 @@ class LinuxProofOfConcept(unittest.TestCase):
         self.assertEqual(dict(self.budgets.snapshot()), {})
         self.assertTrue(all(p.poll() is not None for p in s.children))
         self.assertFalse((s.directory / "authority").exists())
+
+    def test_address_space_limit_is_enforced(self):
+        # An actual excessive allocation must fail in the bounded child process.
+        result = subprocess.run([
+            __import__("sys").executable, "platforms/linux/poc/limited_exec.py", "64",
+            __import__("sys").executable, "-c",
+            "try:\n bytearray(256 * 1024**2)\nexcept MemoryError:\n raise SystemExit(42)"],
+            capture_output=True, timeout=5)
+        self.assertEqual(result.returncode, 42, result.stderr.decode())
