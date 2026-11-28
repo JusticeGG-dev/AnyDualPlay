@@ -2,7 +2,7 @@
   "review_date": "2026-11-28",
   "phase": 1,
   "status": "incomplete",
-  "phase_2_authorized": false,
+  "phase_2_authorized": true,
   "missions": [
     {
       "id": "M001",
@@ -157,5 +157,6 @@
         }
       ]
     }
-  ]
+  ],
+  "authorization_record": "../phase-2/authorization.json"
 }

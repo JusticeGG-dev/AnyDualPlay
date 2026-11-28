@@ -1,3 +1,7 @@
+> Historical Phase 1 snapshot below. Subsequent owner authorization permits Phase 2
+> without claiming Phase 1 complete. M001 remains partial; pending physical/media
+> criteria are mandatory feature/v0.1 gates. See the [current report](../phase-2/report.md).
+
 # Phase 1 acceptance report — 2026-11-28
 
 **Five declared mission deliverables are accepted; M001 remains partial. Phase 1

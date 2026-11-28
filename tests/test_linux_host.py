@@ -232,3 +232,70 @@ class LinuxHostProofOfConcept(unittest.TestCase):
             child.stderr.close()
             if self.manager.closed:
                 self.manager = HostController(self.token, self.stage, self.probe)
+
+    def test_phase2_engine_real_backend_routes_saves_and_cleanup(self):
+        from dataclasses import replace
+        import hashlib
+        from core.engine import SessionEngine, UnsupportedCapability
+        from core.saves import SaveStore
+        from platforms.linux.host.backend import LinuxHostBackend
+        backend = LinuxHostBackend(self.manager)
+        engine = SessionEngine(backend, Budget(40, 512, 0))
+        self.addCleanup(engine.close)
+        a = engine.start('owner-a', required=('input', 'video', 'user', 'cpu', 'ram'))
+        b = engine.start('owner-b')
+        groups = {name: self.group(name) for name in ('alpha', 'beta')}
+        before_a = engine.frame(a)['payload']
+        before_b = engine.frame(b)['payload']
+        self.assertTrue(before_a.startswith(b'\x89PNG'))
+        self.assertNotEqual(before_a, before_b)
+        trials = []
+        for sequence in range(1, 11):
+            for target, peer in ((a, b), (b, a)):
+                original = engine.frame(target)['payload']
+                peer_frame = engine.frame(peer)['payload']
+                self.assertEqual(engine.send_key(target), sequence)
+                current = engine.frame(target)['payload']
+                self.assertNotEqual(current, original)
+                self.assertEqual(engine.frame(peer)['payload'], peer_frame)
+                trials.append({'target': backend.slots[target.session_id], 'sequence': sequence,
+                               'png_sha256': hashlib.sha256(current).hexdigest(), 'peer_unchanged': True})
+        with self.assertRaises(PermissionError):
+            engine.send_key(replace(a, session_id=b.session_id))
+        with self.assertRaises(UnsupportedCapability):
+            engine.start('owner-c', required=('gpu',))
+        routes = engine.routes
+        routes.bind(a, 'virtual:pad-a', 'input')
+        routes.bind(b, 'virtual:pad-b', 'input')
+        self.assertEqual(routes.key(a, 'virtual:pad-a'), 11)
+        with self.assertRaises(PermissionError):
+            routes.key(b, 'virtual:pad-a')
+        for access, port, pcm in ((a, 'virtual:audio-a', b'\x01\x00\x02\x00'),
+                                 (b, 'virtual:audio-b', b'\x03\x00\x04\x00')):
+            routes.bind(access, port, 'pcm')
+            routes.push_pcm(access, port, pcm)
+            self.assertEqual(routes.pop_pcm(access, port), pcm)
+        with tempfile.TemporaryDirectory() as temp:
+            store = SaveStore(engine, Path(temp) / 'saves')
+            store.write(a, '0', b'owned-game-state-a')
+            store.write(b, '0', b'owned-game-state-b')
+            self.assertEqual(store.read(a, '0'), b'owned-game-state-a')
+            self.assertEqual(store.read(b, '0'), b'owned-game-state-b')
+            engine.stop(a)
+            with self.assertRaises(PermissionError):
+                engine.frame(a)
+            self.assertEqual(engine.send_key(b), 11)
+            a2 = engine.start('owner-a')
+            self.assertEqual(store.read(a2, '0'), b'owned-game-state-a')
+        engine.close()
+        self.assertFalse(engine.budgets.snapshot())
+        self.assertFalse(self.manager.budgets.snapshot())
+        self.assertFalse(backend.slots)
+        self.assertFalse(routes.ports)
+        self.assertTrue(all(not group.exists() for group in groups.values()))
+        self.records['tests']['phase2_engine'] = {
+            'backend': 'real-systemd-owned-X11', 'trials': trials,
+            'forged_capability_denied': True, 'physical_gpu_request_denied': True,
+            'virtual_input_separate': True, 'software_pcm_separate': True,
+            'physical_audio_validated': False, 'physical_input_validated': False,
+            'owner_save_persistence': True, 'all_reservations_and_routes_released': True}

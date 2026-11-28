@@ -1,0 +1,88 @@
+{
+  "phase": 2,
+  "status": "partial",
+  "phase_3_authorized": false,
+  "report": "report.md",
+  "missions": [
+    {
+      "id": "M007",
+      "name": "Universal session engine",
+      "status": "partial",
+      "scope": "Platform-neutral backend protocol, serialized admission, capability authorization, lifecycle/reap/cleanup retries. Actual backend is Linux with two owned workloads; no universal platform/app support.",
+      "issue": 26,
+      "url": "https://github.com/JusticeGG-dev/AnyDualPlay/issues/26"
+    },
+    {
+      "id": "M008",
+      "name": "Independent process management",
+      "status": "partial",
+      "scope": "Existing systemd supervisor reused through the engine. Real distinct processes, peer survival, failure/restart and cgroup teardown tested. Arbitrary game/application launch remains outside the owned-workload backend.",
+      "issue": 27,
+      "url": "https://github.com/JusticeGG-dev/AnyDualPlay/issues/27"
+    },
+    {
+      "id": "M009",
+      "name": "User isolation",
+      "status": "partial",
+      "scope": "Local owner capabilities deny forged/cross-session routes; existing DynamicUser file/signal denial retained. No remote authentication, persistent OS-account provisioning or hostile-code isolation claim.",
+      "issue": 28,
+      "url": "https://github.com/JusticeGG-dev/AnyDualPlay/issues/28"
+    },
+    {
+      "id": "M010",
+      "name": "CPU management",
+      "status": "partial",
+      "scope": "Admission uses percent of one CPU; existing aggregate per-session CPUQuota/throttling and contention tests reused. No GPU/host-wide performance claim or live quota tuning interface.",
+      "issue": 29,
+      "url": "https://github.com/JusticeGG-dev/AnyDualPlay/issues/29"
+    },
+    {
+      "id": "M011",
+      "name": "GPU management",
+      "status": "blocked",
+      "scope": "No authorized Linux GPU/driver/encoder path is available. GPU/encoder requests fail closed before allocation. A bookkeeping/simulated GPU does not satisfy hardware acceptance.",
+      "issue": 30,
+      "url": "https://github.com/JusticeGG-dev/AnyDualPlay/issues/30"
+    },
+    {
+      "id": "M012",
+      "name": "RAM management",
+      "status": "partial",
+      "scope": "Existing aggregate MemoryHigh/MemoryMax/swap/task controls and deliberate disposable-host OOM/recovery reused through engine admission. No live memory resizing or physical-host capacity guarantee.",
+      "issue": 31,
+      "url": "https://github.com/JusticeGG-dev/AnyDualPlay/issues/31"
+    },
+    {
+      "id": "M013",
+      "name": "Controller and peripheral separation",
+      "status": "partial",
+      "scope": "Exclusive virtual endpoint assignment routes actual XTEST input to owned Linux workloads and revokes on teardown. Physical device enumeration/exclusive ownership/hotplug and adapters remain blocked.",
+      "issue": 32,
+      "url": "https://github.com/JusticeGG-dev/AnyDualPlay/issues/32"
+    },
+    {
+      "id": "M014",
+      "name": "Audio separation",
+      "status": "partial",
+      "scope": "Owner-bound 48kHz signed-16 stereo PCM queues have fixed payload/queue bounds and explicit backpressure; software-only loopback verified. No capture/playback backend, physical audio or synchronization measurement.",
+      "issue": 33,
+      "url": "https://github.com/JusticeGG-dev/AnyDualPlay/issues/33"
+    },
+    {
+      "id": "M015",
+      "name": "Video separation",
+      "status": "partial",
+      "scope": "Actual owned per-session X11 pixels become bounded PNGs with session identity and increasing frame sequence; 20 direction/peer checks. No codec, network stream, decoder, physical scanout or glass-to-glass acceptance.",
+      "issue": 34,
+      "url": "https://github.com/JusticeGG-dev/AnyDualPlay/issues/34"
+    },
+    {
+      "id": "M016",
+      "name": "Save management",
+      "status": "partial",
+      "scope": "Private owner-separated slots, 1MiB/8-slot limits, atomic replace+fsync, no-follow file access, rollback and persistence across session restart. No third-party game format/mount/migration/cloud compatibility.",
+      "issue": 35,
+      "url": "https://github.com/JusticeGG-dev/AnyDualPlay/issues/35"
+    }
+  ]
+}

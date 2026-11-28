@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Guard against claiming blocked work or starting the unapproved next phase."""
+"""Preserve partial work and require explicit evidence of next-phase authorization."""
 import copy
 import json
 from pathlib import Path
@@ -9,7 +9,12 @@ LEDGER = Path('docs/phase-1/acceptance.json')
 
 
 def validate(ledger):
-    assert ledger['phase'] == 1 and ledger['phase_2_authorized'] is False
+    assert ledger['phase'] == 1 and type(ledger['phase_2_authorized']) is bool
+    if ledger['phase_2_authorized']:
+        record = json.loads((LEDGER.parent / ledger['authorization_record']).read_text())
+        assert record['phase_2_authorized'] is True
+        assert record.get('phase_3_authorized') is False
+        assert record['missions'] == [f'M{n:03}' for n in range(7, 17)]
     assert [mission['id'] for mission in ledger['missions']] == [f'M{n:03}' for n in range(1, 7)]
     for mission in ledger['missions']:
         assert mission['status'] in ('complete', 'partial', 'blocked')
@@ -40,5 +45,6 @@ class Phase1AcceptanceTests(unittest.TestCase):
     def test_phase2_cannot_be_silently_authorized(self):
         ledger = copy.deepcopy(self.ledger)
         ledger['phase_2_authorized'] = True
+        ledger['authorization_record'] = '../phase-1/acceptance.json'
         with self.assertRaises(AssertionError):
             validate(ledger)

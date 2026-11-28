@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-28",
+  "actor": "repository owner via explicit task instruction",
+  "phase_2_authorized": true,
+  "phase_3_authorized": false,
+  "missions": [
+    "M007",
+    "M008",
+    "M009",
+    "M010",
+    "M011",
+    "M012",
+    "M013",
+    "M014",
+    "M015",
+    "M016"
+  ],
+  "scope": "Functional implementation reusing existing code; hardware-blocked independent work may continue.",
+  "constraints": [
+    "no expenses",
+    "no important private Debian host",
+    "no console changes",
+    "no Mac overload"
+  ],
+  "m001_status": "partial",
+  "pending_m001_criteria_preserved": true,
+  "pending_m001_gates": "Mandatory for accepting corresponding functionality and releasing v0.1; not a reason to claim Phase 1 complete."
+}
