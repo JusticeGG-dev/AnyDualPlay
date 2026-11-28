@@ -1,0 +1,65 @@
+{
+  "phase_2_authorized": true,
+  "phase_3_authorized": false,
+  "m001_status": "partial",
+  "criteria": {
+    "local_engine": {
+      "result": "pending",
+      "evidence": null
+    },
+    "physical_interactive_routes": {
+      "result": "blocked",
+      "evidence": "docs/phase-1/m001-linux.md"
+    },
+    "gpu_hardware_enforcement": {
+      "result": "blocked",
+      "evidence": null
+    },
+    "physical_controller_ownership": {
+      "result": "blocked",
+      "evidence": null
+    },
+    "physical_audio_and_sync": {
+      "result": "blocked",
+      "evidence": null
+    },
+    "end_to_end_video_measurements": {
+      "result": "pending",
+      "evidence": null
+    },
+    "game_save_integration": {
+      "result": "pending",
+      "evidence": null
+    }
+  },
+  "features": {
+    "sessions": [
+      "local_engine",
+      "physical_interactive_routes"
+    ],
+    "gpu": [
+      "gpu_hardware_enforcement"
+    ],
+    "peripherals": [
+      "physical_controller_ownership"
+    ],
+    "audio": [
+      "physical_audio_and_sync"
+    ],
+    "video": [
+      "end_to_end_video_measurements"
+    ],
+    "saves": [
+      "game_save_integration"
+    ],
+    "v0.1": [
+      "local_engine",
+      "physical_interactive_routes",
+      "gpu_hardware_enforcement",
+      "physical_controller_ownership",
+      "physical_audio_and_sync",
+      "end_to_end_video_measurements",
+      "game_save_integration"
+    ]
+  }
+}

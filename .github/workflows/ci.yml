@@ -89,6 +89,17 @@ jobs:
           dpkg-query -W > work/linux-host-evidence/packages.txt
           sudo env ANYDUALPLAY_HOST_POC=1 ANYDUALPLAY_LINUX_POC=1 python3 -m unittest discover -s tests -v
           python3 tests/check_repository.py
+          sudo python3 -m platforms.linux.host.demo --output work/phase2-engine-evidence --source-revision "$(git rev-parse HEAD)"
+      - name: Retain Phase 2 engine evidence
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase2-engine-evidence
+          path: |
+            work/phase2-engine-evidence/result.json
+            work/phase2-engine-evidence/*.png
+          retention-days: 14
+          if-no-files-found: error
       - name: Retain sanitized host experiment evidence
         if: success()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
