@@ -79,6 +79,9 @@ def main():
                     for _ in range(5):
                         if os.fork() == 0:
                             data_block = bytearray(72 * 1024**2)
+                            # calloc/mmap can remain backed by shared zero pages until written.
+                            for offset in range(0, len(data_block), 4096):
+                                data_block[offset] = 1
                             time.sleep(8)
                             os._exit(bool(data_block) - 1)
                     result['pressure_started'] = True

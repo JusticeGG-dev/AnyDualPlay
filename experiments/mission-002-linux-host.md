@@ -66,7 +66,10 @@ Local availability: macOS cannot validate systemd. An existing Docker Linux engi
 was inspected using a new disposable container with networking disabled; PID 1 was
 `sh` and the cgroup filesystem was read-only. That is not a delegated systemd host.
 No changes were made to its other containers, images or host cgroup settings.
-No authorized interactive Linux desktop/controller has been identified.
+The user confirmed macOS only and an important private Debian server accessible
+by SSH. No SSH endpoint/credentials were supplied and no connection was attempted.
+Stress/service-failure testing stays on disposable CI; SSH alone would not validate
+physical displays/controllers. No authorized interactive Linux desktop is available.
 
 ## Predefined acceptance
 
@@ -78,7 +81,7 @@ No authorized interactive Linux desktop/controller has been identified.
 - Two bounded eight-second CPU burners cause increasing nr_throttled; over a
   predefined two-second observation window each uses positive CPU time and less
   than 65% of one core (generous scheduling/period allowance, not a latency target).
-- Five owned child allocations of 72 MiB trigger actual aggregate OOM, preserve
+- Five owned child allocations of 72 MiB, explicitly written page by page, trigger actual aggregate OOM, preserve
   the peer, and permit fresh-session recovery. Record systemd Result=oom-kill.
 - Killing/revoking one unit removes its cgroup, private runtime and setsid child;
   the other remains usable; reservations clear only after confirmed stop.
@@ -121,3 +124,13 @@ output. No purchase or PS5 work is authorized by this experiment.
 Next proposed mission: transport authorization/lifecycle design (#2/#9), while
 keeping physical Linux validation explicitly blocked on hardware access. Implement
 no public network prototype before that design gate has testable requirements.
+
+## Initial negative result
+
+[First controlled run](https://github.com/JusticeGG-dev/AnyDualPlay/actions/runs/46151184827)
+passed route separation, distinct-user denial, CPU contention, startup rollback
+and real supervisor SIGKILL/reconciliation, but failed the aggregate OOM criterion.
+The initial workload allocated zero-filled bytearrays without explicitly writing
+pages, which can leave allocations lazily backed. The corrected workload writes
+one byte per 4 KiB page before holding the allocations. This failure is retained
+as negative evidence, not counted as a successful memory-enforcement test.

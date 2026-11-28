@@ -143,7 +143,7 @@ class LinuxHostProofOfConcept(unittest.TestCase):
             cpu[name] = {'cpu_seconds': used, 'wall_seconds': elapsed, 'throttled_periods': throttled}
         self.manager.stop('alpha')
         self.assertFalse(g_a.exists())
-        self.assertFalse(Path('/proc') .joinpath(str(children['alpha'])).exists())
+        wait_for(lambda: not (Path('/proc') / str(children['alpha'])).exists())
         self.assertEqual(self.manager.command('beta', 'key')['events'], 11)
         with self.assertRaises(RuntimeError):
             self.manager.command('alpha', 'key')
@@ -164,7 +164,12 @@ class LinuxHostProofOfConcept(unittest.TestCase):
             self.manager.command('alpha', 'memory_pressure')
         except (TimeoutError, FileNotFoundError, RuntimeError):
             pass  # service can be OOM-killed before its mailbox acknowledgement is read
-        wait_for(lambda: self.manager.properties('alpha').get('ActiveState') == 'failed', timeout=15)
+        try:
+            wait_for(lambda: self.manager.properties('alpha').get('ActiveState') == 'failed', timeout=15)
+        except TimeoutError:
+            props = self.manager.properties('alpha')
+            self.fail('aggregate OOM was not observed: ' + str({key: props.get(key) for key in
+                      ('ActiveState', 'Result', 'MemoryCurrent', 'MemoryPeak')}))
         props = self.manager.properties('alpha')
         self.assertEqual(props['Result'], 'oom-kill')
         self.assertEqual(self.manager.command('beta', 'key')['events'], 1)
