@@ -21,3 +21,9 @@ code from research links without checking its license.
 PlayStation, PS4, PS5, Xbox, SteamOS, Windows, macOS, and other product names belong
 to their respective owners. Mentioning a platform implies no affiliation,
 endorsement, certification, or demonstrated compatibility.
+
+Mission 001 uses external Ubuntu X.Org packages (Xvfb, xauth, X11 and XTEST
+libraries) for headless tests and the official MIT-licensed upload-artifact
+helper pinned in CI. No third-party code/assets are copied into the repository.
+See docs/dependencies.md and the run artifact's installed-package copyright
+records for component-level scope. The owned C probe remains Apache-2.0.

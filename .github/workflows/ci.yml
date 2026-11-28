@@ -24,3 +24,34 @@ jobs:
         run: python3 -m unittest discover -s tests -v
       - name: Check repository structure and local documentation links
         run: python3 tests/check_repository.py
+  linux-poc:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install reviewed experiment tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y xvfb xauth libx11-dev libxtst-dev
+      - name: Run real headless X11 integration and foundation tests
+        env:
+          ANYDUALPLAY_LINUX_POC: '1'
+        run: |
+          mkdir -p work/linux-poc-evidence
+          dpkg-query -W > work/linux-poc-evidence/packages.txt
+          for p in xvfb xauth libx11-6 libxtst6; do
+            cat /usr/share/doc/$p/copyright >> work/linux-poc-evidence/dependency-copyrights.txt
+          done
+          python3 -m unittest discover -s tests -v
+          python3 tests/check_repository.py
+      - name: Retain sanitized owned-workload evidence
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: linux-poc-headless-evidence
+          path: work/linux-poc-evidence/
+          retention-days: 14
+          if-no-files-found: error
