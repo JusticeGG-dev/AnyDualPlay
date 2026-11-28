@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>AnyDualPlay — Remote application design preview</title>
+<link rel="icon" href="../brand/icon-dark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a href="#main" class="skip">Skip to session</a>
+<header class="preview"><div><strong>AnyDualPlay</strong><span>PHASE 1 · DESIGN PREVIEW</span></div><p>Local scenarios only. No host connection, pairing credential or video stream.</p></header>
+<div class="workbench"><div><span class="eyebrow">ONE SESSION. YOUR SCREEN.</span><h1>A little space to play.</h1><p>Explore a proposed remote experience for desktop, mobile and TV.</p></div><fieldset class="modes"><legend>Preview layout</legend><button type="button" data-layout="desktop" aria-pressed="true">Desktop</button><button type="button" data-layout="mobile" aria-pressed="false">Mobile</button><button type="button" data-layout="tv" aria-pressed="false">TV</button></fieldset></div>
+<div class="shell" data-layout="desktop">
+<aside class="sidebar" aria-label="Session navigation">
+<div class="brand"><img src="../brand/icon-dark.svg" alt="" width="42" height="42"><span>AnyDualPlay<small>Research / pre-alpha</small></span></div>
+<div class="host"><span class="host-dot" aria-hidden="true"></span><div><strong>Studio Linux</strong><small>Example host · local preview</small></div></div>
+<p class="section-label">YOUR SESSIONS</p>
+<div class="session-list"><button class="session-card" type="button" data-session="alpha" aria-pressed="true"><span class="session-symbol alpha" aria-hidden="true">A</span><span><strong>Alpha</strong><small data-status-for="alpha">Not paired</small></span><span class="selected-dot" aria-hidden="true"></span></button><button class="session-card" type="button" data-session="beta" aria-pressed="false"><span class="session-symbol beta" aria-hidden="true">B</span><span><strong>Beta</strong><small data-status-for="beta">Not paired</small></span><span class="selected-dot" aria-hidden="true"></span></button></div>
+<div class="sidebar-note"><span class="eyebrow">SEPARATE BY DESIGN</span><p>Choose a session before sharing input. Ending access here leaves the other session alone.</p></div>
+<footer class="sidebar-footer">Linux research example<br>Other platforms: under investigation</footer>
+</aside>
+<main id="main" tabindex="-1"><header class="session-header"><div><span class="eyebrow">STUDIO LINUX</span><h2><span id="session-name">Alpha</span> <span class="tag" id="state-tag">Not paired</span></h2></div><button class="quiet" id="settings" type="button" aria-expanded="false" aria-controls="preferences">Preferences</button></header>
+<section id="preferences" class="preferences" hidden><h3>Viewing preferences</h3><label><input type="checkbox" id="captions" checked> Show status labels</label><p>Video quality and controller mapping will depend on measured device support. They cannot be selected in this preview.</p></section>
+<section class="screen" aria-labelledby="screen-title"><div class="screen-grid" aria-hidden="true"></div><div class="screen-copy"><span class="screen-kicker" id="screen-kicker">YOUR NEXT SESSION</span><h3 id="screen-title">Make the connection.</h3><p id="screen-detail">Ask the host to approve this device for Alpha. You choose which session receives your input.</p><div id="pair-code" class="pair-code" hidden><span>EXAMPLE ONLY · NOT A CREDENTIAL</span><strong>DEMO · 248 619</strong><small>Compare the code on the host before approving. Expires after 2 minutes in the proposed flow.</small></div><div class="running-scene" id="running-scene" hidden aria-label="Owned placeholder illustration; no video stream"><div class="scene-orbit"><span>A</span></div><p>Example scene · input count <strong id="input-count">0</strong></p></div></div><div class="screen-footer"><span id="route-label">Input is off</span><span>Design example · no live media</span></div></section>
+<div class="session-actions"><button class="primary" type="button" id="primary-action">Pair this device</button><button class="secondary" type="button" id="input-action" hidden>Send example input</button><button class="secondary" type="button" id="disconnect-action" hidden>Disconnect</button><button class="danger quiet" type="button" id="revoke-action" hidden>End access</button></div>
+<p class="live-status" id="live-status" role="status" aria-live="polite" aria-atomic="true">Alpha is not paired. Input is off.</p>
+<div class="detail-grid"><section class="detail"><span class="detail-number">01</span><h3>Your input goes here</h3><p id="input-owner">Nothing is sent until this device is approved and connected to Alpha.</p></section><section class="detail"><span class="detail-number">02</span><h3>A clear way out</h3><p>Disconnect pauses control on this device. End access asks the host to remove this device's permission.</p></section></div>
+</main>
+</div>
+<section class="scenario-panel" aria-labelledby="scenario-title"><div><span class="eyebrow">PREVIEW CONTROLS</span><h2 id="scenario-title">Try the moments that matter.</h2><p>These buttons simulate events from the host. They do not exist inside the proposed client.</p></div><div class="scenarios"><button type="button" data-scenario="approve">Host approves pairing</button><button type="button" data-scenario="deny">Host denies pairing</button><button type="button" data-scenario="expire">Pairing expires</button><button type="button" data-scenario="network">Connection lost</button><button type="button" data-scenario="host-revoke">Host ends access</button><button type="button" id="reset">Reset both sessions</button></div></section>
+<dialog id="revoke-dialog" aria-labelledby="revoke-title" aria-describedby="revoke-description"><h2 id="revoke-title">End this device's access?</h2><p id="revoke-description">The selected session will stop accepting input from this device. The other session keeps its own access.</p><div class="dialog-actions"><button type="button" id="cancel-revoke" autofocus>Keep access</button><button class="primary destructive" type="button" id="confirm-revoke">End access</button></div></dialog>
+<footer class="page-footer"><p>Designed for clear ownership, calm controls and a visible exit.</p><p>This preview is not a remote client or a compatibility claim. All states are held in this page's memory and reset when reloaded.</p></footer>
+<script src="app.js"></script>
+</body></html>
