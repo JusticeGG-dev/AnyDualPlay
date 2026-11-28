@@ -24,9 +24,20 @@ def wait_for(predicate, timeout=5):
 
 
 class Session:
-    def __init__(self, identity, budgets, directory, probe):
+    def __init__(self, identity, budgets, directory, probe, backend="xvfb", parent_environment=None):
         if identity not in ("alpha", "beta"):
             raise ValueError("only owned test workloads are allowed")
+        if backend not in ("xvfb", "xephyr"):
+            raise ValueError("unsupported display backend")
+        self.backend = backend
+        self.parent_environment = {"PATH": os.defpath, "LANG": "C"}
+        if backend == "xephyr":
+            parent = os.environ if parent_environment is None else parent_environment
+            if not parent.get("DISPLAY"):
+                raise ValueError("Xephyr requires an authorized parent X display")
+            for key in ("DISPLAY", "XAUTHORITY"):
+                if key in parent:
+                    self.parent_environment[key] = parent[key]
         self.identity = identity
         self.budgets = budgets
         self.directory = Path(directory)
@@ -37,9 +48,9 @@ class Session:
         self.owns_directory = False
         self.env = {"PATH": os.defpath, "LANG": "C"}
 
-    def spawn(self, args, memory=512, **kwargs):
+    def spawn(self, args, memory=512, environment=None, **kwargs):
         p = subprocess.Popen([sys.executable, str(HERE / "limited_exec.py"),
-                              str(memory), *args], env=self.env,
+                              str(memory), *args], env=self.env if environment is None else environment,
                              start_new_session=True, **kwargs)
         self.children.append(p)
         return p
@@ -63,10 +74,12 @@ class Session:
                            text=True, check=True, capture_output=True, timeout=5)
             r, w = os.pipe()
             try:
-                self.server = self.spawn(["Xvfb", "-displayfd", str(w), "-screen", "0",
-                                          "320x200x24", "-nolisten", "tcp", "-auth",
-                                          str(auth.resolve()), "-noreset"], pass_fds=(w,),
-                                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                display_args = (["Xvfb", "-screen", "0", "320x200x24"]
+                                if self.backend == "xvfb" else ["Xephyr", "-screen", "320x200"])
+                self.server = self.spawn([*display_args, "-displayfd", str(w),
+                                          "-nolisten", "tcp", "-auth", str(auth.resolve()), "-noreset"],
+                                         environment=self.parent_environment if self.backend == "xephyr" else None,
+                                         pass_fds=(w,), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 os.close(w)
                 w = None
                 if not select.select([r], [], [], 5)[0]:
@@ -119,6 +132,8 @@ class Session:
         return False
 
     def stop(self):
+        if self.state == "terminated":
+            return  # Never signal a recycled process-group ID after successful teardown.
         self.state = "draining"
         for p in reversed(self.children):
             try:

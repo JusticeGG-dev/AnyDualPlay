@@ -93,7 +93,7 @@ class LinuxHostProofOfConcept(unittest.TestCase):
             quota, period = map(int, (group / 'cpu.max').read_text().split())
             self.assertEqual(quota * 100 // period, 20)
             self.assertEqual(int((group / 'memory.max').read_text()), 256 * 1024**2)
-            self.assertEqual(int((group / 'memory.high').read_text()), (256 * 1024**2 * 4 // 5) // 4096 * 4096)
+            self.assertEqual(int((group / 'memory.high').read_text()), (256 * 1024**2 * 4 // 5) // os.sysconf('SC_PAGE_SIZE') * os.sysconf('SC_PAGE_SIZE'))
             self.assertEqual(int((group / 'memory.swap.max').read_text()), 0)
             self.assertEqual(int((group / 'pids.max').read_text()), 32)
             observations[name] = {'memory_current_bytes': int((group / 'memory.current').read_text()),
