@@ -14,3 +14,7 @@ as explicit blockers. Never commit secrets or proprietary platform material.
 A bounded [two-session X11 headless PoC](../../experiments/mission-001-linux-poc.md)
 now passes Ubuntu CI. This does not establish physical hardware or production
 Linux support.
+
+[Mission 002](../../experiments/mission-002-linux-host.md) verifies systemd/cgroup-v2
+host enforcement, separate users and restart recovery in controlled Ubuntu CI.
+No Debian, physical-device or production support is inferred from that run.

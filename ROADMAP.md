@@ -23,7 +23,10 @@ measurements; show isolation and cleanup. A unit-tested model alone is insuffici
 
 Mission 001 implements and verifies the headless subset: see the
 [executed report](experiments/mission-001-linux-poc.md). M1 remains open for
-physical interactive validation, aggregate host enforcement and media routing.
+physical interactive validation and media routing.
+[Mission 002](experiments/mission-002-linux-host.md) now verifies a bounded
+systemd/cgroup-v2 host-enforcement and supervisor-restart subset on Ubuntu CI;
+encoder/device capacity and broader contention remain unproven.
 
 ## M2 — Transport and client feasibility
 
