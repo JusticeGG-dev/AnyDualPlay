@@ -1,8 +1,8 @@
 # AnyDualPlay visual identity proposal
 
 Phase 1 M003. Original source assets authored 2026-11-28; Apache-2.0 applies to
-these project-owned vectors. They are reviewable proposals, not an approved
-trademark, registered mark or official platform partnership.
+these project-owned vectors. They are the founder-approved v0.1 project identity for the AnyDualPlay repository and
+dedicated Discord server. This is not trademark registration or platform endorsement.
 
 ## Idea and use
 
@@ -49,8 +49,10 @@ error and success colors. Do not reduce error or focus visibility for branding.
 
 The shapes, layout, text and token choices are newly authored for this project.
 No pre-existing JusticeGG logo is represented as licensed to this project. No
-trademark register search or legal clearance has been performed. Founder selection
-of the final name/mark is still required before external community or store use.
+trademark register search or legal clearance has been performed. The founder approved v0.1 for this repository and the dedicated Discord server
+on 2026-11-28. Store/release or organization-wide identity deployment was not
+authorized. The 512 px Discord raster is a visually inspected mechanical export
+of icon-dark.svg; its source/hash are in validation.json.
 See [M003 acceptance](../../docs/phase-1/m003-branding.md).
 
 Contrast reference: [W3C WCAG 2.2 contrast minimum](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html),

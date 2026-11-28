@@ -69,6 +69,16 @@
       "normal_text_4_5_pass": true
     }
   ],
-  "brand_adoption": "pending founder decision",
-  "trademark_clearance": false
+  "brand_adoption": "approved by founder on 2026-11-28 for AnyDualPlay repository and dedicated Discord only",
+  "trademark_clearance": false,
+  "discord_raster": {
+    "file": "icon-discord-512.png",
+    "dimensions": [
+      512,
+      512
+    ],
+    "source": "icon-dark.svg",
+    "export": "macOS Quick Look rasterization; visually inspected",
+    "sha256": "4bbaec3a4dbce525603a593ab0a2abd1b5d845911b690fee58d2a8889502bb57"
+  }
 }

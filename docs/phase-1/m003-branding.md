@@ -1,6 +1,6 @@
 # Phase 1 M003 — Visual identity and branding
 
-Status: **v0.1 design package verified; formal brand adoption pending founder decision**.
+Status: **v0.1 design package verified and approved for the repository and dedicated Discord**.
 Date: 2026-11-28. This is the user's Phase 1 M003, not the next Linux engineering
 experiment number. Research / pre-alpha remains the project status.
 
@@ -28,18 +28,19 @@ for a console, host, client or concurrent workload combination.
 | Readable essential color combinations | Measured sRGB contrast in design/brand/validation.json | Verified for listed pairs |
 | Remote product concept applies the identity | Local prototype uses the symbol, tokens and visible research status | Implemented in design preview |
 | No unproven support/partnership claims | Asset/UI copy review; explicit research labels | Verified in deliverables |
-| Founder chooses and approves final public identity | Requires decision on this reviewable package | Pending |
+| Founder approves bounded project identity use | Explicit approval on 2026-11-28 for this repository and dedicated Discord; icon applied and visually inspected | Passed |
 | Name/trademark clearance and production exports | No register search/legal clearance or full raster/print proof | Not performed |
 
-The v0.1 production of reviewable branding is complete. Formal adoption is not
-silently assumed: a founder may accept, revise or reject the package before using
-it in an external community, store or release. No existing repository identity,
-organization avatar or Discord branding has been changed by these deliverables.
+The founder approved v0.1 on 2026-11-28. The project README uses the source
+wordmark and the newly created dedicated Discord uses its 512 px icon export.
+No organization avatar, unrelated community, store or release identity was changed.
+Trademark clearance and production/store exports remain outside this bounded
+phase-1 acceptance; approval is not a legal registration or platform endorsement.
 
 ## Limits
 
 Contrast calculations cover the named foreground/background pairs, not every
-rendered pixel or all assistive technologies. Small-size raster exports and
+rendered pixel or all assistive technologies. The512px Discord raster was visually inspected; smaller raster/print exports and
 cross-platform font metrics remain unverified. No new paid asset, external design
 account or font license is required. Visual/browser review results are recorded in
 [the design validation record](../../design/VALIDATION.md).

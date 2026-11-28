@@ -53,7 +53,9 @@ state; the separate local handler suite covers denial/expiry/network-loss logic.
 
 ## Remaining review
 
-Founder brand adoption and any public identity change require a decision. Real
+The founder approved v0.1 for the project repository and dedicated Discord on
+2026-11-28; the icon raster export was visually reviewed and applied. Other public
+identity destinations still require their own decision. Real
 mobile touch, physical TV remotes, keyboard focus visibility in every state, modal
 behavior across browsers, a full viewport matrix, contrast of every dynamic state
 and screen-reader announcements remain later implementation review gates. Physical client implementation,

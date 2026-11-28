@@ -1,3 +1,5 @@
+![AnyDualPlay research identity](design/brand/logo-light.svg)
+
 # AnyDualPlay
 
 **Research / pre-alpha. No working remote-play product or platform compatibility is claimed.**
