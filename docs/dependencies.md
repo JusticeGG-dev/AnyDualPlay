@@ -52,3 +52,10 @@ or codec is introduced. Root host integration is manual-dispatch-only, with no
 repository secrets and no automatic elevated PR-code execution. Review scope and
 upstream sources are in experiments/mission-002-linux-host.md. Production adoption,
 redistribution and a comprehensive current-advisory scan remain unapproved.
+
+## M001-B nested display experiment
+
+Xephyr (`xserver-xephyr`) is another X.Org server component under the same
+experiment-only decision above. Its distro revision is preserved with the
+M001-B evidence; no server code is vendored. It enables an optional nested local
+display, not GPU/codec adoption. Upstream: [Xephyr](https://wiki.freedesktop.org/Software/Xephyr/).

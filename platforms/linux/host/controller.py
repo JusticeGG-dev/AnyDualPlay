@@ -78,6 +78,7 @@ class HostController:
         self.lock = threading.RLock()
         self.active = set()
         self.closed = False
+        self.closing = False
         try:
             self.reconcile()
             self.capacity = discover_capacity()
@@ -117,7 +118,7 @@ class HostController:
 
     def start(self, identity, budget=Budget(20, 256, 0)):
         with self.lock:
-            if self.closed:
+            if self.closed or self.closing:
                 raise RuntimeError('controller is closed')
             self.stem(identity)
             if budget.encoder_slots != 0:
@@ -197,16 +198,24 @@ class HostController:
             self.stem(identity)
             if identity not in self.budgets.snapshot():
                 return
+            self.active.discard(identity)  # Revoke routing even if OS cleanup fails.
             self._stop_unit(identity)
-            self.active.discard(identity)
             self.budgets.release(identity)
 
     def close(self):
-        if self.closed:
-            return
-        try:
+        with self.lock:
+            if self.closed:
+                return
+            self.closing = True
+            errors = []
             for identity in IDENTITIES:
-                self.stop(identity)
-        finally:
+                try:
+                    self.stop(identity)
+                except Exception as exc:
+                    errors.append(exc)
+            if errors:
+                # Keep the ownership lock and failed reservations for an explicit retry.
+                # A second controller must not start while cleanup is unresolved.
+                raise RuntimeError("owned service cleanup failed; controller remains closed to admission") from errors[0]
             os.close(self.lock_fd)
             self.closed = True

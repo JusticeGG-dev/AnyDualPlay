@@ -48,3 +48,10 @@ independent phase-1 research/design/community work while this gate is blocked.
 A later authorized interactive Linux test needs an explicit device inventory,
 reproducible protocol, measured separation and sanitized real observations.
 No Phase 2 work is authorized by this record.
+
+## M001-B follow-up
+
+The [executable observer, VM assessment and collaborator protocol](../../experiments/mission-001-b.md)
+add nested-display support, lifecycle fixes and a fresh 38-test controlled Linux
+run. Local Mac guest startup remains blocked by memory pressure. No physical
+ownership, remote-media or Phase 1 completion claim is added.
