@@ -3,7 +3,7 @@
 Scope: JusticeGG-dev/AnyDualPlay only. Live GitHub settings are authoritative.
 
 - Public, default branch main, Discussions and Issues enabled when available.
-- Dedicated empty teams: `anydualplay-maintainers` (write) and
+- Dedicated founder-only teams: `anydualplay-maintainers` (write) and
   `anydualplay-research` (triage). No parent team, no unrelated repository grants,
   no invitations, no organization policy changes. Creation may require admin:org.
 - Protect main: no force pushes/deletion, require `foundation` CI and resolved

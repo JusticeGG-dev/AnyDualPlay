@@ -24,6 +24,7 @@ model at all. Any unsupported path must be documented as such.
 
 ## Start here
 
+- [Verified repository setup](docs/setup-status.md)
 - [Roadmap](ROADMAP.md) and [actionable work](https://github.com/JusticeGG-dev/AnyDualPlay/issues)
 - [Architecture](docs/architecture.md), [platform evidence matrix](docs/compatibility.md)
 - [Linux experiment plan](experiments/linux-independent-sessions.md)
