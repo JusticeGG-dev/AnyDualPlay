@@ -34,6 +34,7 @@ class Session:
         self.children = []
         self.state = "requested"
         self.reserved = False
+        self.owns_directory = False
         self.env = {"PATH": os.defpath, "LANG": "C"}
 
     def spawn(self, args, memory=512, **kwargs):
@@ -51,6 +52,7 @@ class Session:
             self.reserved = True
             self.state = "reserved"
             self.directory.mkdir(mode=0o700)
+            self.owns_directory = True
             auth = self.directory / "authority"
             auth.touch(mode=0o600)
             self.env["XAUTHORITY"] = str(auth.resolve())
@@ -130,7 +132,8 @@ class Session:
                 os.killpg(p.pid, signal.SIGKILL)
                 p.wait(timeout=2)
         auth = self.directory / "authority"
-        auth.unlink(missing_ok=True)
+        if self.owns_directory:
+            auth.unlink(missing_ok=True)
         if self.reserved:
             self.budgets.release(self.identity)
             self.reserved = False

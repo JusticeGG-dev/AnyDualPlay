@@ -59,10 +59,11 @@ class LinuxProofOfConcept(unittest.TestCase):
         self.assertIn("134217728", limits)
         self.assertIn("Max cpu time", limits)
         # Admission failure must not release an existing reservation.
-        duplicate = Session("alpha", self.budgets, self.root / "duplicate", self.probe)
+        duplicate = Session("alpha", self.budgets, a.directory, self.probe)
         with self.assertRaises(AdmissionError):
             duplicate.start()
         self.assertEqual(len(self.budgets.snapshot()), 2)
+        self.assertTrue(Path(a.env["XAUTHORITY"]).exists())
         with self.assertRaises(AdmissionError):
             self.budgets.reserve("third", Budget(1, 640, 0))
         # Cross-cookie and unauthenticated access must be rejected by the actual X server.

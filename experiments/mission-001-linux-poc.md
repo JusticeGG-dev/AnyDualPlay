@@ -15,7 +15,7 @@ python3 tests/check_repository.py
 
 Run from the repository root. No device access or host configuration changes are
 needed beyond installing test packages. CI uses the same commands on a temporary
-Ubuntu runner. macOS runs skip the two Linux integration tests explicitly; those
+Ubuntu runner. macOS runs skip the three Linux integration tests explicitly; those
 skips are not Linux evidence. CI opts in and fails on missing tools or non-Linux.
 The owned C application is compiled with warnings as errors and linked to the
 reviewed system X11/XTEST libraries. Each session opens its own 320x200 server,
@@ -36,8 +36,8 @@ accepts only the two owned workload identities.
 | Independent input and output | 10 trials per direction, target log/frame changes, peer log/frame unchanged | Synthetic XTEST input, raw framebuffer output |
 | Authorization route binding | Foreign and missing X cookies rejected | Local X server authorization only |
 | Admission | Third reservation and duplicate rejected without mutation | Existing thread-safe bookkeeping, not host capacity discovery |
-| Limits | Inherited address-space, CPU-time, file-descriptor caps | Per process, not aggregate cgroups |
-| Crash and revoke | Crash alpha, reap it, continue beta, recover alpha; stop/reject further routes | Trusted supervisor remains alive |
+| Limits | Actual excessive allocation rejected; inherited address-space, CPU-time, file-descriptor caps | Per process, not aggregate cgroups |
+| Crash and revoke | Crash app and display independently, continue beta, recover alpha; revoke alpha while beta remains usable | Trusted supervisor remains alive |
 | Partial failure | Missing workload executable rolls back X server, cookie and reservation | Startup error |
 | Cleanup | All owned child handles exited; auth removed; reservation snapshot empty | Normal supervisor cleanup |
 
