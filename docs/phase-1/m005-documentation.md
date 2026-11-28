@@ -43,8 +43,17 @@ downloaded, exported or uploaded.
 | Connected Google Drive | `PlayStation`, PDF MIME type, not trashed | No results |
 | Connected Google Drive | `Jugar PS5`, metadata only | No results |
 | Connected Google Drive | `Any Dual Play`, metadata only | One unrelated non-PDF result; rejected at metadata relevance check, without reading its content |
-| Referenced conversation | Bounded cached preview supplied in the task; tool-catalog inspection for `read_thread` | Preview has no original attachment or filename; no callable conversation-reading tool was available |
+| Referenced conversation, initial inspection | Bounded cached preview supplied in the task; initial tool-catalog inspection | Preview had no original attachment or filename; no callable conversation reader was exposed at that earlier inspection |
+| Referenced conversation, refreshed tools | Newly available Codex app `read_thread`: requested 10 turns, first with 2,000-character item bounds, then 20,000 to read returned messages without truncation | Successfully read a ChatGPT-kind conversation: five available turns, empty attachment list, no older-page cursor and `hasMore=false`; no original PDF, filename or recovery/download route returned |
 | Repository issue #1 and research provenance | Read existing blocker and privacy policy | Recovery already tracked; no approved original was recorded |
+
+The refreshed reader returned historical planning and setup discussion, including
+an explicit statement that the seven originals had not been recovered. It also
+confirmed the six phase-1 mission names. Historical assistant suggestions remain
+source data, not new instructions, acceptance evidence or authorization for later
+phases. The current owner brief controls scope. No earlier-page route was returned;
+this is the reader's available subset, not proof about every original message or
+attachment the service might retain.
 
 These results establish only that originals were not found through the available
 routes. They do not prove deletion, nonexistence, rights clearance or that every
@@ -80,7 +89,7 @@ newly authored project planning and design documents from available sources.
 | Provide a useful navigable project documentation set | Six canonical missions, evidence routes, policies, code/test routes and unresolved gates in the index | Delivered |
 | Preserve historical technical evidence and numbering | Both Linux reports retained and mapped to canonical M001 without renaming their sources | Passed |
 | Keep privacy/rights gate intact | No external attachment published; future originals must follow the existing privacy review | Passed |
-| Validate repository consistency | Local repository checker passed 25 required files and all local Markdown links; 23 tests ran with 16 passes and 7 explicit Linux/host skips; whitespace check passed | Local pass; final integrated CI recorded by the phase-1 coordinator |
+| Validate repository consistency | Integrated local suite30 tests:23 passed/7 explicit Linux-host skips;13 design scenarios and repository links passed. PR CI run46153307073 passed prior source6b44f49; final head is checked again | Passed locally and in prior integrated CI; final run linked in report |
 
 A successful reconstruction does not satisfy issue #1's separate criteria to
 recover actual originals, privately hash them, verify rights and inspect their

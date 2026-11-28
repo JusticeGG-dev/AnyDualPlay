@@ -53,7 +53,7 @@
     {
       "id": "M003",
       "name": "Visual identity and branding",
-      "status": "partial",
+      "status": "complete",
       "report": "m003-branding.md",
       "criteria": [
         {
@@ -68,12 +68,12 @@
         },
         {
           "id": "visual_review",
-          "result": "pending",
+          "result": "passed",
           "evidence": "../../design/VALIDATION.md"
         },
         {
           "id": "founder_public_adoption",
-          "result": "pending",
+          "result": "passed",
           "evidence": "m003-branding.md"
         }
       ]
@@ -81,7 +81,7 @@
     {
       "id": "M004",
       "name": "Discord community organization",
-      "status": "partial",
+      "status": "complete",
       "report": "m004-discord.md",
       "criteria": [
         {
@@ -91,17 +91,17 @@
         },
         {
           "id": "live_structure_readback",
-          "result": "pending",
+          "result": "passed",
           "evidence": "m004-discord.md"
         },
         {
           "id": "role_privacy_and_privilege_preview",
-          "result": "pending",
+          "result": "passed",
           "evidence": "m004-discord.md"
         },
         {
           "id": "safety_settings_readback",
-          "result": "pending",
+          "result": "passed",
           "evidence": "m004-discord.md"
         }
       ]
@@ -109,7 +109,7 @@
     {
       "id": "M005",
       "name": "Documentation recovery or reconstruction",
-      "status": "partial",
+      "status": "complete",
       "report": "m005-documentation.md",
       "criteria": [
         {
@@ -124,7 +124,7 @@
         },
         {
           "id": "integrated_link_validation",
-          "result": "pending",
+          "result": "passed",
           "evidence": "m005-documentation.md"
         }
       ]
@@ -132,7 +132,7 @@
     {
       "id": "M006",
       "name": "Remote application design",
-      "status": "partial",
+      "status": "complete",
       "report": "m006-remote-apps.md",
       "criteria": [
         {
@@ -152,7 +152,7 @@
         },
         {
           "id": "browser_visual_and_interaction_review",
-          "result": "pending",
+          "result": "passed",
           "evidence": "../../design/VALIDATION.md"
         }
       ]

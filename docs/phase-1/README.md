@@ -39,7 +39,8 @@ GitHub tracking: [phase-1 ledger #18](https://github.com/JusticeGG-dev/AnyDualPl
 [M002 #12](https://github.com/JusticeGG-dev/AnyDualPlay/issues/12),
 [M003 #19](https://github.com/JusticeGG-dev/AnyDualPlay/issues/19),
 [M004 #17](https://github.com/JusticeGG-dev/AnyDualPlay/issues/17),
-[M005 original recovery #1](https://github.com/JusticeGG-dev/AnyDualPlay/issues/1),
+[M005 reconstruction #22](https://github.com/JusticeGG-dev/AnyDualPlay/issues/22),
+[original recovery #1](https://github.com/JusticeGG-dev/AnyDualPlay/issues/1),
 [M006 #20](https://github.com/JusticeGG-dev/AnyDualPlay/issues/20).
 Acceptance evidence in branches/PRs is reviewable work, not a merged release.
 
@@ -49,7 +50,8 @@ The owner explicitly approved a dedicated AnyDualPlay Discord server, its concre
 role/channel/safety proposal and acceptance of Discord's Community Guidelines at
 creation time. No invitations, bot installs, new people, spending, hardware changes,
 organization-wide grants or unrelated repositories are authorized by this phase.
-Brand proposal delivery does not authorize organization/store identity deployment.
+The owner approved v0.1 identity for this repository and the dedicated Discord;
+organization/store identity deployment remains outside that approval.
 Sensitive changes require the owner's concrete decision at the relevant action.
 
 The final phase-1 report must list passing deliverables, negative results, incomplete

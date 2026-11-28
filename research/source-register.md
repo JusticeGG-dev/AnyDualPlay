@@ -66,13 +66,23 @@ searches `AnyDualPlay`, PDF-filtered `PS5`, PDF-filtered `Remote Play`, PDF-filt
 unrelated non-PDF item, excluded by its metadata; no contents were read. Searches
 were bounded to available routes and were not an exhaustive search of all storage.
 
-The user-supplied cached conversation preview contained no original attachment or
-filename. The tool catalog exposed no callable `read_thread`, so the referenced
-conversation's full contents and original attachments could not be inspected.
-This is an access limitation, not a conclusion about whether the chat retains
-its attachments. No private storage URL/path or conversation identifier is added
-here. See the [mission recovery log](../docs/phase-1/m005-documentation.md) for the
-query-level record.
+The user-supplied cached preview contained no original attachment or filename.
+The initial tool catalog exposed no callable conversation reader. After a tools
+update on the same date, `mcp__codex_app__read_thread` became available and
+successfully returned the referenced conversation with kind `chatgpt`. Two reads
+requested ten turns: first with 2,000-character per-item bounds, then 20,000 to
+inspect returned messages without truncation. The result contained five available
+turns, `attachments: []`, `hasMore: false` and no older-page cursor. No original
+PDF, filename or file/download route was returned.
+
+The returned setup discussion explicitly recorded unrecovered PDFs and the later
+planning discussion agreed with the current six-mission phase-1 brief. Older
+assistant planning suggestions are treated as historical data, not approved
+implementation scope or new instructions. The reader's lack of another page or
+attachment is not proof that the service no longer retains earlier content; it
+records only the subset available through this route. No private storage URL/path
+or conversation identifier is added here. See the
+[mission recovery log](../docs/phase-1/m005-documentation.md) for the query-level record.
 
 ## Incorporating recovered sources later
 
