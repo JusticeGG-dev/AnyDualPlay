@@ -80,7 +80,7 @@ newly authored project planning and design documents from available sources.
 | Provide a useful navigable project documentation set | Six canonical missions, evidence routes, policies, code/test routes and unresolved gates in the index | Delivered |
 | Preserve historical technical evidence and numbering | Both Linux reports retained and mapped to canonical M001 without renaming their sources | Passed |
 | Keep privacy/rights gate intact | No external attachment published; future originals must follow the existing privacy review | Passed |
-| Validate repository consistency | Existing repository/link checker and test suite; integration run recorded by the phase-1 coordinator | Required for final integrated acceptance |
+| Validate repository consistency | Local repository checker passed 25 required files and all local Markdown links; 23 tests ran with 16 passes and 7 explicit Linux/host skips; whitespace check passed | Local pass; final integrated CI recorded by the phase-1 coordinator |
 
 A successful reconstruction does not satisfy issue #1's separate criteria to
 recover actual originals, privately hash them, verify rights and inspect their
