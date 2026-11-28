@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+<title id="title">AnyDualPlay icon, light</title><desc id="desc">Two distinct play panes share a foundation while retaining their own direction.</desc>
+<rect width="128" height="128" rx="30" fill="#F4F7FB"/>
+<rect x="16" y="23" width="43" height="64" rx="12" fill="#154DD7"/>
+<rect x="69" y="41" width="43" height="64" rx="12" fill="#121B2B"/>
+<path d="m32 42 16 13-16 13zM85 60l16 13-16 13z" fill="#FFFFFF"/>
+<path d="M23 105h32M73 23h32" fill="none" stroke="#526075" stroke-width="5" stroke-linecap="round"/>
+</svg>

@@ -22,6 +22,10 @@ jobs:
         run: python3 --version
       - name: Test admission reference model
         run: python3 -m unittest discover -s tests -v
+      - name: Verify local design scenario behavior
+        run: |
+          node --check design/prototype/app.js
+          node design/prototype/check-scenarios.cjs
       - name: Check repository structure and local documentation links
         run: python3 tests/check_repository.py
   linux-poc:

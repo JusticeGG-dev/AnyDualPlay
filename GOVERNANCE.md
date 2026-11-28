@@ -25,5 +25,8 @@ use any bypass sparingly and record the reason in the related pull request.
 ## Decisions and conduct
 
 Follow CODE_OF_CONDUCT.md. Maintainers may moderate spam, abuse, and unsafe content.
-Changes to governance or licensing require explicit founder review. There is no
-Discord server, foundation, paid membership, or contributor election process today.
+Changes to governance or licensing require explicit founder review. A founder-approved dedicated AnyDualPlay Discord server was configured on
+2026-11-28; its scoped setup and verification are recorded in
+community/live-verification.json. It currently has only the owner, with no active
+invitations or installed apps. There is no foundation, paid membership or
+contributor election process. This status update changes no access/governance policy.

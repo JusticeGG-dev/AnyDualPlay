@@ -2,6 +2,11 @@
 
 Status: research / pre-alpha. Milestones are evidence gates, not delivery dates.
 
+The owner's six canonical [Phase1 missions](docs/phase-1/README.md) have their own
+[per-criterion ledger](docs/phase-1/acceptance.json). Historical M0/M1/M2 below are
+engineering milestones, not mission numbers. Phase1 remains incomplete at the
+physical/media Linux gate; no Phase2 implementation is authorized.
+
 ## M0 — Research and governance foundation
 
 - Establish project policies, minimal CI, issue templates, and scoped repository access.

@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "project": "AnyDualPlay",
+  "status": "approved-baseline",
+  "target": null,
+  "create_invites": false,
+  "publish_discovery": false,
+  "install_bots": false,
+  "assign_new_people": false,
+  "roles": {
+    "everyone": {
+      "permissions": [
+        "VIEW_CHANNEL",
+        "READ_MESSAGE_HISTORY",
+        "SEND_MESSAGES",
+        "ADD_REACTIONS"
+      ]
+    },
+    "member": {
+      "permissions": []
+    },
+    "researcher": {
+      "permissions": []
+    },
+    "maintainer": {
+      "permissions": [
+        "MANAGE_THREADS"
+      ]
+    },
+    "moderator": {
+      "permissions": [
+        "MANAGE_MESSAGES",
+        "MODERATE_MEMBERS",
+        "MANAGE_THREADS"
+      ]
+    }
+  },
+  "owner": "existing-account-owner-only",
+  "categories": [
+    {
+      "name": "START HERE",
+      "private": false
+    },
+    {
+      "name": "PROJECT",
+      "private": false
+    },
+    {
+      "name": "COMMUNITY",
+      "private": false
+    },
+    {
+      "name": "TEAM",
+      "private": true
+    }
+  ],
+  "channels": [
+    {
+      "name": "welcome",
+      "category": "START HERE",
+      "default": true,
+      "public_read": true,
+      "public_send": false,
+      "staff_send": [
+        "maintainer",
+        "moderator"
+      ]
+    },
+    {
+      "name": "rules",
+      "category": "START HERE",
+      "default": true,
+      "public_read": true,
+      "public_send": false,
+      "staff_send": [
+        "moderator"
+      ]
+    },
+    {
+      "name": "announcements",
+      "category": "START HERE",
+      "default": true,
+      "public_read": true,
+      "public_send": false,
+      "staff_send": [
+        "maintainer"
+      ]
+    },
+    {
+      "name": "research",
+      "category": "PROJECT",
+      "default": true,
+      "public_read": true,
+      "public_send": true,
+      "staff_send": []
+    },
+    {
+      "name": "linux-lab",
+      "category": "PROJECT",
+      "default": false,
+      "public_read": true,
+      "public_send": true,
+      "staff_send": []
+    },
+    {
+      "name": "ps5-research",
+      "category": "PROJECT",
+      "default": false,
+      "public_read": true,
+      "public_send": true,
+      "staff_send": []
+    },
+    {
+      "name": "design",
+      "category": "PROJECT",
+      "default": true,
+      "public_read": true,
+      "public_send": true,
+      "staff_send": []
+    },
+    {
+      "name": "help",
+      "category": "PROJECT",
+      "default": true,
+      "public_read": true,
+      "public_send": true,
+      "staff_send": []
+    },
+    {
+      "name": "general",
+      "category": "COMMUNITY",
+      "default": true,
+      "public_read": true,
+      "public_send": true,
+      "staff_send": []
+    },
+    {
+      "name": "feedback",
+      "category": "COMMUNITY",
+      "default": true,
+      "public_read": true,
+      "public_send": true,
+      "staff_send": []
+    },
+    {
+      "name": "team-notes",
+      "category": "TEAM",
+      "default": false,
+      "public_read": false,
+      "public_send": false,
+      "staff_send": [
+        "maintainer",
+        "moderator"
+      ]
+    },
+    {
+      "name": "moderation-log",
+      "category": "TEAM",
+      "default": false,
+      "public_read": false,
+      "public_send": false,
+      "staff_send": [
+        "moderator"
+      ]
+    }
+  ],
+  "proposed_safety": {
+    "verified_email_for_participation": true,
+    "explicit_media_filter": "all-members",
+    "moderator_2fa_requirement": true,
+    "automod": "review-native-spam-and-mention-rules-before-enabling",
+    "community_mode": "owner-approved-after-permission-preview",
+    "onboarding": "optional-after-eight-default-channel-check"
+  }
+}

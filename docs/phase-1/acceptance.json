@@ -1,0 +1,161 @@
+{
+  "review_date": "2026-11-28",
+  "phase": 1,
+  "status": "incomplete",
+  "phase_2_authorized": false,
+  "missions": [
+    {
+      "id": "M001",
+      "name": "Linux Proof of Concept",
+      "status": "partial",
+      "report": "m001-linux.md",
+      "criteria": [
+        {
+          "id": "headless_routes",
+          "result": "passed",
+          "evidence": "../../experiments/mission-001-linux-poc.md"
+        },
+        {
+          "id": "host_limits_recovery",
+          "result": "passed",
+          "evidence": "../../experiments/mission-002-linux-host.md"
+        },
+        {
+          "id": "physical_interactive_routes",
+          "result": "blocked",
+          "evidence": "m001-linux.md"
+        },
+        {
+          "id": "media_and_measurement_gate",
+          "result": "pending",
+          "evidence": "m001-linux.md"
+        }
+      ]
+    },
+    {
+      "id": "M002",
+      "name": "PlayStation 5 research",
+      "status": "complete",
+      "report": "m002-ps5.md",
+      "criteria": [
+        {
+          "id": "official_sources_fact_inference",
+          "result": "passed",
+          "evidence": "../../research/ps5-feasibility.md"
+        },
+        {
+          "id": "scoped_go_no_go_and_limits",
+          "result": "passed",
+          "evidence": "m002-ps5.md"
+        }
+      ]
+    },
+    {
+      "id": "M003",
+      "name": "Visual identity and branding",
+      "status": "complete",
+      "report": "m003-branding.md",
+      "criteria": [
+        {
+          "id": "original_assets_tokens",
+          "result": "passed",
+          "evidence": "../../design/brand/README.md"
+        },
+        {
+          "id": "source_and_contrast_checks",
+          "result": "passed",
+          "evidence": "../../design/brand/validation.json"
+        },
+        {
+          "id": "visual_review",
+          "result": "passed",
+          "evidence": "../../design/VALIDATION.md"
+        },
+        {
+          "id": "founder_public_adoption",
+          "result": "passed",
+          "evidence": "m003-branding.md"
+        }
+      ]
+    },
+    {
+      "id": "M004",
+      "name": "Discord community organization",
+      "status": "complete",
+      "report": "m004-discord.md",
+      "criteria": [
+        {
+          "id": "owner_target_security_approval",
+          "result": "passed",
+          "evidence": "README.md"
+        },
+        {
+          "id": "live_structure_readback",
+          "result": "passed",
+          "evidence": "m004-discord.md"
+        },
+        {
+          "id": "role_privacy_and_privilege_preview",
+          "result": "passed",
+          "evidence": "m004-discord.md"
+        },
+        {
+          "id": "safety_settings_readback",
+          "result": "passed",
+          "evidence": "m004-discord.md"
+        }
+      ]
+    },
+    {
+      "id": "M005",
+      "name": "Documentation recovery or reconstruction",
+      "status": "complete",
+      "report": "m005-documentation.md",
+      "criteria": [
+        {
+          "id": "honest_reconstruction_provenance",
+          "result": "passed",
+          "evidence": "../../research/source-register.md"
+        },
+        {
+          "id": "six_mission_navigation",
+          "result": "passed",
+          "evidence": "documentation-index.md"
+        },
+        {
+          "id": "integrated_link_validation",
+          "result": "passed",
+          "evidence": "m005-documentation.md"
+        }
+      ]
+    },
+    {
+      "id": "M006",
+      "name": "Remote application design",
+      "status": "complete",
+      "report": "m006-remote-apps.md",
+      "criteria": [
+        {
+          "id": "desktop_mobile_tv_specs",
+          "result": "passed",
+          "evidence": "m006-remote-apps.md"
+        },
+        {
+          "id": "local_behavior_scenarios",
+          "result": "passed",
+          "evidence": "../../design/VALIDATION.md"
+        },
+        {
+          "id": "proposed_identity_lifecycle_contract",
+          "result": "passed",
+          "evidence": "../client-session-contract.md"
+        },
+        {
+          "id": "browser_visual_and_interaction_review",
+          "result": "passed",
+          "evidence": "../../design/VALIDATION.md"
+        }
+      ]
+    }
+  ]
+}

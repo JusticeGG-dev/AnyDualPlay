@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 144" role="img" aria-labelledby="title desc">
+<title id="title">AnyDualPlay dark wordmark</title><desc id="desc">Original dual-pane icon beside the name AnyDualPlay. Research / pre-alpha.</desc>
+<rect width="620" height="144" rx="24" fill="#0C1423"/>
+<g transform="translate(16 8)"><rect x="16" y="23" width="43" height="64" rx="12" fill="#55E0D1"/><rect x="69" y="41" width="43" height="64" rx="12" fill="#A9A0FF"/><path d="m32 42 16 13-16 13zM85 60l16 13-16 13z" fill="#0C1423"/><path d="M23 105h32M73 23h32" fill="none" stroke="#F4F7FB" stroke-width="5" stroke-linecap="round"/></g>
+<text x="157" y="76" fill="#F4F7FB" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="48" font-weight="720" letter-spacing="-2">AnyDualPlay</text><text x="160" y="105" fill="#B1C1D8" font-family="system-ui, sans-serif" font-size="15" letter-spacing="2">RESEARCH / PRE-ALPHA</text>
+</svg>
