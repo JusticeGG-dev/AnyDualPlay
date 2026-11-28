@@ -3,7 +3,8 @@
 The project brief refers to seven original research PDFs from an earlier ChatGPT
 conversation. They are **not available in this checkout**. A cached conversation
 preview contains no attachments; original filenames and contents are unknown.
-Searches of the accessible Drive for AnyDualPlay and PS5 PDFs found no matches.
+Searches of the accessible Drive for AnyDualPlay, PS5 PDFs, and Remote Play PDFs
+found no matches.
 This does not prove that the originals no longer exist.
 
 No original PDF has been recovered, privacy-reviewed, or published. Do not invent

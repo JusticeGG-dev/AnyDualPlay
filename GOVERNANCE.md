@@ -12,8 +12,8 @@ respectfully with evidence; the founder makes the final decision if no consensus
 ## Repository access
 
 Dedicated AnyDualPlay teams must have access only to this repository. Research
-reviewers receive triage; code maintainers receive write. Keep teams empty until
-members are explicitly authorized. Do not grant organization-wide permissions or
+reviewers receive triage; code maintainers receive write. The initial teams contain only the founder; add no other members until
+explicitly authorized. Do not grant organization-wide permissions or
 invite people as part of repository setup. Organization owners retain their GitHub
 owner powers; public repositories remain publicly readable.
 
