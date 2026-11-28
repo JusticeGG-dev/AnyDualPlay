@@ -1,0 +1,65 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Owned test workload and XTEST input/framebuffer probe. No external assets. */
+#include <X11/Xlib.h>
+#include <X11/Xutil.h>
+#include <X11/keysym.h>
+#include <X11/extensions/XTest.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+int main(int argc, char **argv) {
+    Display *d = XOpenDisplay(NULL);
+    if (!d) return 2;
+    Window root = DefaultRootWindow(d);
+    if (argc == 3 && !strcmp(argv[1], "app")) {
+        int count = 0;
+        unsigned long color = !strcmp(argv[2], "alpha") ? 0xcc2244 : 0x2255cc;
+        Window w = XCreateSimpleWindow(d, root, 0, 0, 320, 200, 0, 0, color);
+        XStoreName(d, w, argv[2]);
+        XSelectInput(d, w, ExposureMask | KeyPressMask);
+        XMapWindow(d, w);
+        XSetInputFocus(d, w, RevertToParent, CurrentTime);
+        GC gc = XCreateGC(d, w, 0, NULL);
+        XEvent e;
+        for (;;) {
+            XNextEvent(d, &e);
+            if (e.type == KeyPress) {
+                count++;
+                printf("%s %d\n", argv[2], count);
+                fflush(stdout);
+            }
+            if (e.type == Expose || e.type == KeyPress) {
+                XSetForeground(d, gc, color);
+                XFillRectangle(d, w, gc, 0, 0, 320, 200);
+                XSetForeground(d, gc, 0xffffff);
+                XDrawString(d, w, gc, 20, 40, argv[2], strlen(argv[2]));
+                XFillRectangle(d, w, gc, 20, 70, 5 + count * 3, 25);
+                XSync(d, False);
+            }
+        }
+    } else if (argc == 2 && !strcmp(argv[1], "key")) {
+        int a, b, c, v;
+        if (!XTestQueryExtension(d, &a, &b, &c, &v)) return 3;
+        KeyCode key = XKeysymToKeycode(d, XK_space);
+        XTestFakeKeyEvent(d, key, True, CurrentTime);
+        XTestFakeKeyEvent(d, key, False, CurrentTime);
+        XSync(d, False);
+    } else if (argc == 3 && !strcmp(argv[1], "capture")) {
+        XImage *im = XGetImage(d, root, 0, 0, 320, 200, AllPlanes, ZPixmap);
+        if (!im) return 4;
+        FILE *f = fopen(argv[2], "wb");
+        if (!f) return 5;
+        fprintf(f, "P6\n320 200\n255\n");
+        /* CI uses a 24-bit TrueColor Xvfb visual; reject other masks. */
+        if (im->red_mask != 0xff0000 || im->green_mask != 0xff00 || im->blue_mask != 0xff) return 6;
+        for (int y = 0; y < 200; y++) for (int x = 0; x < 320; x++) {
+            unsigned long p = XGetPixel(im, x, y);
+            fputc((p >> 16) & 255, f); fputc((p >> 8) & 255, f); fputc(p & 255, f);
+        }
+        fclose(f); XDestroyImage(im);
+    } else return 1;
+    XCloseDisplay(d);
+    return 0;
+}

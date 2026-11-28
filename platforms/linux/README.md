@@ -10,3 +10,7 @@ Record device/OS version, public API sources, permissions, exact reproduction
 steps, workload/session count, independent input routes, measured resource use,
 cleanup/failure behavior, and sanitized raw evidence. Record unsupported paths
 as explicit blockers. Never commit secrets or proprietary platform material.
+
+A bounded [two-session X11 headless PoC](../../experiments/mission-001-linux-poc.md)
+now passes Ubuntu CI. This does not establish physical hardware or production
+Linux support.

@@ -21,6 +21,10 @@ Exit: repository checks pass, evidence is traceable, missing sources are explici
 Exit: publish reproducible hardware/software configuration and raw sanitized
 measurements; show isolation and cleanup. A unit-tested model alone is insufficient.
 
+Mission 001 implements and verifies the headless subset: see the
+[executed report](experiments/mission-001-linux-poc.md). M1 remains open for
+physical interactive validation, aggregate host enforcement and media routing.
+
 ## M2 — Transport and client feasibility
 
 - Prototype authenticated encrypted transport and reconnect/revocation semantics.
