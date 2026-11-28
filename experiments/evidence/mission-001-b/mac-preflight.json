@@ -1,0 +1,38 @@
+{
+  "eligible_for_bounded_trial": false,
+  "blockers": [
+    "memory_pressure_not_normal_or_unknown"
+  ],
+  "pressure_dispatch_flag": 2,
+  "ram_bytes": 17179869184,
+  "disk_free_bytes": 32188264448,
+  "proposed_limits": {
+    "cpu_cores": 1,
+    "memory_mib": 1536,
+    "disk_gib": 3
+  },
+  "proposed_create_arguments": [
+    "orbctl",
+    "create",
+    "--isolated",
+    "--isolate-network",
+    "--memory",
+    "1536M",
+    "--cpus",
+    "1",
+    "--disk",
+    "3G",
+    "--user",
+    "adp",
+    "ubuntu:24.04",
+    "anydualplay-m001b"
+  ],
+  "actions_performed": [],
+  "guest_created": false,
+  "limits": [
+    "shared OrbStack Linux kernel",
+    "no GUI by default",
+    "isolated mode has no host files/SSH-agent/USB/audio integration",
+    "passing preflight is not a promise of zero host interference"
+  ]
+}
