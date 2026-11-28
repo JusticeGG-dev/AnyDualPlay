@@ -27,3 +27,8 @@ libraries) for headless tests and the official MIT-licensed upload-artifact
 helper pinned in CI. No third-party code/assets are copied into the repository.
 See docs/dependencies.md and the run artifact's installed-package copyright
 records for component-level scope. The owned C probe remains Apache-2.0.
+
+Mission 002 calls Ubuntu's external systemd service manager for disposable-host
+tests. Its LGPL-2.1-or-later core and component-specific notices remain applicable;
+no systemd code is linked, copied or redistributed here. Exact tested systemd and
+runtime package revisions are retained with the Mission 002 evidence inventory.

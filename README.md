@@ -74,3 +74,10 @@ X11 workloads with distinct input/framebuffer routes, lifecycle cleanup and
 resource admission. The [decision and boundaries](docs/decisions/0002-linux-headless-poc.md)
 separate actual Xvfb graphics tests from physical hardware validation. This does
 not establish production compatibility or complete the M1 roadmap gate.
+
+## Mission 002 host-enforcement experiment
+
+The [executed host experiment](experiments/mission-002-linux-host.md) adds separate
+systemd dynamic users, aggregate CPU/memory/task limits and supervisor-restart
+revocation on an authorized disposable Ubuntu host. Its controlled CI evidence
+is headless; physical Linux devices and production support remain unverified.

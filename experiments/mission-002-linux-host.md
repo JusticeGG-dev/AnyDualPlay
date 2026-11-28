@@ -1,6 +1,7 @@
 # Mission 002 — Linux host enforcement and restart recovery
 
-Status: implementation ready; real host evidence pending execution. Research /
+Status: host-enforcement headless subset passed on Ubuntu CI on 2026-11-28.
+Physical interactive validation remains pending. Research /
 pre-alpha. This is a stacked change on Mission 001 (PR #15), not a merge of it.
 Related: #5, #6, #7. No physical interactive support is claimed.
 
@@ -154,3 +155,48 @@ explicitly raises only its owned unit's soft high to the unchanged hard maximum;
 the normal two-session test still verifies the default 80% soft high. This isolates
 two mechanisms instead of treating absence of OOM under soft throttling as proof
 that MemoryMax is ineffective. No host-wide limits are changed.
+
+## Verified execution and stable evidence
+
+[Controlled run 46151678970](https://github.com/JusticeGG-dev/AnyDualPlay/actions/runs/46151678970)
+verified source `e9def7ba47bda48ab6d7c1730d7dee350261567c`. All three jobs passed:
+foundation, linux-poc and the explicitly dispatched linux-host-poc. The host job
+ran 19 tests in 12.069 seconds, with zero failures and zero skips. Regular PR CI
+executes the foundation/headless tests; its host job is intentionally skipped.
+Local macOS checks pass 12 tests and explicitly skip seven Linux/host tests.
+
+Scope observed: Ubuntu 24.04 x86_64, kernel 7.0.0-1020-azure, Python 3.12.3,
+systemd 255.4-1ubuntu8.19. This is one disposable runner configuration, not Debian
+or physical hardware support. The user confirmed access to an important private
+Debian server via SSH in principle; it was not connected to or modified.
+
+[Raw trial/resource records](evidence/mission-002/result.json),
+[selected exact package revisions](evidence/mission-002/packages-selected.txt)
+and [hash manifest](evidence/mission-002/SHA256SUMS) are retained in the repository.
+Privacy review: only owned test hashes/counts, aggregate software/resource metrics
+and pass outcomes; no cookies, UIDs/PIDs, tokens, private paths or user content.
+The complete [artifact](https://github.com/JusticeGG-dev/AnyDualPlay/actions/runs/46151678970/artifacts/15265527977)
+contains the full installed package inventory and expires after 14 days. ZIP SHA-256:
+`58d4c467d4403b649a99ead62cf6ea9c15dbfa214bea4ef0d462a63173051c90`.
+Subsequent documentation/evidence commits preserve the tested implementation;
+regular PR checks also validate the final head.
+
+Observed outcomes:
+- Twenty directional graphical input/framebuffer trials passed under separate
+  dynamic users; cross-user authority-file reads and signal-0 checks were denied.
+- Both cgroups enforced 20% CPU quotas; 0.399354 and 0.404524 CPU seconds were
+  consumed over 2.000076435 seconds wall time, with 20 throttled periods each.
+  These are bounded CPU accounting observations, not end-to-end latency or fairness benchmarks.
+- Normal services verified the 80% soft high, 256 MiB hard memory limit, zero swap
+  and 32-task maximum in kernel control files. Initial charged memory was 14688256
+  and 14446592 bytes, compared with 256 MiB reserved/enforced per service.
+- The isolated hard-memory test reached exactly 268435456 charged bytes and
+  systemd reported `oom-kill`; the other session accepted input and a fresh session
+  could be started. Its temporary soft-high adjustment is recorded in the JSON.
+- Real supervisor SIGKILL, same-token stale-unit revocation, fresh admission,
+  partial startup rollback and empty final reservations/cgroup removal passed.
+  A child that escaped its process group with setsid() was still reclaimed.
+
+No encoder, physical input/output, audiovisual transport or hostile-workload
+coverage is inferred. Task-limit configuration was read back; task exhaustion
+was not exercised. Full 120-second expiry and lost-token recovery were not tested.
