@@ -36,8 +36,10 @@ class LinuxHostProofOfConcept(unittest.TestCase):
             raise RuntimeError('host integration opt-in requires Linux root')
         if not Path('/run/systemd/system').exists():
             raise RuntimeError('systemd is not the host service manager')
-        cls.stage = Path(tempfile.mkdtemp(prefix='adp-m002-source-', dir='/run'))
+        cls.stage = Path(tempfile.mkdtemp(prefix='adp-m002-source-', dir='/opt'))
         cls.stage.chmod(0o755)
+        if os.statvfs(cls.stage).f_flag & os.ST_NOEXEC:
+            raise RuntimeError('the owned experiment source must be on an executable filesystem')
         for path in ('core', 'platforms'):
             shutil.copytree(path, cls.stage / path, ignore=shutil.ignore_patterns('__pycache__'))
         cls.probe = cls.stage / 'probe'

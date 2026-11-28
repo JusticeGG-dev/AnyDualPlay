@@ -46,8 +46,8 @@ network security boundary. No physical input permission is granted.
 ## Reproduce
 
 Use only a disposable authorized Linux machine; these tests intentionally create
-root-owned transient services and bounded CPU/memory pressure. No persistent user,
-boot service or host policy is installed. Do not substitute a normal shared host.
+root-owned transient services and bounded CPU/memory pressure. Only temporary owned source under /opt and runtime files under /run are created
+and removed. No persistent user, boot service or host policy is installed. Do not substitute a normal shared host.
 
 ```sh
 sudo apt-get update
@@ -134,3 +134,11 @@ The initial workload allocated zero-filled bytearrays without explicitly writing
 pages, which can leave allocations lazily backed. The corrected workload writes
 one byte per 4 KiB page before holding the allocations. This failure is retained
 as negative evidence, not counted as a successful memory-enforcement test.
+
+Subsequent runs [46151317081](https://github.com/JusticeGG-dev/AnyDualPlay/actions/runs/46151317081)
+and [46151435365](https://github.com/JusticeGG-dev/AnyDualPlay/actions/runs/46151435365)
+exposed EACCES when executing the staged C probe from /run. Sanitized traceback
+confirmed failure at probe execution, before any pressure test. Staged executable
+source now uses a temporary root-owned directory under /opt and checks the mount's
+noexec flag; writable /run remains for runtime data only. No mount restrictions
+are disabled or altered to make the test run.
