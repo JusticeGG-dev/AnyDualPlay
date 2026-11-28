@@ -15,3 +15,29 @@ Before inclusion, record for each direct and transitive dependency:
 No restricted SDK, proprietary firmware, keys, or unlicensed research artifacts
 may be included. “Open source” alone is insufficient evidence of compatibility.
 Research references do not become approved dependencies by being linked.
+
+## Mission 001 experiment-only decision (2026-11-28)
+
+The agent reviewed the public API and license scope and selected Ubuntu's signed
+archive packages for an isolated headless CI experiment. No third-party source,
+binary, font or asset is vendored or redistributed. Production adoption remains
+pending. Exact installed revisions and full system dependency inventory are
+recorded by `dpkg-query -W` in each CI artifact; the archive is mutable, so replay
+on another date may resolve different patched revisions. The run inventory, not
+a guessed upstream release, is authoritative for executed versions.
+
+| Item | Upstream / license scope | Decision and obligation |
+| --- | --- | --- |
+| Xvfb, xauth, libX11, libXtst | X.Org, permissive MIT/X11 family; installed package copyright files retained in CI | Experiment only; use distro security updates; retain notices if redistributed |
+| libXext/libXi/libxcb and X server/font/system libraries | Transitive archive packages; exact installed set in artifact, component-specific licenses | System dependencies only; no production redistribution approved |
+| C compiler, libc, Python | Ubuntu build/runtime tools, GCC GPL with runtime exceptions, glibc LGPL, Python PSF | Compile owned source; no compiler/runtime vendoring |
+| actions/upload-artifact | MIT; ea165f8d65b6e75b540449e92b4886f43607fa02 (v4.6.2) | Official pinned CI helper; no access to authority files |
+
+Sources: [X.Org license policy](https://www.x.org/releases/current/doc/xorg-docs/License.html),
+[X.Org upstream](https://gitlab.freedesktop.org/xorg),
+[Ubuntu security notices](https://ubuntu.com/security/notices),
+[artifact action license and source](https://github.com/actions/upload-artifact/tree/ea165f8d65b6e75b540449e92b4886f43607fa02).
+No codec, patent-bearing media stack or restricted SDK is introduced. This is not
+a completed vulnerability scan or full production transitive-license approval.
+CI maintainer owns updates; a production proposal must review every shipped
+component's exact notices, current advisories and linkage separately.

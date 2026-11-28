@@ -1,0 +1,140 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Local trusted-workload supervisor. Each instance owns one X server and app."""
+import os
+from pathlib import Path
+import secrets
+import select
+import signal
+import subprocess
+import sys
+import time
+
+from core.session_budget import Budget
+
+HERE = Path(__file__).resolve().parent
+
+
+def wait_for(predicate, timeout=5):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if predicate():
+            return
+        time.sleep(0.02)
+    raise TimeoutError("condition was not met before deadline")
+
+
+class Session:
+    def __init__(self, identity, budgets, directory, probe):
+        if identity not in ("alpha", "beta"):
+            raise ValueError("only owned test workloads are allowed")
+        self.identity = identity
+        self.budgets = budgets
+        self.directory = Path(directory)
+        self.probe = str(Path(probe).resolve())
+        self.children = []
+        self.state = "requested"
+        self.reserved = False
+        self.owns_directory = False
+        self.env = {"PATH": os.defpath, "LANG": "C"}
+
+    def spawn(self, args, memory=512, **kwargs):
+        p = subprocess.Popen([sys.executable, str(HERE / "limited_exec.py"),
+                              str(memory), *args], env=self.env,
+                             start_new_session=True, **kwargs)
+        self.children.append(p)
+        return p
+
+    def start(self):
+        if self.state != "requested":
+            raise RuntimeError("session cannot be restarted")
+        try:
+            self.budgets.reserve(self.identity, Budget(1, 640, 0))
+            self.reserved = True
+            self.state = "reserved"
+            self.directory.mkdir(mode=0o700)
+            self.owns_directory = True
+            auth = self.directory / "authority"
+            auth.touch(mode=0o600)
+            self.env["XAUTHORITY"] = str(auth.resolve())
+            # Cookie passes via stdin and is never written to logs/artifacts.
+            cookie = secrets.token_hex(16)
+            subprocess.run(["xauth", "-f", str(auth), "source", "-"],
+                           input=f"add :0 MIT-MAGIC-COOKIE-1 {cookie}\n",
+                           text=True, check=True, capture_output=True, timeout=5)
+            r, w = os.pipe()
+            try:
+                self.server = self.spawn(["Xvfb", "-displayfd", str(w), "-screen", "0",
+                                          "320x200x24", "-nolisten", "tcp", "-auth",
+                                          str(auth.resolve()), "-noreset"], pass_fds=(w,),
+                                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                os.close(w)
+                w = None
+                if not select.select([r], [], [], 5)[0]:
+                    raise TimeoutError("X server readiness timeout")
+                display = os.read(r, 32).decode().strip()
+                if not display.isdigit():
+                    raise RuntimeError("invalid display allocation")
+            finally:
+                os.close(r)
+                if w is not None:
+                    os.close(w)
+            self.env["DISPLAY"] = ":" + display
+            subprocess.run(["xauth", "-f", str(auth), "source", "-"],
+                           input=f"add {self.env['DISPLAY']} MIT-MAGIC-COOKIE-1 {cookie}\n",
+                           text=True, check=True, capture_output=True, timeout=5)
+            del cookie
+            self.log = self.directory / "events"
+            with self.log.open("wb") as out:
+                self.app = self.spawn([self.probe, "app", self.identity], memory=128,
+                                      stdout=out, stderr=subprocess.DEVNULL)
+            self.state = "running"
+            wait_for(lambda: self.capture_ready())
+            return self
+        except BaseException:
+            self.stop()
+            raise
+
+    def capture_ready(self):
+        if self.app.poll() is not None or self.server.poll() is not None:
+            raise RuntimeError("workload or display exited during startup")
+        path = self.directory / "ready.ppm"
+        self.command("capture", str(path))
+        # Probe's workload background pixel confirms map/draw, not just server readiness.
+        color = bytes.fromhex("cc2244" if self.identity == "alpha" else "2255cc")
+        return path.read_bytes()[15:18] == color
+
+    def command(self, *args):
+        if self.state != "running":
+            raise RuntimeError("session is not authorized to route input/output")
+        subprocess.run([self.probe, *args], env=self.env, check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
+
+    def events(self):
+        return self.log.read_text().splitlines()
+
+    def reap(self):
+        if self.state == "running" and any(p.poll() is not None for p in self.children):
+            self.stop()
+            return True
+        return False
+
+    def stop(self):
+        self.state = "draining"
+        for p in reversed(self.children):
+            try:
+                os.killpg(p.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+        for p in reversed(self.children):
+            try:
+                p.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                os.killpg(p.pid, signal.SIGKILL)
+                p.wait(timeout=2)
+        auth = self.directory / "authority"
+        if self.owns_directory:
+            auth.unlink(missing_ok=True)
+        if self.reserved:
+            self.budgets.release(self.identity)
+            self.reserved = False
+        self.state = "terminated"

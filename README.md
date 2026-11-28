@@ -66,3 +66,11 @@ protocol implementations, and trademarks retain their respective rights.
 Every future dependency requires compatibility and provenance review before
 inclusion. This license grants no rights to proprietary console firmware,
 SDKs, keys, or restricted materials.
+
+## Mission 001 Linux headless prototype
+
+The [reproducible PoC](experiments/mission-001-linux-poc.md) implements two owned
+X11 workloads with distinct input/framebuffer routes, lifecycle cleanup and
+resource admission. The [decision and boundaries](docs/decisions/0002-linux-headless-poc.md)
+separate actual Xvfb graphics tests from physical hardware validation. This does
+not establish production compatibility or complete the M1 roadmap gate.
