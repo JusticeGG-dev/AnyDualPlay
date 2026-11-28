@@ -41,3 +41,14 @@ No codec, patent-bearing media stack or restricted SDK is introduced. This is no
 a completed vulnerability scan or full production transitive-license approval.
 CI maintainer owns updates; a production proposal must review every shipped
 component's exact notices, current advisories and linkage separately.
+
+## Mission 002 external host service manager
+
+Ubuntu systemd is used as an external experiment tool, not a vendored or linked
+production dependency. Its core is LGPL-2.1-or-later, with component-specific
+licenses; full distro notices govern each installed component. The host artifact
+records `systemctl --version` and exact installed package revisions. No new action
+or codec is introduced. Root host integration is manual-dispatch-only, with no
+repository secrets and no automatic elevated PR-code execution. Review scope and
+upstream sources are in experiments/mission-002-linux-host.md. Production adoption,
+redistribution and a comprehensive current-advisory scan remain unapproved.
