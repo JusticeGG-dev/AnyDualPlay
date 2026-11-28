@@ -118,3 +118,25 @@ invite people or alter the private Debian host to bypass these gates.
 The owner may provide an authorized interactive Linux environment and a bounded
 protocol to finish M001. Until that evidence exists, report Phase1 as incomplete;
 all independent authorized work is delivered, and no phase2 approval is assumed.
+
+## Final integrated verification snapshot
+
+[Run46177912952](https://github.com/JusticeGG-dev/AnyDualPlay/actions/runs/46177912952)
+passed at `60e93aa8e8eeac5c43690c238aada18f4c40eea4`: foundation and linux-poc
+both succeeded. Foundation ran30 tests (23 passed,7 explicit integration skips)
+and13 design scenarios. The Linux headless job ran30 tests (26 passed,4 host
+integration skips); the root host job was intentionally skipped on this PR event.
+Repository links/structure passed. Later export-evidence documentation preserves
+the tested implementation, and PR21 reports the final head checks as well.
+
+The user-facing design export is a self-contained26992-byte HTML artifact with
+owned embedded CSS/JS/SVG, exact CSP hashes and no external/network/persistence
+API. Its SHA-256 is
+`c0f0cc56c8a0bba4fa6de96085b8907c040bf978216f712715e30658b5a6ef6b`.
+[Export validation](../../design/prototype/export-checks.json) records the actual
+Chrome pair/approve/connect/input/revoke review of identical bytes served only on
+loopback. Direct file opening under this Chrome/Documents configuration returned
+ERR_ACCESS_DENIED; no OS/browser protections were changed. This local-file access
+limit is separate from the verified HTTP-loopback preview and from real streaming.
+The source remains design/prototype; the standalone export,512px icon and brand ZIP
+are supplied as chat deliverables, not additional production components.

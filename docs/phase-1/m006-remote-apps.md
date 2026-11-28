@@ -86,3 +86,13 @@ work. The source prototype has no external libraries/assets or remote endpoints.
 [Validation details and observed limits](../../design/VALIDATION.md) distinguish
 source checks, any browser observations and untested hardware behavior. This design
 package can inform Phase 2 only after the user's explicit approval of that phase.
+
+## User-facing export
+
+A self-contained HTML export with owned inline CSS/JS/SVG and exact CSP hashes
+was delivered with the chat, alongside the approved icon and brand ZIP. It contains
+no network or persistence API. [Export validation](../../design/prototype/export-checks.json)
+records the hash and actual Chrome pair/approve/connect/input/revoke observations
+of identical bytes on loopback. Direct file opening was denied by the current
+Chrome/Documents access configuration; no browser or OS protection was changed.
+This packaging adds no remote client, media or protocol implementation.
