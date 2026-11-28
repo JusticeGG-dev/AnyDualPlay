@@ -39,7 +39,7 @@ jobs:
       - name: Install reviewed experiment tools
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y xvfb xauth libx11-dev libxtst-dev
+          sudo apt-get install --no-install-recommends -y xvfb xauth xserver-xephyr libx11-dev libxtst-dev
       - name: Run real headless X11 integration and foundation tests
         env:
           ANYDUALPLAY_LINUX_POC: '1'
@@ -51,6 +51,15 @@ jobs:
           done
           python3 -m unittest discover -s tests -v
           python3 tests/check_repository.py
+          python3 -m platforms.linux.poc.validate --output work/m001-b-route-evidence --source-revision "$(git rev-parse HEAD)"
+      - name: Retain bounded route/pixel observer evidence
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: m001-b-route-evidence
+          path: work/m001-b-route-evidence/
+          retention-days: 14
+          if-no-files-found: error
       - name: Retain sanitized owned-workload evidence
         if: success()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -62,7 +71,7 @@ jobs:
   linux-host-poc:
     # Root execution is explicit and restricted to our reviewed experiment branch.
     # Never run these host-control tests automatically on pull-request code.
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/mission/002-linux-host-enforcement'
+    if: github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/mission/002-linux-host-enforcement' || github.ref == 'refs/heads/mission/001-b-vm-validation')
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
@@ -73,7 +82,7 @@ jobs:
       - name: Install experiment tools
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y xvfb xauth libx11-dev libxtst-dev
+          sudo apt-get install --no-install-recommends -y xvfb xauth xserver-xephyr libx11-dev libxtst-dev
       - name: Run authorized disposable-host integration
         run: |
           mkdir -p work/linux-host-evidence

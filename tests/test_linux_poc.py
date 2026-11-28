@@ -10,9 +10,11 @@ import signal
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from core.session_budget import AdmissionError, Budget, SessionBudgets
 from platforms.linux.poc.session import Session, wait_for
+from platforms.linux.poc.validate import validate_routes
 
 ENABLED = os.environ.get("ANYDUALPLAY_LINUX_POC") == "1"
 
@@ -147,3 +149,28 @@ class LinuxProofOfConcept(unittest.TestCase):
             "try:\n bytearray(256 * 1024**2)\nexcept MemoryError:\n raise SystemExit(42)"],
             capture_output=True, timeout=5)
         self.assertEqual(result.returncode, 42, result.stderr.decode())
+
+    def test_executable_route_observer_collects_real_frames_and_cleanup(self):
+        output = self.root / 'observer'
+        result = validate_routes(output)
+        self.assertEqual(result['result'], 'passed-local-routes-only')
+        self.assertEqual(len(result['trials']), 20)
+        self.assertTrue(result['all_children_reaped'])
+        self.assertEqual(result['reservations_after'], {})
+        self.assertFalse(result['physical_device_ownership_validated'])
+        for name in ('alpha-initial.png', 'alpha-final.png', 'beta-initial.png', 'beta-final.png'):
+            self.assertTrue((output / name).read_bytes().startswith(b'\x89PNG\r\n\x1a\n'))
+        with self.assertRaises(FileExistsError):
+            validate_routes(output)  # Evidence is never overwritten.
+
+    def test_nested_desktop_backend_on_headless_parent_stays_explicitly_headless(self):
+        self.assertIsNotNone(shutil.which('Xephyr'), 'nested experiment needs Xephyr')
+        parent = Session('alpha', SessionBudgets(Budget(1, 640, 0)), self.root / 'parent', self.probe)
+        self.addCleanup(parent.stop)
+        parent.start()
+        with patch.dict(os.environ, {'DISPLAY': parent.env['DISPLAY'], 'XAUTHORITY': parent.env['XAUTHORITY']}):
+            result = validate_routes(self.root / 'nested-observer', backend='xephyr')
+        self.assertEqual(result['result'], 'passed-local-routes-only')
+        self.assertEqual(result['parent_display_observation'], 'not-confirmed')
+        self.assertFalse(result['physical_device_ownership_validated'])
+        self.assertEqual(len(result['trials']), 20)
