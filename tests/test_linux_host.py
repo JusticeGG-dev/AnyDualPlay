@@ -93,6 +93,7 @@ class LinuxHostProofOfConcept(unittest.TestCase):
             quota, period = map(int, (group / 'cpu.max').read_text().split())
             self.assertEqual(quota * 100 // period, 20)
             self.assertEqual(int((group / 'memory.max').read_text()), 256 * 1024**2)
+            self.assertEqual(int((group / 'memory.high').read_text()), (256 * 1024**2 * 4 // 5) // 4096 * 4096)
             self.assertEqual(int((group / 'memory.swap.max').read_text()), 0)
             self.assertEqual(int((group / 'pids.max').read_text()), 32)
             observations[name] = {'memory_current_bytes': int((group / 'memory.current').read_text()),
@@ -162,6 +163,12 @@ class LinuxHostProofOfConcept(unittest.TestCase):
         self.manager.start('alpha')
         self.manager.start('beta')
         group = self.group('alpha')
+        # Isolate the hard maximum from the normal soft-pressure throttling policy.
+        # Only this test-owned unit is changed; MemoryMax/SwapMax stay in force.
+        subprocess.run(['systemctl', 'set-property', '--runtime', self.manager.unit('alpha'),
+                        'MemoryHigh=268435456'], check=True, capture_output=True, timeout=5)
+        self.assertEqual(int((group / 'memory.high').read_text()), 256 * 1024**2)
+        self.assertEqual(int((group / 'memory.max').read_text()), 256 * 1024**2)
         try:
             self.manager.command('alpha', 'memory_pressure')
         except (TimeoutError, FileNotFoundError, RuntimeError):
@@ -181,7 +188,9 @@ class LinuxHostProofOfConcept(unittest.TestCase):
         self.manager.start('alpha')
         self.assertEqual(self.manager.command('alpha', 'key')['events'], 1)
         self.records['tests']['aggregate_oom'] = {'result': props['Result'],
-            'memory_peak_bytes': int(props['MemoryPeak']), 'peer_remained_usable': True,
+            'memory_peak_bytes': int(props['MemoryPeak']),
+            'soft_high_raised_to_hard_max_for_this_test': True, 'memory_max_bytes': 256 * 1024**2,
+            'peer_remained_usable': True,
             'recovered_with_fresh_session': True}
 
     def test_partial_startup_failure_rolls_back(self):

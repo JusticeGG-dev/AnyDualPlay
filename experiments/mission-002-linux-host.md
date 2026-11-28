@@ -81,7 +81,9 @@ physical displays/controllers. No authorized interactive Linux desktop is availa
 - Two bounded eight-second CPU burners cause increasing nr_throttled; over a
   predefined two-second observation window each uses positive CPU time and less
   than 65% of one core (generous scheduling/period allowance, not a latency target).
-- Five owned child allocations of 72 MiB, explicitly written page by page, trigger actual aggregate OOM, preserve
+- For the hard-limit test only, raise the owned unit's MemoryHigh to its unchanged
+  256 MiB MemoryMax to isolate hard enforcement from soft throttling. Five owned
+  child allocations of 72 MiB, explicitly written page by page, trigger actual aggregate OOM, preserve
   the peer, and permit fresh-session recovery. Record systemd Result=oom-kill.
 - Killing/revoking one unit removes its cgroup, private runtime and setsid child;
   the other remains usable; reservations clear only after confirmed stop.
@@ -142,3 +144,13 @@ confirmed failure at probe execution, before any pressure test. Staged executabl
 source now uses a temporary root-owned directory under /opt and checks the mount's
 noexec flag; writable /run remains for runtime data only. No mount restrictions
 are disabled or altered to make the test run.
+
+[Run 46151542748](https://github.com/JusticeGG-dev/AnyDualPlay/actions/runs/46151542748)
+restored graphical startup, user separation and restart tests after staging under
+/opt, but the pressure test stayed active at MemoryPeak=249524224 bytes rather than
+OOM. The configured MemoryHigh was throttling allocators before they reached the
+256 MiB hard cap within the bounded workload lifetime. The hard-limit test now
+explicitly raises only its owned unit's soft high to the unchanged hard maximum;
+the normal two-session test still verifies the default 80% soft high. This isolates
+two mechanisms instead of treating absence of OOM under soft throttling as proof
+that MemoryMax is ineffective. No host-wide limits are changed.
