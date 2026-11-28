@@ -1,9 +1,10 @@
 # AnyDualPlay Discord rollout proposal
 
-Date: 2026-11-28. Status: prepared, not applied. This is a concrete reviewable
-proposal for Phase 1 M004, not evidence of a configured server.
+Date: 2026-11-28. Current status: approved, applied and live-verified. The
+original proposal below is preserved as planning history; the execution update
+and M004/live-verification records describe the current server.
 
-## Target decision required
+## Original target proposal — superseded by owner approval
 
 The desktop Discord app is signed in. A relevant existing JusticeGG community is
 visible in its server list, but no AnyDualPlay destination was selected or verified.
@@ -81,11 +82,27 @@ never automatic because Discord may not offer recovery. No invitations are issue
 - Verify rules, media/email/2FA safeguards and invitation/discovery/bot exclusions.
 - Record sanitized object counts, role-view outcomes and applied-change evidence.
 
-Until those checks run, M004 is blocked on target/security approval. Offline
-blueprint validation alone does not prove Discord permissions.
+At proposal time, these checks and owner approval were pending. They have since
+passed as recorded in the execution update. Offline blueprint validation alone
+never proves live Discord permissions.
 
 Official references (accessed 2026-11-28):
 - [Discord permission setup](https://support.discord.com/hc/en-us/articles/206029707-Setting-Up-Permissions-FAQ)
 - [Community prerequisites](https://support.discord.com/hc/en-us/articles/360047132851-Enabling-Your-Community-Server)
 - [Onboarding FAQ](https://support.discord.com/hc/en-us/articles/11074987197975-Community-Onboarding-FAQ)
 - [Rules screening](https://support.discord.com/hc/en-us/articles/1500000466882-Rules-Screening-FAQ)
+
+## Execution update — 2026-11-28
+
+The proposal above was approved and applied to a newly created dedicated
+AnyDualPlay server. The owner confirmed both guideline acceptances, completed
+MFA personally, approved the project identity and authorized the four exact messages.
+See [the live mission record](../docs/phase-1/m004-discord.md) and
+[sanitized readback](live-verification.json) for passing criteria and limitations.
+The initial proposal is retained as planning history, not current live status.
+
+Counting correction: the blueprint's five role entries include built-in @everyone;
+four custom roles were created, all unassigned. Twelve text channels were verified.
+The default empty voice channel remains private under TEAM instead of being
+permanently deleted. Onboarding was not enabled; the planned count check is not
+proof of configured onboarding. No active invitations, apps or webhooks exist.

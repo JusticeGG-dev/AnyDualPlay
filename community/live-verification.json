@@ -1,0 +1,79 @@
+{
+  "review_date": "2026-11-28",
+  "project": "AnyDualPlay",
+  "method": "Discord native UI readback, role-preview and final visual review",
+  "owner_approved": [
+    "dedicated-server-and-blueprint",
+    "Discord-Community-Guidelines-creation",
+    "Community-Server-Guidelines-activation",
+    "v0.1-project-brand-adoption",
+    "four-exact-community-messages"
+  ],
+  "checks": {
+    "member_staff_hidden": true,
+    "member_rules_readonly": true,
+    "maintainer_team_visible": true,
+    "maintainer_moderation_hidden": true,
+    "maintainer_team_send": true,
+    "maintainer_announcements_send": true,
+    "moderator_team_visible": true,
+    "moderator_log_visible": true,
+    "moderator_log_send": true,
+    "moderator_rules_send": true,
+    "moderator_announcements_readonly": true,
+    "everyone_staff_hidden": true,
+    "everyone_general_send": true,
+    "everyone_welcome_readonly": true,
+    "no_active_invites": true,
+    "no_apps": true,
+    "no_webhooks": true,
+    "moderator_2fa_required": true,
+    "everyone_risky_permissions_zero": true,
+    "verified_email_low": true,
+    "media_filter_all": true,
+    "native_mention_rule_enabled": true,
+    "native_mention_limit": 20,
+    "channel_count": 12,
+    "categories": [
+      "COMMUNITY",
+      "TEAM",
+      "START HERE",
+      "PROJECT"
+    ],
+    "roles_including_builtin": [
+      "everyone",
+      "member",
+      "researcher",
+      "maintainer",
+      "moderator"
+    ],
+    "created_role_member_counts": {
+      "member": 0,
+      "researcher": 0,
+      "maintainer": 0,
+      "moderator": 0
+    },
+    "default_voice_preserved_private": true,
+    "community_enabled": true,
+    "private_profile": true,
+    "owner_only": true,
+    "messages_published": [
+      "welcome",
+      "rules",
+      "research",
+      "help"
+    ],
+    "brand_icon_applied_visual_review": true,
+    "rules_channel": "rules",
+    "community_updates_channel": "moderation-log",
+    "security_alert_channel": "moderation-log"
+  },
+  "limits": [
+    "No second-account join test or physical-device test",
+    "No invitation or public discovery",
+    "Onboarding remains optional and was not enabled",
+    "No spam message or moderation sanction was sent for testing",
+    "Default private voice channel was retained to avoid destructive deletion"
+  ],
+  "privacy": "Sanitized observations only; no user IDs, server IDs, invitation links, MFA secrets, member names or private screenshots retained."
+}

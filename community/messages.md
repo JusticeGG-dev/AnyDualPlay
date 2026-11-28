@@ -1,4 +1,7 @@
-# Proposed community copy — not posted
+# Approved community copy — posted to the dedicated AnyDualPlay server
+
+The owner approved these exact four messages on 2026-11-28. Each was sent to
+its named channel and checked in the live UI; no invitations or mentions were sent.
 
 ## welcome
 

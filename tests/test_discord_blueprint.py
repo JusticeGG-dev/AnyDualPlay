@@ -9,7 +9,7 @@ BLUEPRINT = Path('community/discord-blueprint.json')
 
 
 def validate(plan):
-    assert plan['status'] == 'proposal-not-applied'
+    assert plan['status'] == 'approved-baseline'
     assert plan['target'] is None
     assert not any(plan[key] for key in ('create_invites', 'publish_discovery', 'install_bots', 'assign_new_people'))
     forbidden = {'ADMINISTRATOR', 'MANAGE_GUILD', 'MANAGE_ROLES', 'MANAGE_WEBHOOKS',
@@ -55,3 +55,15 @@ class DiscordBlueprintTests(unittest.TestCase):
         plan['channels'][1]['name'] = plan['channels'][0]['name']
         with self.assertRaises(AssertionError):
             validate(plan)
+
+    def test_recorded_live_readback_matches_baseline(self):
+        # This checks consistency of retained observations, not live Discord itself.
+        record = json.loads(Path('community/live-verification.json').read_text())['checks']
+        self.assertEqual(set(record['categories']), {item['name'] for item in self.plan['categories']})
+        self.assertEqual(record['channel_count'], len(self.plan['channels']))
+        self.assertEqual(set(record['roles_including_builtin']), set(self.plan['roles']))
+        self.assertTrue(record['everyone_staff_hidden'])
+        self.assertTrue(record['maintainer_moderation_hidden'])
+        self.assertTrue(record['moderator_log_visible'])
+        self.assertTrue(record['no_active_invites'] and record['no_apps'] and record['no_webhooks'])
+        self.assertEqual(set(record['created_role_member_counts'].values()), {0})
