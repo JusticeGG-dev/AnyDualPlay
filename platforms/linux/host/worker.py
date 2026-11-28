@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Owned service-side workload; file mailbox is local test control, not an API."""
+import base64
 import hashlib
 import json
 import os
@@ -48,6 +49,9 @@ def main():
             try:
                 if data['op'] == 'snapshot':
                     result.update(snapshot(session))
+                elif data['op'] == 'frame':
+                    snapshot(session)
+                    result['ppm_base64'] = base64.b64encode((session.directory / 'current.ppm').read_bytes()).decode('ascii')
                 elif data['op'] == 'key':
                     before = snapshot(session)
                     session.command('key')
