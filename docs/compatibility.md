@@ -1,20 +1,36 @@
-# Compatibility evidence matrix
+# Compatibility and evidence matrix
 
-No host/client combination has been validated. “Planned” is not “supported.”
+Updated 2026-11-28. Research / pre-alpha. **A bounded Ubuntu headless host experiment
+has runtime evidence; no end-to-end host/client product combination is supported.**
+Design previews, source-backed research, model tests and actual host observations
+are distinct evidence classes. “Designed” or “passed in CI” does not mean a physical
+platform, decoder, store package or remote-play product has been validated.
 
-| Track | Priority | Runtime evidence | Claim |
-| --- | --- | --- | --- |
-| Linux host | First | None | Unproven |
-| PS5 host | Parallel feasibility | None | Unproven; independence may be unavailable |
-| Windows host | Later research | None | Unproven |
-| macOS host | Later research | None | Unproven |
-| SteamOS host | Later research | None | Unproven |
-| PS4 host | Later research | None | Unproven |
-| Xbox host | Later research | None | Unproven |
-| Desktop PC/Mac client | Planned | None | Unproven |
-| Mobile client | Planned | None | Unproven |
-| TV client | Planned | None | Unproven |
+| Track | Evidence available | Current claim and missing gate |
+| --- | --- | --- |
+| Ubuntu Linux host, X11 headless | Owned applications on separate Xvfb instances; [report and scope](../experiments/mission-001-linux-poc.md), [raw records](../experiments/evidence/mission-001/result.json) | Verified narrow synthetic input/framebuffer and local lifecycle subset. No physical display/controller, game, GPU/audio, encoder or remote client claim. |
+| Ubuntu 24.04 host, systemd/cgroup v2 | Distinct users, quota readback, controlled CPU contention, aggregate OOM, group teardown and supervisor restart; [report](../experiments/mission-002-linux-host.md), [raw records](../experiments/evidence/mission-002/result.json) | Verified one disposable x86_64 CI configuration: kernel 7.0.0-1020-azure, Python 3.12.3, systemd 255.4-1ubuntu8.19. Root and owned workloads trusted; no hostile-code or production isolation claim. |
+| Debian host | No runtime validation; the owner mentioned an important private server reachable by SSH | Unproven. It was not connected to or used for the recorded stress tests. SSH access alone does not validate physical display/controller routes. |
+| PS5 host with two independent workloads | [Official-source desk research](../research/ps5-feasibility.md) and [M002 report](phase-1/m002-ps5.md); no runtime result | NO-GO for implementation through the reviewed public interfaces. This is not proof about undocumented hardware capabilities or a tested console. Single-session Remote Play is a different scope. |
+| Windows host | Planning directory only | Unproven; requires a separate host primitive, rights/dependency review and measured evidence. |
+| macOS host | Planning directory and local development/check execution only | Unproven as an independent-session host. Passing local model/documentation tests does not establish hosting. |
+| SteamOS host | Planning directory only | Unproven; generic Ubuntu evidence cannot establish SteamOS support. |
+| PS4 / Xbox hosts | Planning directories only | Unproven; own public-interface feasibility, rights and hardware gates required. |
+| Desktop PC/Mac remote client | Phase-1 [client design prototype](../design/prototype/README.md) and [proposed session contract](client-session-contract.md) | Design-only. No native package, real pairing, decoder, controller route or encrypted connection validated. |
+| Mobile phone/tablet remote client | Same local design prototype and conceptual flows; [track requirements](../clients/mobile/README.md) | Design-only. No iOS/Android runtime, secure-store behavior, gamepad or background/reconnect evidence. |
+| TV app / TV-connected remote client | Same local design prototype and conceptual flows; [track requirements](../clients/tv/README.md) | Design-only. No TV platform package, remote/gamepad navigation on hardware, codec/store or credential-storage validation. |
 
-Update a claim only with exact hardware/software versions, a linked experiment,
-raw sanitized measurements, limitations, and review. Model unit tests and CI do
-not qualify as platform runtime evidence.
+## How to update a claim
+
+Link the exact source revision, authorized environment, procedure, actual result,
+raw sanitized observations, acceptance outcome and limitations. Retain negative
+results. Name the tested host/client pairing and precise software/device versions;
+leave unavailable metrics null instead of fabricating zeros. A real headless
+runtime result may establish its narrow host property, while physical and remote
+end-to-end claims still require their own evidence.
+
+The [independence protocol](../experiments/linux-independent-sessions.md) and
+[benchmark method](../benchmarks/README.md) define broader gates. Security properties
+proposed in the [client contract](client-session-contract.md) need executed tests
+against an approved implementation; a UI state change is not authentication,
+revocation or replay-resistance evidence. Phase 2 remains subject to owner approval.

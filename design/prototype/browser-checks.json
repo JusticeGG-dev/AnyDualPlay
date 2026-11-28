@@ -1,0 +1,30 @@
+{
+  "date": "2026-11-28",
+  "environment": "Installed Google Chrome on macOS; local loopback-only design preview",
+  "scope": "Browser design interactions and three visual layout modes; no client/transport/hardware verification",
+  "passed": [
+    "Alpha pair pending with example code and input off",
+    "Host approval then connect",
+    "Alpha input counter 0 to 1 with Alpha owner",
+    "Beta stays unpaired; Alpha counter retained",
+    "Disconnect stops input; reconnect requires host approval",
+    "End-access modal focuses cancellation; Tab selects confirm; Enter revokes",
+    "Revoked state disables input, requires fresh pairing and focuses surviving action",
+    "Desktop layout visually reviewed",
+    "430px mobile-container layout visually reviewed",
+    "TV layout visually reviewed; visible focus ring",
+    "TV Tab/Down/Enter selected Beta independently"
+  ],
+  "visual_observation": "No clipping or overlap observed in the shown desktop/mobile-container/TV states",
+  "screenshots_published": false,
+  "screenshot_reason": "Full-window images include unrelated browser metadata; withheld",
+  "not_verified": [
+    "full narrow-viewport matrix",
+    "every error state in browser",
+    "screen-reader audit",
+    "physical touch/D-pad",
+    "cross-browser matrix",
+    "real credentials/authentication",
+    "media or transport"
+  ]
+}

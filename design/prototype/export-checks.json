@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-28",
+  "artifact": "AnyDualPlay-remote-app-design.html",
+  "self_contained": true,
+  "external_dependencies": 0,
+  "network_or_persistence_apis": 0,
+  "csp": "default deny; owned inline CSS/JS allowed only by exact SHA-256 hashes; images data-only; connect-src none",
+  "direct_file_open_in_current_chrome": "ERR_ACCESS_DENIED for Documents path; OS/browser protection unchanged",
+  "identical_export_bytes_served_on_loopback": true,
+  "actual_chrome_interactions_passed": [
+    "pair request with input off",
+    "host approval",
+    "connect",
+    "Alpha example input counter 0 to 1",
+    "end-access modal",
+    "confirmed revocation with input off and fresh pairing required"
+  ],
+  "styling_and_embedded_icon_visually_reviewed": true,
+  "claim": "Local design preview only, no real host, authorization protocol, video/media or platform support validation",
+  "screenshots_saved": false,
+  "files": {
+    "AnyDualPlay-remote-app-design.html": "c0f0cc56c8a0bba4fa6de96085b8907c040bf978216f712715e30658b5a6ef6b",
+    "AnyDualPlay-icon-512.png": "4bbaec3a4dbce525603a593ab0a2abd1b5d845911b690fee58d2a8889502bb57",
+    "AnyDualPlay-brand-v0.1.zip": "6ad8927678684654ffaf94068e35340e87bc133d094013c3a544ff05c83cce2e"
+  }
+}

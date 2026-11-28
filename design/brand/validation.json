@@ -1,0 +1,84 @@
+{
+  "date": "2026-11-28",
+  "method": "WCAG sRGB relative luminance contrast formula; listed token pairs only",
+  "pairs": [
+    {
+      "foreground": "ink",
+      "background": "paper",
+      "ratio": 16.05,
+      "normal_text_4_5_pass": true
+    },
+    {
+      "foreground": "muted",
+      "background": "paper",
+      "ratio": 5.94,
+      "normal_text_4_5_pass": true
+    },
+    {
+      "foreground": "muted",
+      "background": "surface",
+      "ratio": 6.39,
+      "normal_text_4_5_pass": true
+    },
+    {
+      "foreground": "surface",
+      "background": "blue",
+      "ratio": 6.83,
+      "normal_text_4_5_pass": true
+    },
+    {
+      "foreground": "paper",
+      "background": "night",
+      "ratio": 17.14,
+      "normal_text_4_5_pass": true
+    },
+    {
+      "foreground": "nightMuted",
+      "background": "night",
+      "ratio": 10.08,
+      "normal_text_4_5_pass": true
+    },
+    {
+      "foreground": "cyan",
+      "background": "night",
+      "ratio": 11.38,
+      "normal_text_4_5_pass": true
+    },
+    {
+      "foreground": "violet",
+      "background": "night",
+      "ratio": 8.03,
+      "normal_text_4_5_pass": true
+    },
+    {
+      "foreground": "danger",
+      "background": "surface",
+      "ratio": 6.5,
+      "normal_text_4_5_pass": true
+    },
+    {
+      "foreground": "success",
+      "background": "surface",
+      "ratio": 7.36,
+      "normal_text_4_5_pass": true
+    },
+    {
+      "foreground": "warning",
+      "background": "surface",
+      "ratio": 6.68,
+      "normal_text_4_5_pass": true
+    }
+  ],
+  "brand_adoption": "approved by founder on 2026-11-28 for AnyDualPlay repository and dedicated Discord only",
+  "trademark_clearance": false,
+  "discord_raster": {
+    "file": "icon-discord-512.png",
+    "dimensions": [
+      512,
+      512
+    ],
+    "source": "icon-dark.svg",
+    "export": "macOS Quick Look rasterization; visually inspected",
+    "sha256": "4bbaec3a4dbce525603a593ab0a2abd1b5d845911b690fee58d2a8889502bb57"
+  }
+}
