@@ -36,7 +36,9 @@ model at all. Any unsupported path must be documented as such.
 - The seven original research PDFs remain unavailable. The
   [documentation reconstruction](docs/phase-1/m005-documentation.md) is newly
   authored from available sources and is never presented as recovered research.
-  Phase 2 requires the owner's approval.
+  The owner authorized Phase 2 M007–M016; see the [implementation report](docs/phase-2/report.md).
+  M001 remains partial, and physical/media evidence gates corresponding features and v0.1.
+  Phase 3 requires new approval.
 
 ## Start here
 

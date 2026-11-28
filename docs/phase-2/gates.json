@@ -4,8 +4,8 @@
   "m001_status": "partial",
   "criteria": {
     "local_engine": {
-      "result": "pending",
-      "evidence": null
+      "result": "passed",
+      "evidence": "experiments/evidence/phase-2/run.json"
     },
     "physical_interactive_routes": {
       "result": "blocked",

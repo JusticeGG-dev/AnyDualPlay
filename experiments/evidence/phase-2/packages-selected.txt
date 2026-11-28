@@ -1,0 +1,9 @@
+gcc	4:13.2.0-7ubuntu1
+libc6:amd64	2.39-0ubuntu8.12
+libx11-6:amd64	2:1.8.7-1ubuntu0.1
+libxtst6:amd64	2:1.2.3-1.1ubuntu0.1
+python3	3.12.3-0ubuntu2.1
+systemd	255.4-1ubuntu8.19
+xauth	1:1.1.2-1build1
+xserver-xephyr	2:21.1.12-1ubuntu1.9
+xvfb	2:21.1.12-1ubuntu1.9

@@ -5,7 +5,11 @@ Status: research / pre-alpha. Milestones are evidence gates, not delivery dates.
 The owner's six canonical [Phase1 missions](docs/phase-1/README.md) have their own
 [per-criterion ledger](docs/phase-1/acceptance.json). Historical M0/M1/M2 below are
 engineering milestones, not mission numbers. Phase1 remains incomplete at the
-physical/media Linux gate; no Phase2 implementation is authorized.
+physical/media Linux gate. The owner explicitly authorized Phase 2 on 2026-11-28;
+M001 remains partial. Its physical/GPU/audio/controller/streaming evidence is
+mandatory for accepting the corresponding functionality and releasing v0.1.
+Phase 3 is not authorized. See the [Phase 2 implementation report](docs/phase-2/report.md)
+and executable [feature/release gates](docs/phase-2/gates.json).
 
 ## M0 — Research and governance foundation
 
@@ -54,3 +58,25 @@ Exit: evidence-backed go/no-go report. No circumvention or proprietary material.
 Windows, macOS, SteamOS, PS4, and Xbox require their own feasibility reports,
 dependency review, hardware evidence, and maintenance ownership. Directory names
 are planning scope, not a compatibility statement.
+
+## Phase 2 — M007–M016 (authorized)
+
+Reuse the verified Linux controller and tests. Implement independent software work
+while hardware-dependent criteria remain blocked; do not infer platform support.
+
+| Mission | Functional scope | Dependency |
+| --- | --- | --- |
+| M007 | Platform-neutral session engine with capability-aware backend | Existing admission model |
+| M008 | Independent process lifecycle and recovery | M007, existing Linux supervisor |
+| M009 | Session owner authorization and Linux user separation | M007/M008, existing DynamicUser controls |
+| M010 | CPU admission and enforced per-session quotas | M007/M008, existing cgroup enforcement |
+| M011 | GPU management | Actual hardware/driver backend; blocked, reject requests |
+| M012 | RAM admission and enforced aggregate limits | M007/M008, existing cgroup enforcement |
+| M013 | Controller/peripheral separation | M007/M009; virtual routes now, physical adapters pending |
+| M014 | Audio separation | M007/M009; bounded software PCM now, physical audio/sync pending |
+| M015 | Video separation | M007/M009; actual owned PNG routes now, streaming/device gates pending |
+| M016 | Save management | M007/M009; atomic owner slots now, game-format/access integration pending |
+
+Exit: report implemented/verified subsets and blockers against all ten missions.
+No hardware exhaustion test on an important server, Mac VM overload, spending or
+console modification. Phase 3 requires a new explicit owner authorization.

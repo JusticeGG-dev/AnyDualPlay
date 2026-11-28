@@ -1,0 +1,138 @@
+{
+  "source_revision": "9caa273ab93dfe02bbc201d0a59440425ed1a60b",
+  "result": "passed-local-engine-only",
+  "backend": "real-systemd-owned-X11",
+  "physical_validation": false,
+  "remote_streaming": false,
+  "gpu_validation": false,
+  "trials": [
+    {
+      "target": "alpha",
+      "sequence": 1,
+      "png_sha256": "2b7b6a0bce533d659ffccfa70268e7e176cc2ed35137c8e2ab5bff47048d03c7",
+      "peer_unchanged": true
+    },
+    {
+      "target": "beta",
+      "sequence": 1,
+      "png_sha256": "475682c76014a26c3255439b7fe565889002fcef7a596077fe59eb6cb13b7463",
+      "peer_unchanged": true
+    },
+    {
+      "target": "alpha",
+      "sequence": 2,
+      "png_sha256": "2865470b6fd79002061e5438eaa28643249ff7874fda9705467c359d4611f4fa",
+      "peer_unchanged": true
+    },
+    {
+      "target": "beta",
+      "sequence": 2,
+      "png_sha256": "6472c586c5dd20df909e1d87d12edb1863c4bcdde84595c09f5c47ac0ee1a396",
+      "peer_unchanged": true
+    },
+    {
+      "target": "alpha",
+      "sequence": 3,
+      "png_sha256": "61bc51c1afb1e3089ae117898b8c05f7ac0a253db3e1e01b524208ef733970aa",
+      "peer_unchanged": true
+    },
+    {
+      "target": "beta",
+      "sequence": 3,
+      "png_sha256": "ee6c93e84b81b9db1de27e1192eda3c96d3e983d83234ff60c693e4e6b957269",
+      "peer_unchanged": true
+    },
+    {
+      "target": "alpha",
+      "sequence": 4,
+      "png_sha256": "d06f671ec901b4124c3ab02f47822b590d7a5a530f925998f53ed6564f059920",
+      "peer_unchanged": true
+    },
+    {
+      "target": "beta",
+      "sequence": 4,
+      "png_sha256": "2c42adbdd6e50e31597b3d5cb04374f9a9c3551e4a9bae35f20cb30629d538a6",
+      "peer_unchanged": true
+    },
+    {
+      "target": "alpha",
+      "sequence": 5,
+      "png_sha256": "0ef530e5215071de46699804c644c72da2539d38cd4460ac74aee7c90947c7ab",
+      "peer_unchanged": true
+    },
+    {
+      "target": "beta",
+      "sequence": 5,
+      "png_sha256": "bce2af57fe8140e95a5b57581269d3ebd2f99d40db8415ec11fde9040233dc43",
+      "peer_unchanged": true
+    },
+    {
+      "target": "alpha",
+      "sequence": 6,
+      "png_sha256": "5648a0140f52ede178d71e5e6444b4f02d717abc3b99ec83b70f24c56552b4a0",
+      "peer_unchanged": true
+    },
+    {
+      "target": "beta",
+      "sequence": 6,
+      "png_sha256": "fe2e1dce9dea052a517f8d53431962cf4e12bf587773831555068da5f4ccee9f",
+      "peer_unchanged": true
+    },
+    {
+      "target": "alpha",
+      "sequence": 7,
+      "png_sha256": "0205f8c372c89bce213596eacb72774fd7e40f5ef7740eccfb74e5530414d2c9",
+      "peer_unchanged": true
+    },
+    {
+      "target": "beta",
+      "sequence": 7,
+      "png_sha256": "79f6136926a43688e2d68606dc97271fcc379140216c6d12ede556dc98a1712f",
+      "peer_unchanged": true
+    },
+    {
+      "target": "alpha",
+      "sequence": 8,
+      "png_sha256": "3d35e1ccffae7fc18bcfecacea024722223fbfc4105a944e0612890036d0f6e4",
+      "peer_unchanged": true
+    },
+    {
+      "target": "beta",
+      "sequence": 8,
+      "png_sha256": "f5b343bf93e3fa822705d15fb05ad4105d889e85e405304dc5951354213f6163",
+      "peer_unchanged": true
+    },
+    {
+      "target": "alpha",
+      "sequence": 9,
+      "png_sha256": "542c59e8d33e58d5636070de22fd15b6dd52fa92556b3432b0e979df67d9fad8",
+      "peer_unchanged": true
+    },
+    {
+      "target": "beta",
+      "sequence": 9,
+      "png_sha256": "462e26df1b15eceb8b5649287b1df8af13c2f70b7e2b70d343e9f55ad8c55c85",
+      "peer_unchanged": true
+    },
+    {
+      "target": "alpha",
+      "sequence": 10,
+      "png_sha256": "6b21c0b55d42f65e6bade5e9fd6f9e6b6a91359676ed6eb9f11fddeaea60593c",
+      "peer_unchanged": true
+    },
+    {
+      "target": "beta",
+      "sequence": 10,
+      "png_sha256": "761ca23b67ffe461bad233fd2b3919e86332ff4c91c170462bfa863f308d95e5",
+      "peer_unchanged": true
+    }
+  ],
+  "software_pcm_loopback": true,
+  "physical_audio_validation": false,
+  "unsupported_gpu_denied": true,
+  "owner_save_survives_session_restart": true,
+  "peer_after_revoke": true,
+  "engine_reservations_empty": true,
+  "host_reservations_empty": true,
+  "virtual_routes_empty": true
+}

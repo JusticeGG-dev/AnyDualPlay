@@ -31,7 +31,7 @@ M006 is design-only. UI simulation does not satisfy an implementation or transpo
 [acceptance.json](acceptance.json) is the machine-readable per-criterion record.
 A mission is complete only when its declared criteria have passed. Any blocked or
 pending mandatory criterion prevents completion. The ledger tests reject a false
-complete status and reject starting phase 2. Evidence must identify model/source
+complete status and require an explicit authorization record before phase 2. Evidence must identify model/source
 checks, actual headless runtime, browser interaction and physical observation separately.
 
 GitHub tracking: [phase-1 ledger #18](https://github.com/JusticeGG-dev/AnyDualPlay/issues/18),
@@ -56,5 +56,6 @@ Sensitive changes require the owner's concrete decision at the relevant action.
 
 The final phase-1 report must list passing deliverables, negative results, incomplete
 criteria, exact commits/PRs/checks and unresolved blockers. If mandatory M001 hardware
-or other criteria remain blocked, report the phase as incomplete and stop at the
-phase-1 boundary. Do not request phase-2 approval as if phase 1 had already passed.
+or other criteria remain blocked, report the phase as incomplete. The owner has
+subsequently authorized Phase 2 through [this explicit record](../phase-2/authorization.json),
+while retaining M001 partial status and all pending criteria as feature/v0.1 gates.

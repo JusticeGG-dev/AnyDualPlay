@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Guard against claiming blocked work or starting the unapproved next phase."""
+"""Preserve partial work and require explicit evidence of next-phase authorization."""
 import copy
 import json
 from pathlib import Path

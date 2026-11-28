@@ -1,0 +1,22 @@
+{
+  "run": "https://github.com/JusticeGG-dev/AnyDualPlay/actions/runs/46182584209",
+  "source_revision": "9caa273ab93dfe02bbc201d0a59440425ed1a60b",
+  "host_tests": {
+    "discovered": 48,
+    "passed": 48,
+    "skipped": 0
+  },
+  "regular_linux_tests": {
+    "discovered": 48,
+    "passed": 43,
+    "skipped": 5
+  },
+  "foundation_tests": {
+    "discovered": 48,
+    "passed": 38,
+    "skipped": 10
+  },
+  "design_scenarios_passed": 13,
+  "demo_trials": 20,
+  "evidence_scope": "real Linux headless + explicit software virtual PCM/input; no physical device or streaming claim"
+}
