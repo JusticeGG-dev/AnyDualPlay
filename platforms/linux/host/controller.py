@@ -149,7 +149,7 @@ class HostController:
                 wait_for(lambda: (self.runtime(identity) / 'ready.json').exists(), timeout=10)
                 ready = json.loads((self.runtime(identity) / 'ready.json').read_text())
                 if not ready.get('ready'):
-                    raise RuntimeError('workload initialization failed: ' + ready.get('error', 'unknown'))
+                    raise RuntimeError('workload initialization failed: ' + json.dumps(ready, sort_keys=True))
                 self.active.add(identity)
                 return ready
             except BaseException:

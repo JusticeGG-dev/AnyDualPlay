@@ -184,7 +184,7 @@ class LinuxHostProofOfConcept(unittest.TestCase):
 
     def test_partial_startup_failure_rolls_back(self):
         self.manager.probe = '/nonexistent/owned-probe'
-        with self.assertRaises(RuntimeError):
+        with self.assertRaisesRegex(RuntimeError, 'FileNotFoundError'):
             self.manager.start('alpha')
         self.assertEqual(dict(self.manager.budgets.snapshot()), {})
         self.assertFalse(self.manager.runtime('alpha').exists())

@@ -7,6 +7,7 @@ from pathlib import Path
 import signal
 import sys
 import time
+import traceback
 
 from core.session_budget import Budget, SessionBudgets
 from platforms.linux.poc.session import Session, wait_for
@@ -94,7 +95,10 @@ def main():
                 result['error'] = type(exc).__name__
             atomic_write(runtime / 'response.json', result)
     except Exception as exc:
-        atomic_write(runtime / 'ready.json', {'ready': False, 'error': type(exc).__name__})
+        atomic_write(runtime / 'ready.json', {
+            'ready': False, 'error': type(exc).__name__, 'errno': getattr(exc, 'errno', None),
+            'trace': [{'file': Path(frame.filename).name, 'line': frame.lineno, 'function': frame.name}
+                      for frame in traceback.extract_tb(exc.__traceback__)]})
         raise
     finally:
         session.stop()
