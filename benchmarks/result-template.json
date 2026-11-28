@@ -1,0 +1,17 @@
+{
+  "status": "template-not-measured",
+  "experiment": null,
+  "recorded_at": null,
+  "hardware": null,
+  "software": null,
+  "session_count": null,
+  "measurement_method": null,
+  "sample_count": null,
+  "latency_ms": {
+    "median": null,
+    "p95": null,
+    "p99": null
+  },
+  "raw_evidence": null,
+  "limitations": []
+}

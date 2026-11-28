@@ -1,0 +1,23 @@
+name: Research question
+description: Investigate a falsifiable question with traceable evidence
+title: "[Research] "
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question and scope
+      description: State the platform, unknown, and why the answer matters.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Existing evidence and public sources
+      description: Separate sources, hypotheses, and observations. No private attachments.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Deliverables and acceptance criteria
+      description: Include go/no-go criteria, privacy review, and reproducible steps.
+    validations:
+      required: true

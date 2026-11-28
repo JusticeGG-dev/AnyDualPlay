@@ -1,0 +1,22 @@
+name: Bug report
+description: Report reproducible behavior without secrets
+title: "[Bug] "
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction and expected versus actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment and revision
+      description: Include versions, not account data or device serial numbers.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized evidence
+      description: Report vulnerabilities privately using SECURITY.md.

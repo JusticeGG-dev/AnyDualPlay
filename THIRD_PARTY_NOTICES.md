@@ -1,0 +1,23 @@
+# Third-party notices
+
+The initial source model and tests use only Python's standard library; no vendored
+third-party runtime libraries, codecs, firmware, SDKs, or research PDFs are included.
+Python and GitHub Actions are external development/runtime services, not relicensed
+by this repository. CI uses the official `actions/checkout` action under its own
+MIT license, pinned to an immutable revision; see its upstream LICENSE.
+
+| Item | Use | License / review |
+| --- | --- | --- |
+| Python 3.11+ | Reference model and tests | Python Software Foundation license; not redistributed |
+| actions/checkout | CI checkout | MIT; pinned v4 revision in workflow |
+| GitHub-hosted Ubuntu runner | CI execution environment | Service and bundled tools have their own terms |
+
+No third-party dependency has been approved for a production streaming stack.
+Before adding one, record its exact version, upstream source, license, notices,
+transitive dependencies, vulnerability review, redistribution restrictions, and
+codec/patent considerations in `docs/dependencies.md`. Do not copy implementation
+code from research links without checking its license.
+
+PlayStation, PS4, PS5, Xbox, SteamOS, Windows, macOS, and other product names belong
+to their respective owners. Mentioning a platform implies no affiliation,
+endorsement, certification, or demonstrated compatibility.

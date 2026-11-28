@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Private vulnerability report
+    url: https://github.com/JusticeGG-dev/AnyDualPlay/security/advisories/new
+    about: Use private reporting for vulnerabilities; see SECURITY.md if unavailable.
