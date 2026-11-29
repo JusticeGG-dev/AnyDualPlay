@@ -24,7 +24,6 @@ class GameBoyBackend(LocalX11Backend):
         self.audio = audio
         self.core = CORE_DIRECTORY / CORES[workload]
         self.rom = build_rom(variant)
-        self.variant = variant
         self.inputs = 0
         self.window = None
         if not all(path.is_file() for path in (self.core, RETROARCH, XDOTOOL)):
@@ -62,7 +61,8 @@ class GameBoyBackend(LocalX11Backend):
             if process.poll() is not None:
                 with log_path.open('rb') as log:
                     output = log.read(8192).decode(errors='replace')
-                errors = [line for line in output.splitlines() if '[ERROR]' in line]
+                errors = [line.replace(str(session.directory), '<private-lab>')
+                          for line in output.splitlines() if '[ERROR]' in line]
                 raise RuntimeError(f'emulator exited before creating its window ({process.returncode}): '
                                    + ' | '.join(errors[-5:]))
             windows = subprocess.run([str(XDOTOOL), 'search', '--onlyvisible', '--pid', str(process.pid)],

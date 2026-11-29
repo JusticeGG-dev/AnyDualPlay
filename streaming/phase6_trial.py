@@ -88,11 +88,11 @@ def exercise(record):
         frames = [digest(client) for client in clients]
         assert frames[0] != frames[1], 'expected distinct emulated framebuffers'
         with ThreadPoolExecutor(max_workers=2) as pool:
-            media = list(pool.map(lambda client: client.stream(), clients))
+            media = list(pool.map(lambda client: client.stream(max_parts=40), clients))
         record['sessions'] = []
         for index, (client, target, observations) in enumerate(zip(clients, targets, media, strict=True)):
             assert client.tls_version == 'TLSv1.3'
-            assert observations['video_frames'] == observations['audio_chunks'] == 10
+            assert observations['video_frames'] == 30 and observations['audio_chunks'] == 10
             expected_hz = (440, 1024)[index]
             assert abs(observations['audio_frequency_median_hz'] - expected_hz) < 40, observations
             assert client.key() == 1
@@ -119,6 +119,9 @@ def run(output, revision):
             ['dpkg-query', '-W', '-f=${Package}=${Version}\n', *packages], text=True, timeout=5).splitlines()
         exercise(record)
         record['result'] = 'passed-emulator-hosts-loopback'
+    except Exception as exc:
+        record['error_type'] = type(exc).__name__
+        raise
     finally:
         (output / 'result.json').write_text(json.dumps(record, indent=2) + '\n')
 

@@ -2,6 +2,7 @@
 """Allocate operator-approved, already provisioned slots across existing lab hosts."""
 from dataclasses import dataclass
 from enum import Enum
+import hashlib
 from pathlib import Path
 from threading import Lock
 
@@ -73,7 +74,7 @@ class HybridCoordinator:
         client = Client(slot.endpoint, slot.certificate)
         if not client.port:
             raise ValueError('the selected host requires an explicit tunnel or lab port')
-        identity = (client.port, pairing_code)
+        identity = (client.port, hashlib.sha256(pairing_code.encode()).digest())
         with self._lock:
             if identity in self._seen:
                 raise ValueError('pairing code already registered for this endpoint')
