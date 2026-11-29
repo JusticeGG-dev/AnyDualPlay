@@ -39,7 +39,9 @@ model at all. Any unsupported path must be documented as such.
   authored from available sources and is never presented as recovered research.
   The owner authorized Phase 2 M007–M016; see the [implementation report](docs/phase-2/report.md).
   M001 remains partial, and physical/media evidence gates corresponding features and v0.1.
-  The owner authorized [Phase 3 M017–M023](docs/phase-3/authorization.json). Phase 4 requires new approval.
+  The owner authorized [Phase 4 M024–M032](docs/phase-4/authorization.json).
+  One [shared native SDK and desktop/TV app](clients/shared/README.md) is implemented;
+  platform acceptance remains partial. Phase 5 requires new approval.
 
 ## Start here
 

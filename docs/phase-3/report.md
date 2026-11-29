@@ -1,3 +1,8 @@
+> Historical Phase 3 snapshot. PR #36 subsequently received a technical/security
+> review, JPEG decoder-bound fixes and a protected merge with successful main CI.
+> The owner authorized Phase 4 without accepting earlier incomplete criteria.
+> See the [Phase 4 report](../phase-4/report.md).
+
 # Phase 3 M017–M023 — isolated streaming experiment
 
 2026-11-29. Research / pre-alpha. PR #36. **Phase 3 remains partial; Internet

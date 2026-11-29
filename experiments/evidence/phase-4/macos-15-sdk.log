@@ -1,0 +1,29 @@
+Start testing: Nov 29 01:49 UTC
+----------------------------------------------------------
+1/1 Testing: client_sdk
+1/1 Test: client_sdk
+Command: "/Users/runner/work/AnyDualPlay/AnyDualPlay/work/native-matrix/sdk_tests"
+Directory: /Users/runner/work/AnyDualPlay/AnyDualPlay/work/native-matrix
+"client_sdk" start time: Nov 29 01:49 UTC
+Output:
+----------------------------------------------------------
+********* Start testing of SDKTests *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 15.0.0 (clang-1500.3.9.4)), macos 15.8
+PASS   : SDKTests::initTestCase()
+PASS   : SDKTests::endpointScope()
+PASS   : SDKTests::grantHeaderSyntax()
+PASS   : SDKTests::incrementalPackets()
+PASS   : SDKTests::malformedLengthRejected()
+PASS   : SDKTests::nativeDecoderBounds()
+PASS   : SDKTests::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 58ms
+********* Finished testing of SDKTests *********
+<end of output>
+Test time =   0.49 sec
+----------------------------------------------------------
+Test Passed.
+"client_sdk" end time: Nov 29 01:49 UTC
+"client_sdk" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Nov 29 01:49 UTC

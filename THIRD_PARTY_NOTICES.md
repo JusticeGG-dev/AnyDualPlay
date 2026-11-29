@@ -41,3 +41,10 @@ component licenses. No tool binary, source, game asset or game image is redistri
 here. Exact versions/build flags and full artifact notices are referenced in
 `docs/dependencies.md` and `docs/phase-3/report.md`. No production stack approval
 or codec/patent clearance is implied; Apache-2.0 covers only owned project code.
+
+Phase 4 uses external Qt 6 (applicable LGPLv3/GPL/commercial and third-party module
+terms), SDL2 (Zlib), CMake/Ninja and aqtinstall (MIT build installer). Qt/SDL retain
+their own licenses; no Qt binary, Moonlight GPL code or third-party game asset is
+committed or relicensed. The optional SDL2 archive is hash-pinned and unmodified.
+CI artifact notices and exact executed versions, build/relinking scope and future
+redistribution gates are linked from docs/dependencies.md and the Phase 4 report.

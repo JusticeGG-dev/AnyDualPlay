@@ -1,0 +1,79 @@
+{
+  "phase": 4,
+  "status": "partial",
+  "phase_5_authorized": false,
+  "missions": [
+    {
+      "id": "M024",
+      "name": "Windows application",
+      "status": "partial",
+      "scope": "One shared C++/Qt native executable and SDK compile/UI/parser smoke on Windows CI. Actual Linux-host A/V on a physical Windows client, hardware decode, controllers and signed installer remain unvalidated.",
+      "issue": 45,
+      "url": "https://github.com/JusticeGG-dev/AnyDualPlay/issues/45"
+    },
+    {
+      "id": "M025",
+      "name": "macOS application",
+      "status": "partial",
+      "scope": "Same shared source compile/UI/parser smoke on Intel and Apple Silicon macOS CI. Owner Mac was not loaded/modified; Physical audio/video/controller, signing/notarization and live remote-host validation remain pending.",
+      "issue": 46,
+      "url": "https://github.com/JusticeGG-dev/AnyDualPlay/issues/46"
+    },
+    {
+      "id": "M026",
+      "name": "Linux application",
+      "status": "partial",
+      "scope": "Shared SDK install/consumer, native UI with real paired host frames, SDL2 audio output verified via private monitor, real input, reconnect/revoke and SDL virtual navigation. Physical playback/controllers/GPU, distribution breadth and production packaging remain pending.",
+      "issue": 47,
+      "url": "https://github.com/JusticeGG-dev/AnyDualPlay/issues/47"
+    },
+    {
+      "id": "M027",
+      "name": "SteamOS and Steam Machine",
+      "status": "blocked",
+      "scope": "Linux source is reusable, but no SteamOS/Steam Machine runtime/device/compositor/GPU evidence is available. No root filesystem or hardware change is performed; generic Linux success is not SteamOS compatibility.",
+      "issue": 48,
+      "url": "https://github.com/JusticeGG-dev/AnyDualPlay/issues/48"
+    },
+    {
+      "id": "M028",
+      "name": "Steam Deck",
+      "status": "blocked",
+      "scope": "Shared Linux/SDL path is a candidate. No actual Deck, Steam Input, suspend/resume, handheld layout, power or hardware-decoder validation. No hardware purchase or modification.",
+      "issue": 49,
+      "url": "https://github.com/JusticeGG-dev/AnyDualPlay/issues/49"
+    },
+    {
+      "id": "M029",
+      "name": "Android",
+      "status": "partial",
+      "scope": "Qt/C++ SDK port feasibility evaluated; no Android APK/runtime is implemented or verified. JNI/lifecycle/input/audio-focus and device/toolchain packaging work remain; desktop TV mode is not an Android application.",
+      "issue": 50,
+      "url": "https://github.com/JusticeGG-dev/AnyDualPlay/issues/50"
+    },
+    {
+      "id": "M030",
+      "name": "iOS",
+      "status": "partial",
+      "scope": "Shared SDK/native-wrapper feasibility and licensing/signing gates evaluated. No iOS app/runtime verified; touch/lifecycle/audio-focus, build/signing and device tests remain. No paid developer account or store purchase.",
+      "issue": 51,
+      "url": "https://github.com/JusticeGG-dev/AnyDualPlay/issues/51"
+    },
+    {
+      "id": "M031",
+      "name": "Android TV",
+      "status": "partial",
+      "scope": "Functional common TV mode with SDL D-pad/A/B controls is tested on Linux with virtual devices. No Android TV package/install, physical remote/controller or hardware playback is claimed.",
+      "issue": 52,
+      "url": "https://github.com/JusticeGG-dev/AnyDualPlay/issues/52"
+    },
+    {
+      "id": "M032",
+      "name": "Samsung LG and Apple TV",
+      "status": "blocked",
+      "scope": "Tizen/webOS/tvOS are separate deployment targets and not supported by advertising a Qt desktop executable. No native TV port/device/store signing/runtime validation; no fictitious client scaffold is published.",
+      "issue": 53,
+      "url": "https://github.com/JusticeGG-dev/AnyDualPlay/issues/53"
+    }
+  ]
+}

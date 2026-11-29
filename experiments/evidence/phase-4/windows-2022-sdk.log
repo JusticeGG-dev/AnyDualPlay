@@ -1,0 +1,18 @@
+Start testing: Nov 29 01:49 Coordinated Universal Time
+----------------------------------------------------------
+1/1 Testing: client_sdk
+1/1 Test: client_sdk
+Command: "D:/a/AnyDualPlay/AnyDualPlay/work/native-matrix/Release/sdk_tests.exe"
+Directory: D:/a/AnyDualPlay/AnyDualPlay/work/native-matrix
+"client_sdk" start time: Nov 29 01:49 Coordinated Universal Time
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.07 sec
+----------------------------------------------------------
+Test Passed.
+"client_sdk" end time: Nov 29 01:49 Coordinated Universal Time
+"client_sdk" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Nov 29 01:49 Coordinated Universal Time

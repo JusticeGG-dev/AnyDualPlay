@@ -1,0 +1,98 @@
+[
+  {
+    "repository": "moonlight-stream/moonlight-common-c",
+    "url": "https://github.com/moonlight-stream/moonlight-common-c",
+    "head": "b618ef257573b49d779ed8bf47ff1f46deca7154",
+    "pushed_at": "2026-11-27T18:23:41Z",
+    "archived": false,
+    "license": "GPL-3.0"
+  },
+  {
+    "repository": "moonlight-stream/moonlight-qt",
+    "url": "https://github.com/moonlight-stream/moonlight-qt",
+    "head": "a85f933ed0bcdefd47e70719a3b8d2f98b840897",
+    "pushed_at": "2026-11-27T18:26:33Z",
+    "archived": false,
+    "license": "GPL-3.0"
+  },
+  {
+    "repository": "games-on-whales/wolf",
+    "url": "https://github.com/games-on-whales/wolf",
+    "head": "10f286b394fe94cfa5442652ac5c39df44260482",
+    "pushed_at": "2026-11-28T19:58:36Z",
+    "archived": false,
+    "license": "MIT"
+  },
+  {
+    "repository": "SunshineStream/Sunshine",
+    "url": "https://github.com/SunshineStream/Sunshine",
+    "head": "738edb646494753fed1a4e4155389ae8e6e11fba",
+    "pushed_at": "2026-11-28T12:10:55Z",
+    "archived": false,
+    "license": "GPL-3.0"
+  },
+  {
+    "repository": "libsdl-org/SDL",
+    "url": "https://github.com/libsdl-org/SDL",
+    "head": "13a7d1e54d43f33ece37f2c83fcffa6961dc77c2",
+    "pushed_at": "2026-11-28T22:58:04Z",
+    "archived": false,
+    "license": "Zlib"
+  },
+  {
+    "repository": "tauri-apps/tauri",
+    "url": "https://github.com/tauri-apps/tauri",
+    "head": "9379ff12ec0d87b969bb3e845acc5e34f19f5b31",
+    "pushed_at": "2026-11-28T16:11:42Z",
+    "archived": false,
+    "license": "Apache-2.0"
+  },
+  {
+    "repository": "flutter/flutter",
+    "url": "https://github.com/flutter/flutter",
+    "head": "c02bb08098caf0a4c6092bf4fcb283e68d9ba509",
+    "pushed_at": "2026-11-28T00:53:00Z",
+    "archived": false,
+    "license": "BSD-3-Clause"
+  },
+  {
+    "repository": "rust-lang/rust",
+    "url": "https://github.com/rust-lang/rust",
+    "head": "6181cc4f077f1a16ce605e297173b01c6ddff553",
+    "pushed_at": "2026-11-28T22:23:39Z",
+    "archived": false,
+    "license": "Apache-2.0"
+  },
+  {
+    "repository": "moonlight-stream/moonlight-android",
+    "url": "https://github.com/moonlight-stream/moonlight-android",
+    "head": "b48494cb96bff23d8886c4775cc4f39a1075495d",
+    "pushed_at": "2026-10-17T13:51:27Z",
+    "archived": false,
+    "license": "GPL-3.0"
+  },
+  {
+    "repository": "moonlight-stream/moonlight-ios",
+    "url": "https://github.com/moonlight-stream/moonlight-ios",
+    "head": "02dc9780496eeeac6d01c8bbdccb8b6fe71ef28a",
+    "pushed_at": "2026-09-26T21:07:13Z",
+    "archived": false,
+    "license": "GPL-3.0"
+  },
+  {
+    "repository": "mariotaku/moonlight-tv",
+    "url": "https://github.com/mariotaku/moonlight-tv",
+    "head": "358227275e8aa6cc9dc31b309f329451ef2ebbf3",
+    "pushed_at": "2026-11-21T13:29:41Z",
+    "archived": false,
+    "license": "GPL-3.0"
+  },
+  {
+    "repository": "OneLiberty/moonlight-chrome-tizen",
+    "url": "https://github.com/OneLiberty/moonlight-chrome-tizen",
+    "head": "0119eaece01a1ae4a510da805b59d3d101f1b0ca",
+    "pushed_at": "2026-02-15T17:17:45Z",
+    "archived": false,
+    "license": "GPL-3.0"
+  }
+]

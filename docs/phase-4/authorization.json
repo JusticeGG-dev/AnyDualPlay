@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-29",
+  "actor": "repository owner explicit task instruction",
+  "phase_4_authorized": true,
+  "phase_5_authorized": false,
+  "missions": [
+    "M024",
+    "M025",
+    "M026",
+    "M027",
+    "M028",
+    "M029",
+    "M030",
+    "M031",
+    "M032"
+  ],
+  "priority": "Shared SDK, functional desktop and TV mode, real media/input, mature technology reuse",
+  "constraints": [
+    "0 EUR",
+    "no important private Debian host",
+    "no Mac overload",
+    "no console changes",
+    "no public exposure without sufficient security review"
+  ],
+  "all_previous_acceptance_gates_preserved": true
+}

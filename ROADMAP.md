@@ -9,7 +9,7 @@ physical/media Linux gate. The owner explicitly authorized Phase 2 on 2026-11-28
 M001 remains partial. Its physical/GPU/audio/controller/streaming evidence is
 mandatory for accepting the corresponding functionality and releasing v0.1.
 Phase 3 M017–M023 was explicitly authorized on 2026-11-29; see the
-[streaming report](docs/phase-3/report.md). Phase 4 is not authorized. See the [Phase 2 implementation report](docs/phase-2/report.md)
+[streaming report](docs/phase-3/report.md). Phase 4 M024–M032 is explicitly authorized; Phase 5 is not authorized. See the [Phase 2 implementation report](docs/phase-2/report.md)
 and executable [feature/release gates](docs/phase-2/gates.json).
 
 ## M0 — Research and governance foundation
@@ -99,4 +99,26 @@ a new explicit owner authorization.
 Investigate Sunshine/Moonlight, FFmpeg, GStreamer/WebRTC and Wolf before choosing
 a production stack. [Reuse decision](research/phase-3-stack.md). A successful
 headless experiment does not accept physical playback, Internet compatibility or
-v0.1. No Phase 4 work is authorized.
+v0.1. Phase 4 has explicit owner authorization; no Phase 5 work is authorized.
+
+## Phase 4 — M024–M032 (authorized, partial platform acceptance)
+
+Prioritize the [shared C++/Qt/SDL client](clients/shared/README.md), not nine
+independent implementations. [Architecture decision](research/phase-4-client-stack.md).
+[Owner authorization](docs/phase-4/authorization.json) preserves every earlier gate.
+
+| Mission | Current scope / remaining gate |
+| --- | --- |
+| M024 Windows | Shared native build/UI smoke; actual host media/hardware/installer pending |
+| M025 macOS | Intel/Apple Silicon CI build/UI smoke; actual client media/signing pending |
+| M026 Linux | Real SDK/native media/input/reconnect/revoke; hardware/quality/release pending |
+| M027 SteamOS/Steam Machine | No actual platform/device validation |
+| M028 Steam Deck | No actual Deck/Steam Input/GPU/power validation |
+| M029 Android | Architecture only; mobile port/lifecycle/JNI/package/runtime pending |
+| M030 iOS | Architecture only; native wrapper/lifecycle/signing/runtime pending |
+| M031 Android TV | Shared functional TV mode on Linux; Android TV install/remote pending |
+| M032 Samsung/LG/Apple TV | Tizen/webOS/tvOS port and real deployment validation pending |
+
+No platform is accepted from a generic build or virtual controller. Physical
+media/controller/GPU and Internet requirements continue to block corresponding
+features and v0.1. Phase 5 requires another explicit owner decision.

@@ -72,7 +72,7 @@ jobs:
   linux-host-poc:
     # Root execution is explicit and restricted to our reviewed experiment branch.
     # Never run these host-control tests automatically on pull-request code.
-    if: github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/mission/002-linux-host-enforcement' || github.ref == 'refs/heads/mission/001-b-vm-validation' || github.ref == 'refs/heads/phase-2/session-engine' || github.ref == 'refs/heads/phase-3/loopback-streaming')
+    if: github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/mission/002-linux-host-enforcement' || github.ref == 'refs/heads/mission/001-b-vm-validation' || github.ref == 'refs/heads/phase-2/session-engine' || github.ref == 'refs/heads/phase-3/loopback-streaming' || github.ref == 'refs/heads/phase-4/shared-client')
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
@@ -165,5 +165,102 @@ jobs:
           path: |
             work/phase3-isolated-baseline/result.json
             work/phase3-isolated-delay/result.json
+          retention-days: 14
+          if-no-files-found: error
+  native-client-linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install reviewed native client and lab dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y cmake ninja-build qt6-base-dev libsdl2-dev ffmpeg pulseaudio pulseaudio-utils xvfb xauth libx11-dev libxtst-dev
+      - name: Build shared SDK and desktop TV client
+        run: |
+          cmake -S clients/shared -B work/native-build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build work/native-build --parallel 2
+          ctest --test-dir work/native-build --output-on-failure
+          QT_QPA_PLATFORM=offscreen SDL_AUDIODRIVER=dummy work/native-build/anydualplay --tv --self-test
+          cmake --install work/native-build --prefix work/native-package
+          cmake -S clients/shared/tests/consumer -B work/sdk-consumer -G Ninja -DCMAKE_PREFIX_PATH="$PWD/work/native-package"
+          cmake --build work/sdk-consumer --parallel 2
+          work/sdk-consumer/sdk_consumer
+      - name: Exercise real GUI video audio input and virtual controller navigation
+        run: |
+          python3 -m tools.check_local_host
+          python3 -m streaming.native_client_trial --binary work/native-build/anydualplay --output work/phase4-native --source-revision "$(git rev-parse HEAD)"
+          dpkg-query -W > work/phase4-native/packages.txt
+          for p in qt6-base-dev libsdl2-dev cmake ninja-build; do
+            cat /usr/share/doc/$p/copyright >> work/phase4-native/dependency-copyrights.txt
+          done
+      - name: Preserve owned GUI and runtime evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase4-native-client-evidence
+          path: |
+            work/phase4-native/
+            work/native-build/Testing/Temporary/LastTest.log
+          retention-days: 14
+          if-no-files-found: error
+  native-client-desktop-builds:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, macos-15-intel, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned Qt build tools on macOS runner
+        if: runner.os == 'macOS'
+        run: |
+          python3 -m venv work/qt-installer
+          work/qt-installer/bin/python -m pip install aqtinstall==3.3.0
+          work/qt-installer/bin/python -m aqt install-qt mac desktop 6.8.3 clang_64 -O Qt
+      - name: Install pinned Qt build tools on Windows runner
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          python -m pip install aqtinstall==3.3.0
+          python -m aqt install-qt windows desktop 6.8.3 win64_msvc2022_64 -O Qt
+      - name: Compile and run real SDK and UI smoke on macOS runner
+        if: runner.os == 'macOS'
+        run: |
+          export PATH="$PWD/Qt/6.8.3/macos/bin:$PATH"
+          cmake -S clients/shared -B work/native-matrix -DCMAKE_PREFIX_PATH="$PWD/Qt/6.8.3/macos" -DCMAKE_BUILD_TYPE=Release
+          cmake --build work/native-matrix --parallel 2
+          ctest --test-dir work/native-matrix --output-on-failure
+          QT_QPA_PLATFORM=offscreen SDL_AUDIODRIVER=dummy work/native-matrix/anydualplay --tv --self-test > work/native-smoke.json
+      - name: Compile and run real SDK and UI smoke on Windows runner
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          cmake -S clients/shared -B work/native-matrix -G "Visual Studio 17 2022" -A x64 -DCMAKE_PREFIX_PATH="$pwd/Qt/6.8.3/msvc2022_64"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build work/native-matrix --config Release --parallel 2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:PATH="$pwd/Qt/6.8.3/msvc2022_64/bin;$pwd/work/native-matrix/_deps/sdl2-build/Release;$env:PATH"
+          ctest --test-dir work/native-matrix -C Release --output-on-failure
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:QT_QPA_PLATFORM='offscreen'
+          $env:SDL_AUDIODRIVER='dummy'
+          work/native-matrix/Release/anydualplay.exe --tv --self-test > work/native-smoke.json
+          exit $LASTEXITCODE
+      - name: Retain compiled platform smoke evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase4-smoke-${{ matrix.os }}
+          path: |
+            work/native-smoke.json
+            work/native-matrix/Testing/Temporary/LastTest.log
           retention-days: 14
           if-no-files-found: error

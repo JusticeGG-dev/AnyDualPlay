@@ -1,0 +1,72 @@
+{
+  "source_revision": "cba012cf8e045c45c92227f278344ddf077a3e9c",
+  "ci_url": "https://github.com/JusticeGG-dev/AnyDualPlay/actions/runs/46212733226",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "name": "linux-host-poc",
+      "conclusion": "success"
+    },
+    {
+      "name": "native-client-desktop-builds (macos-15-intel)",
+      "conclusion": "success"
+    },
+    {
+      "name": "foundation",
+      "conclusion": "success"
+    },
+    {
+      "name": "streaming-loopback",
+      "conclusion": "success"
+    },
+    {
+      "name": "native-client-desktop-builds (windows-2022)",
+      "conclusion": "success"
+    },
+    {
+      "name": "linux-poc",
+      "conclusion": "success"
+    },
+    {
+      "name": "native-client-desktop-builds (macos-15)",
+      "conclusion": "success"
+    },
+    {
+      "name": "native-client-linux",
+      "conclusion": "success"
+    },
+    {
+      "name": "streaming-isolated-network",
+      "conclusion": "skipped"
+    }
+  ],
+  "root_suite": {
+    "tests": 57,
+    "skipped": 0
+  },
+  "local_suite": {
+    "tests": 57,
+    "skipped": 10
+  },
+  "native_sdk": {
+    "behavior_tests": 5,
+    "init_cleanup": 2,
+    "failures": 0
+  },
+  "local_host_cli": "passed-real-loopback",
+  "limitations": [
+    "Linux GUI/media is disposable X11 and private PulseAudio software validation, not physical hardware.",
+    "Windows/macOS have build, native parser and offscreen UI/virtual-controller smoke only.",
+    "Desktop and TV client replays are sequential against two concurrent host sessions.",
+    "First decoded frame timing excludes pairing and is not input-to-photon latency.",
+    "No hardware decode, physical controller, A/V sync, signed installer or mobile/TV platform package validation.",
+    "Phase 4 partial. Phase 5 not authorized."
+  ],
+  "evidence_normalization": {
+    "operation": "Windows CRLF to LF only; contents unchanged",
+    "original_artifact_sha256": {
+      "windows-2022-sdk.log": "4e7b29808efdaa21a36e48bc704d1f0c41a82a67f2a2a3f96c35fc0583aac555",
+      "windows-2022.json": "4694d851b4be350edc85e223fa0e5d3c7a056ecea87fc418eb4bcbf28edd8d8b"
+    }
+  }
+}

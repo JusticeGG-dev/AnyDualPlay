@@ -24,11 +24,14 @@ def wait_for(predicate, timeout=5):
 
 
 class Session:
-    def __init__(self, identity, budgets, directory, probe, backend="xvfb", parent_environment=None):
+    def __init__(self, identity, budgets, directory, probe, backend="xvfb", parent_environment=None, screen_size=(320,200)):
         if identity not in ("alpha", "beta"):
             raise ValueError("only owned test workloads are allowed")
         if backend not in ("xvfb", "xephyr"):
             raise ValueError("unsupported display backend")
+        if not isinstance(screen_size,tuple) or len(screen_size)!=2 or any(type(n) is not int for n in screen_size) or not (320<=screen_size[0]<=1920 and 200<=screen_size[1]<=1080):
+            raise ValueError('unsupported bounded display size')
+        self.screen_size=screen_size
         self.backend = backend
         self.parent_environment = {"PATH": os.defpath, "LANG": "C"}
         if backend == "xephyr":
@@ -74,15 +77,15 @@ class Session:
                            text=True, check=True, capture_output=True, timeout=5)
             r, w = os.pipe()
             try:
-                display_args = (["Xvfb", "-screen", "0", "320x200x24"]
-                                if self.backend == "xvfb" else ["Xephyr", "-screen", "320x200"])
+                display_args = (["Xvfb", "-screen", "0", f"{self.screen_size[0]}x{self.screen_size[1]}x24"]
+                                if self.backend == "xvfb" else ["Xephyr", "-screen", f"{self.screen_size[0]}x{self.screen_size[1]}"])
                 self.server = self.spawn([*display_args, "-displayfd", str(w),
-                                          "-nolisten", "tcp", "-auth", str(auth.resolve()), "-noreset"],
+                                          "-nolisten", "tcp", "-extension", "GLX", "-auth", str(auth.resolve()), "-noreset"],
                                          environment=self.parent_environment if self.backend == "xephyr" else None,
                                          pass_fds=(w,), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 os.close(w)
                 w = None
-                if not select.select([r], [], [], 5)[0]:
+                if not select.select([r], [], [], 10)[0]:
                     raise TimeoutError("X server readiness timeout")
                 display = os.read(r, 32).decode().strip()
                 if not display.isdigit():
