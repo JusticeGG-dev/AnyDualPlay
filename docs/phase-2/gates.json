@@ -1,6 +1,6 @@
 {
   "phase_2_authorized": true,
-  "phase_3_authorized": false,
+  "phase_3_authorized": true,
   "m001_status": "partial",
   "criteria": {
     "local_engine": {
@@ -61,5 +61,6 @@
       "end_to_end_video_measurements",
       "game_save_integration"
     ]
-  }
+  },
+  "authorization_record": "../phase-3/authorization.json"
 }

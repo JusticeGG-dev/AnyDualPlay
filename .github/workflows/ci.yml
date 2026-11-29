@@ -71,7 +71,7 @@ jobs:
   linux-host-poc:
     # Root execution is explicit and restricted to our reviewed experiment branch.
     # Never run these host-control tests automatically on pull-request code.
-    if: github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/mission/002-linux-host-enforcement' || github.ref == 'refs/heads/mission/001-b-vm-validation' || github.ref == 'refs/heads/phase-2/session-engine')
+    if: github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/mission/002-linux-host-enforcement' || github.ref == 'refs/heads/mission/001-b-vm-validation' || github.ref == 'refs/heads/phase-2/session-engine' || github.ref == 'refs/heads/phase-3/loopback-streaming')
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:

@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-29",
+  "actor": "repository owner explicit task instruction",
+  "phase_3_authorized": true,
+  "phase_4_authorized": false,
+  "missions": [
+    "M017",
+    "M018",
+    "M019",
+    "M020",
+    "M021",
+    "M022",
+    "M023"
+  ],
+  "constraints": [
+    "0 EUR",
+    "no important private Debian server",
+    "no console changes",
+    "no Mac overload",
+    "no public exposure before security acceptance"
+  ],
+  "previous_pending_criteria_preserved": true
+}
