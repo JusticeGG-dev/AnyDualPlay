@@ -73,7 +73,9 @@ def observe_playback(client_env, record, stream, root):
     finally:
         for key, name, checks in (
             ('sunshine', 'sunshine.log', ('CLIENT CONNECTED', 'Creating encoder', 'Initial Ping Timeout')),
-            ('moonlight', 'moonlight.log', ('Video stream is', 'SDL renderer', 'Failed to start')),
+            ('moonlight', 'moonlight.log', ('Video stream is', 'SDL renderer', 'Failed to start',
+                                           'has not been paired', 'Failed to find application',
+                                           'Failed to connect to', 'decoder', 'Network Reply Error')),
         ):
             with (root / name).open('rb') as log:
                 log.seek(max(0, log.seek(0, os.SEEK_END) - 65_536))
@@ -182,6 +184,13 @@ def replay(options, root, record):
         if not api('/api/pin', {'pairing_id': candidate['id'], 'pin': pin, 'name': 'Owned Moonlight'})['status']:
             raise RuntimeError('Sunshine did not confirm Moonlight pairing')
         record['sunshine']['moonlight_pairing_acknowledged'] = True
+        record['stage'] = 'persist-moonlight-trust'
+        # The pairing worker persists its trusted host asynchronously.
+        def trust_saved():
+            return any(re.search(rb'srvcert=[^\n]{32,}', file.read_bytes())
+                       for file in (client_home / '.config').rglob('Moonlight.conf'))
+
+        wait_for(trust_saved, timeout=8)
         record['stage'] = 'close-moonlight-pairing-dialog'
         deadline = time.monotonic() + 10
         while pair.poll() is None:
@@ -197,6 +206,12 @@ def replay(options, root, record):
         if pair.returncode:
             raise RuntimeError('Moonlight did not confirm pairing')
         record['moonlight']['paired'] = True
+        record['stage'] = 'list-paired-sunshine-apps'
+        applications = subprocess.run([str(options.moonlight), 'list', '127.0.0.1'], env=client_env,
+                                      capture_output=True, text=True, timeout=15)
+        if applications.returncode or 'Owned Desktop' not in applications.stdout.splitlines():
+            raise RuntimeError('Moonlight did not list the owned application on the paired host')
+        record['moonlight']['owned_application_listed'] = True
         record['stage'] = 'observe-software-h264-playback'
         stream = begin(stack, [str(options.moonlight), 'stream', '127.0.0.1', 'Owned Desktop',
                               '--resolution', '640x480', '--fps', '24', '--video-codec', 'H.264',
