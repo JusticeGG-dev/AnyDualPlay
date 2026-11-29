@@ -108,9 +108,17 @@ class DecoderBoundsTests(unittest.TestCase):
                 with self.assertRaises(ValueError):decode_jpeg(data)
                 codec.assert_not_called()
 
+    def test_duplicate_frame_header_cannot_override_checked_dimensions(self):
+        from streaming.media import decode_jpeg
+        first=bytes.fromhex('ffd8ffc000110800c8014003011100021100031100')
+        duplicate=bytes.fromhex('ffc0001108ffffffff03011100021100031100ffda000c03010002110311003f00')
+        with patch('streaming.media.ffmpeg') as codec:
+            with self.assertRaises(ValueError):decode_jpeg(first+duplicate)
+            codec.assert_not_called()
+
     def test_fixed_metadata_only_admits_expected_raw_output_size(self):
         from streaming.media import decode_jpeg
-        metadata=bytes.fromhex('ffd8ffc000110800c8014003011100021100031100')
+        metadata=bytes.fromhex('ffd8ffc000110800c8014003011100021100031100ffda000c03010002110311003f00')
         with patch('streaming.media.ffmpeg',return_value=bytes(320*200*3)):
             self.assertEqual(len(decode_jpeg(metadata)),320*200*3)
         with patch('streaming.media.ffmpeg',return_value=b'wrong'):

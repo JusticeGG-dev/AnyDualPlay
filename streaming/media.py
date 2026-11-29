@@ -30,6 +30,7 @@ def validate_jpeg_viewport(data):
     if not isinstance(data, bytes) or not 4 <= len(data) <= 262144 or data[:2] != b'\xff\xd8':
         raise ValueError('invalid or oversized JPEG envelope')
     offset = 2
+    dimensions = False
     sof = {0xc0,0xc1,0xc2,0xc3,0xc5,0xc6,0xc7,0xc9,0xca,0xcb,0xcd,0xce,0xcf}
     while offset < len(data):
         if data[offset] != 0xff:
@@ -38,19 +39,28 @@ def validate_jpeg_viewport(data):
             offset += 1
         if offset >= len(data):break
         marker = data[offset];offset += 1
-        if marker in (0xd8,0xd9,0xda,0x00) or 0xd0 <= marker <= 0xd7:
+        if marker in (0xd8,0xd9,0x00) or 0xd0 <= marker <= 0xd7:
             raise ValueError('JPEG dimensions missing before image data')
         if offset + 2 > len(data):break
         length = int.from_bytes(data[offset:offset+2],'big')
         if length < 2 or offset + length > len(data):break
+        if marker == 0xda:
+            if dimensions and length >= 6:
+                return
+            raise ValueError('JPEG dimensions missing before scan')
         if marker in sof:
+            if dimensions:
+                raise ValueError('duplicate JPEG frame header')
             if length < 8 or data[offset+2] != 8:
                 raise ValueError('unsupported JPEG precision')
             height = int.from_bytes(data[offset+3:offset+5],'big')
             width = int.from_bytes(data[offset+5:offset+7],'big')
+            components = data[offset+7]
+            if components not in (1,3) or length != 8 + 3 * components:
+                raise ValueError('invalid JPEG component metadata')
             if (width,height) != (320,200):
                 raise ValueError('JPEG dimensions exceed owned viewport')
-            return
+            dimensions = True
         offset += length
     raise ValueError('truncated JPEG metadata')
 
