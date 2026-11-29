@@ -1,0 +1,73 @@
+{
+  "source_revision": "9f774cba801f6df083d54d7cc40919f6c0412789",
+  "runner_instances": 1,
+  "physical_consoles": 0,
+  "result": "passed-emulator-hosts-loopback",
+  "packages": [
+    "ffmpeg=7:6.1.1-3ubuntu5",
+    "libretro-gambatte=0.5.0+git20160522+dfsg1-2.1",
+    "libretro-mgba=0.10.2+dfsg-1.1build3",
+    "pulseaudio=1:16.1+dfsg1-2ubuntu10.1",
+    "retroarch=1.18.0+dfsg-1",
+    "xvfb=2:21.1.12-1ubuntu1.9"
+  ],
+  "unsupported_requests_denied": true,
+  "peer_slot_denied": true,
+  "host_processes_distinct": true,
+  "sessions": [
+    {
+      "workload": "game-boy-mgba",
+      "host": "host-1",
+      "center_rgb": [
+        255,
+        250,
+        255
+      ],
+      "tls_version": "TLSv1.3",
+      "video_frames": 30,
+      "audio_chunks": 10,
+      "audio_bytes": 96000,
+      "audio_frequency_median_hz": 440.0,
+      "payload_bytes": 139200,
+      "elapsed_seconds": 1.511234591,
+      "observed_video_fps": 19.851319033234066,
+      "payload_bits_per_second": 736880.9625136486,
+      "first_decoded_frame_ms": 110.926408,
+      "physical_playback": false,
+      "target_input_changed_pixels": true,
+      "peer_unchanged": true
+    },
+    {
+      "workload": "game-boy-gambatte",
+      "host": "host-2",
+      "center_rgb": [
+        0,
+        0,
+        0
+      ],
+      "tls_version": "TLSv1.3",
+      "video_frames": 30,
+      "audio_chunks": 10,
+      "audio_bytes": 96000,
+      "audio_frequency_median_hz": 1030.0,
+      "payload_bytes": 125490,
+      "elapsed_seconds": 1.511416475,
+      "observed_video_fps": 19.848930123644443,
+      "payload_bits_per_second": 664224.5976576377,
+      "first_decoded_frame_ms": 111.731352,
+      "physical_playback": false,
+      "target_input_changed_pixels": true,
+      "peer_unchanged": true
+    }
+  ],
+  "targeted_revocation_verified": true,
+  "native_sdk": {
+    "video_frames": 30,
+    "audio_chunks": 10,
+    "queued_audio_bytes": 96000,
+    "dropped_audio_bytes": 0,
+    "reconnected_input_acknowledgments": 2,
+    "host_revocation_acknowledged": true
+  },
+  "clean_host_exit": true
+}

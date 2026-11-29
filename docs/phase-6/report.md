@@ -1,6 +1,6 @@
 # Phase 6 — Console research and universal architecture
 
-Status: research / pre-alpha. [Authorization](authorization.json),
+Research / pre-alpha. [Authorization](authorization.json),
 [mission ledger](acceptance.json), [viability matrix and primary sources](../../research/phase-6-console-feasibility.md).
 
 The native objective is independent titles on one physical console with
@@ -40,7 +40,8 @@ calculates an integer result and invokes the emulator exit callback if the
 result matches the fixture. The observer requires that callback and checks
 child teardown. It uses no SDK, boot firmware, native console packaging or
 commercial guest content. GPU output, physical input, sound, account state and
-second PS4 guest concurrency are outside this CPU experiment.
+second PS4 guest concurrency are outside this CPU experiment. The [PS4 evidence](../../experiments/evidence/phase-6/ps4-owned-guest.json)
+records the guest hash, callback and process cleanup.
 
 ## M043 and M044 lab design
 
@@ -71,6 +72,24 @@ local loopback port. Transport still requires the matching host certificate
 and one-use code. Physical machines or a real tunnel have yet to be verified.
 This is controlled placement of provisioned slots, with automatic provisioning
 and distributed inventory intentionally outside the current contract.
+
+### Observed loopback results
+
+The [passing run](https://github.com/JusticeGG-dev/AnyDualPlay/actions/runs/46281368619)
+started two independently supervised RetroArch processes with the mGBA and
+Gambatte packages on one GitHub-hosted runner. Both Python clients received
+30 MJPEG frames and ten 100 ms PCM chunks over TLS 1.3. mGBA produced a median
+440 Hz tone and Gambatte 1,030 Hz. Each client's Space input changed only its
+own guest display. Revoking the first grant denied its media and left the peer
+available. Both lab processes reported clean exit. Requests for every
+unimplemented mode and a mismatched owner were rejected.
+
+The Qt desktop client claimed a fresh approval for the mGBA host and received
+30 frames and 96,000 PCM bytes through the existing SDK. It queued those bytes
+in SDL's dummy output with zero explicit queue drops, acknowledged input after
+reconnect, and completed host-side revocation. Physical playback is still open.
+The [retained records](../../experiments/evidence/phase-6) include package versions,
+sample metrics, both successful jobs and an earlier input failure.
 
 ### Reproduce the hybrid replay
 
@@ -105,7 +124,11 @@ logging the configuration payload.
 
 Phase 5 [PR #60](https://github.com/JusticeGG-dev/AnyDualPlay/pull/60) was
 merged after the required check, normal PR jobs and the exact-head controlled
-replay passed. The final replay's cgroup and third-party playback steps fail
+replay passed. See the
+[PR checks](https://github.com/JusticeGG-dev/AnyDualPlay/actions/runs/46279362615),
+[controlled replay](https://github.com/JusticeGG-dev/AnyDualPlay/actions/runs/46279358792)
+and [post-merge CI](https://github.com/JusticeGG-dev/AnyDualPlay/actions/runs/46280235890).
+The final replay's cgroup and third-party playback steps fail
 when their required observation is missing. Retained evidence and criteria
 from earlier phases still apply, and the v0.1 evaluator remains blocked on
 physical interactive routes, GPU enforcement, physical controller ownership,

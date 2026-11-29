@@ -31,13 +31,13 @@
     {
       "id": "M043",
       "status": "partial",
-      "verified": "Owned desktop PS4 CPU probe and allowlisted Game Boy emulator adapters.",
+      "verified": "Owned desktop PS4 CPU probe and verified independent Game Boy frames, PCM and virtual input through mGBA and Gambatte.",
       "pending": "Modern-console guest audio, video, controller, saves and sustained independent resource enforcement."
     },
     {
       "id": "M044",
       "status": "partial",
-      "verified": "Placement across authorized loopback lab endpoints, with grant ownership and explicit unsupported capability denial.",
+      "verified": "Placement across two approved host processes on one runner, targeted revocation, Qt SDK handoff and explicit capability denial.",
       "pending": "Two authorized physical hosts, real tunnel measurements and cross-device clients."
     }
   ]

@@ -1,0 +1,60 @@
+{
+  "source_revision": "8c2070fcfbddef58d898dab6c1bd048833a884e0",
+  "runner_instances": 1,
+  "physical_consoles": 0,
+  "result": "failed",
+  "packages": [
+    "ffmpeg=7:6.1.1-3ubuntu5",
+    "libretro-gambatte=0.5.0+git20160522+dfsg1-2.1",
+    "libretro-mgba=0.10.2+dfsg-1.1build3",
+    "pulseaudio=1:16.1+dfsg1-2ubuntu10.1",
+    "retroarch=1.18.0+dfsg-1",
+    "xvfb=2:21.1.12-1ubuntu1.9"
+  ],
+  "unsupported_requests_denied": true,
+  "peer_slot_denied": true,
+  "host_processes_distinct": true,
+  "sessions": [
+    {
+      "workload": "game-boy-mgba",
+      "host": "host-1",
+      "center_rgb": [
+        255,
+        250,
+        255
+      ],
+      "tls_version": "TLSv1.3",
+      "video_frames": 30,
+      "audio_chunks": 10,
+      "audio_bytes": 96000,
+      "audio_frequency_median_hz": 440.0,
+      "payload_bytes": 139200,
+      "elapsed_seconds": 1.21493571,
+      "observed_video_fps": 24.692664601981285,
+      "payload_bits_per_second": 916591.7100255453,
+      "first_decoded_frame_ms": 112.064608,
+      "physical_playback": false
+    },
+    {
+      "workload": "game-boy-gambatte",
+      "host": "host-2",
+      "center_rgb": [
+        0,
+        0,
+        0
+      ],
+      "tls_version": "TLSv1.3",
+      "video_frames": 30,
+      "audio_chunks": 10,
+      "audio_bytes": 96000,
+      "audio_frequency_median_hz": 1030.0,
+      "payload_bytes": 125490,
+      "elapsed_seconds": 1.203511071,
+      "observed_video_fps": 24.92706608429695,
+      "payload_bits_per_second": 834159.3394449131,
+      "first_decoded_frame_ms": 111.072883,
+      "physical_playback": false
+    }
+  ],
+  "error_type": "PermissionError"
+}
