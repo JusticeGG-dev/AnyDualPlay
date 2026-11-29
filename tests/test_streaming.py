@@ -56,6 +56,13 @@ class GrantTests(unittest.TestCase):
         with self.assertRaises(PermissionError):self.grants.connect(token)
         self.assertEqual(self.grants.key(peer,peer_epoch,1),1)
 
+    def test_server_auth_restart_requires_fresh_operator_pairing(self):
+        token,epoch=self.pair(self.a)
+        replacement=Grants(self.engine,lambda:self.now)
+        with self.assertRaises(PermissionError):replacement.connect(token)
+        fresh=replacement.pair(replacement.approve(self.a))
+        self.assertEqual(replacement.connect(fresh)['epoch'],1)
+
     def test_public_listener_and_non_loopback_client_are_rejected(self):
         with self.assertRaises(ValueError):LabServer(('0.0.0.0',0),None,None,None,None,None)
         for url in ('http://127.0.0.1:3','https://example.com','https://localhost:3','https://127.0.0.1:3/?token=x'):

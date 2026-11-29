@@ -168,6 +168,16 @@ def exercise(config):
     av = client.stream()
     assert av['video_frames'] == 10 and av['audio_chunks'] == 10
     assert abs(av['audio_frequency_median_hz'] - config['frequency']) < 35
+    # Abort an in-flight media response, then reconnect with a fresh epoch.
+    interrupted = http.client.HTTPSConnection(client.host,client.port,context=client.context,timeout=12)
+    interrupted.request('GET','/avstream',headers={'Authorization':'Bearer '+client.token,
+                        'X-Connection-Epoch':str(client.epoch)})
+    response = interrupted.getresponse()
+    assert response.status == 200
+    response.read(128)
+    response.close();interrupted.close()
+    client.connect()
+    assert client.key() == 7
     status,pcm = client.request('/audio')
     assert status == 200 and len(pcm) > 8000
     samples = array.array('h',pcm)
@@ -179,7 +189,7 @@ def exercise(config):
             'final_decoded_sha256':hashlib.sha256(raw).hexdigest(),'trials':trials,
             'timing_ms':{'median':statistics.median(timings),'min':min(timings),'max':max(timings)},
             'av_stream':av,'stream_frames_decoded':len(frames),'pcm_bytes':len(pcm),'pcm_frequency_hz':frequency,
-            'reconnect_new_epoch':True,'stale_epoch_denied':True,
+            'interrupted_stream_recovered':True,'reconnect_new_epoch':True,'stale_epoch_denied':True,
             'scope':'loopback input request to decoded changed pixel; no physical display latency'}
 
 
