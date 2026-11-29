@@ -41,7 +41,7 @@ class GameBoyBackend(LocalX11Backend):
             'video_driver = "sdl2"\nvideo_fullscreen = "true"\nvideo_threaded = "false"\n'
             'video_font_enable = "false"\nvideo_smooth = "false"\n'
             'video_gpu_screenshot = "false"\naudio_driver = "pulse"\n'
-            'input_driver = "sdl2"\ninput_player1_a = "space"\n'
+            'input_driver = "sdl2"\ninput_player1_a = "space"\nmenu_driver = "rgui"\n'
             'input_enable_hotkey = "nul"\ninput_menu_toggle = "nul"\n'
             'config_save_on_exit = "false"\ncheevos_enable = "false"\n'
             'load_dummy_on_core_shutdown = "false"\n'
@@ -51,14 +51,20 @@ class GameBoyBackend(LocalX11Backend):
             'XDG_CONFIG_HOME': str(session.directory), 'PULSE_SINK': session.identity,
             'SDL_RENDER_DRIVER': 'software', 'SDL_VIDEODRIVER': 'x11',
         }
-        process = session.spawn([str(RETROARCH), '--config', str(config), '--libretro',
-                                 str(self.core), str(rom)], memory=1024, cwd=session.directory,
-                                environment=env, stdin=subprocess.DEVNULL,
-                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        log_path = session.directory / 'emulator.log'
+        with log_path.open('wb') as log:
+            process = session.spawn([str(RETROARCH), '--verbose', '--config', str(config), '--libretro',
+                                     str(self.core), str(rom)], memory=1536, cwd=session.directory,
+                                    environment=env, stdin=subprocess.DEVNULL,
+                                    stdout=log, stderr=subprocess.STDOUT)
 
         def visible_window():
             if process.poll() is not None:
-                raise RuntimeError('the emulator exited before creating its window')
+                with log_path.open('rb') as log:
+                    output = log.read(8192).decode(errors='replace')
+                errors = [line for line in output.splitlines() if '[ERROR]' in line]
+                raise RuntimeError(f'emulator exited before creating its window ({process.returncode}): '
+                                   + ' | '.join(errors[-5:]))
             windows = subprocess.run([str(XDOTOOL), 'search', '--onlyvisible', '--pid', str(process.pid)],
                                      env=session.env, capture_output=True, text=True, timeout=2)
             return windows.stdout.splitlines()[-1] if windows.returncode == 0 and windows.stdout else None
