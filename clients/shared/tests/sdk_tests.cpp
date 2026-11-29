@@ -7,6 +7,10 @@ class SDKTests:public QObject {
     Q_OBJECT
 private slots:
     void endpointScope() {QVERIFY(adp::validEndpoint(QUrl("https://127.0.0.1:123")));for(auto url:{"http://127.0.0.1:1","https://example.com:1","https://127.0.0.1:1/?token=x"})QVERIFY(!adp::validEndpoint(QUrl(url)));}
+    void grantHeaderSyntax() {
+        QVERIFY(adp::validGrantToken(QByteArray(43,'a')));
+        for(const auto &value:{QByteArray(32,'a')+"\r\nInjected: x",QByteArray(32,' '),QByteArray(129,'a'),QByteArray(32,char(0xff))})QVERIFY(!adp::validGrantToken(value));
+    }
     void incrementalPackets() {
         adp::Multipart parser;QByteArray bytes="--adp-frame\r\nContent-Type: audio/pcm\r\nContent-Length: 4\r\n\r\nABCD\r\n--adp-frame--\r\n";
         QList<adp::Part> parts;for(char c:bytes)parts.append(parser.feed(QByteArray(1,c)));

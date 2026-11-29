@@ -25,6 +25,7 @@ private:
 };
 QImage decodeImage(const QByteArray &data);
 bool validEndpoint(const QUrl &url);
+bool validGrantToken(const QByteArray &token);
 
 class Client : public QObject {
     Q_OBJECT

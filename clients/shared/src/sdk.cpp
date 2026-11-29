@@ -59,6 +59,11 @@ bool validEndpoint(const QUrl &u) {
     return u.isValid() && u.scheme()=="https" && u.host()=="127.0.0.1" && u.port()>0 &&
         (u.path().isEmpty()||u.path()=="/") && !u.hasQuery() && !u.hasFragment() && u.userInfo().isEmpty();
 }
+bool validGrantToken(const QByteArray &value) {
+    if(value.size()<32||value.size()>128)return false;
+    for(unsigned char c:value)if(!((c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='_'||c=='-'))return false;
+    return true;
+}
 Client::Client(QObject *parent):QObject(parent) { network.setProxy(QNetworkProxy::NoProxy);SDL_SetMainReady();SDL_InitSubSystem(SDL_INIT_AUDIO); }
 Client::~Client() { disconnectLocal();SDL_QuitSubSystem(SDL_INIT_AUDIO); }
 bool Client::configure(const QUrl &endpoint,const QByteArray &certificate) {
@@ -99,7 +104,7 @@ void Client::pair(const QString &code) {
     if(code.isEmpty()||code.size()>128) { fail("Enter the current host approval code.");return; }
     post("/pair",{{"code",code}},[this](QJsonObject value) {
         auto candidate=value.value("token").toString().toLatin1();
-        if(candidate.size()<32||candidate.size()>128) { fail("Invalid host grant.");return; }
+        if(!validGrantToken(candidate)) { fail("Invalid host grant.");return; }
         token=candidate;reconnect();
     });
 }
