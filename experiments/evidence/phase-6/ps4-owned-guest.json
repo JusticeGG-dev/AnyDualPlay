@@ -1,0 +1,10 @@
+{
+  "source_revision": "9f774cba801f6df083d54d7cc40919f6c0412789",
+  "emulator": "shadPS4 v.0.21.0",
+  "result": "passed-owned-ps4-guest-cpu",
+  "console_executed": false,
+  "guest_exit_callback_seen": true,
+  "guest_gpu_output_verified": false,
+  "owned_guest_sha256": "4d4937d2f91c7f86299cecb7744e815f389196772e3ae8df86d5b892a8a74546",
+  "emulator_reaped": true
+}

@@ -1,0 +1,44 @@
+{
+  "phase": 6,
+  "status": "partial",
+  "authorization_record": "authorization.json",
+  "release_gate": "../phase-2/gates.json",
+  "missions": [
+    {
+      "id": "M039",
+      "status": "partial",
+      "verified": "Public PS4 feasibility and original CPU-only guest in desktop shadPS4.",
+      "pending": "Authorized PS4 native execution, separate title lifecycles and physical media, resources and input."
+    },
+    {
+      "id": "M040",
+      "status": "blocked-native",
+      "verified": "Official partner route and public PS5 interfaces reviewed.",
+      "pending": "Vendor-authorized dual-title execution and physical kit evidence."
+    },
+    {
+      "id": "M041",
+      "status": "blocked-native",
+      "verified": "Official Xbox One Developer Mode, UWP and GDK scope reviewed.",
+      "pending": "Documented and observed dual-title execution with distinct routes on an authorized One-family console."
+    },
+    {
+      "id": "M042",
+      "status": "blocked-native",
+      "verified": "Public Xbox Series S/X development, lifecycle and hardware routes reviewed.",
+      "pending": "Vendor support and independent physical Series S and X evidence."
+    },
+    {
+      "id": "M043",
+      "status": "partial",
+      "verified": "Owned desktop PS4 CPU probe and verified independent Game Boy frames, PCM and virtual input through mGBA and Gambatte.",
+      "pending": "Modern-console guest audio, video, controller, saves and sustained independent resource enforcement."
+    },
+    {
+      "id": "M044",
+      "status": "partial",
+      "verified": "Placement across two approved host processes on one runner, targeted revocation, Qt SDK handoff and explicit capability denial.",
+      "pending": "Two authorized physical hosts, real tunnel measurements and cross-device clients."
+    }
+  ]
+}

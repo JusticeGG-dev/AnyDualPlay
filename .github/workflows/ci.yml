@@ -192,7 +192,12 @@ jobs:
       - name: Exercise real GUI video audio input and virtual controller navigation
         run: |
           python3 -m tools.check_local_host
-          python3 -m streaming.native_client_trial --binary work/native-build/anydualplay --output work/phase4-native --source-revision "$(git rev-parse HEAD)"
+          mkdir -p work/phase4-native
+          revision=$(git rev-parse HEAD)
+          for round in 1 2 3; do
+            python3 -m streaming.native_client_trial --binary work/native-build/anydualplay \
+              --output "work/phase4-native/round-$round" --source-revision "$revision"
+          done
           dpkg-query -W > work/phase4-native/packages.txt
           for p in qt6-base-dev libsdl2-dev cmake ninja-build; do
             cat /usr/share/doc/$p/copyright >> work/phase4-native/dependency-copyrights.txt
@@ -278,6 +283,69 @@ jobs:
         with:
           name: phase5-upstream
           path: work/phase5-upstream/result.json
+          retention-days: 14
+          if-no-files-found: error
+  emulator-hybrid-loopback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install distro emulator and disposable display packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y retroarch libretro-mgba libretro-gambatte xdotool xvfb xauth pulseaudio ffmpeg libx11-dev libxtst-dev cmake ninja-build qt6-base-dev libsdl2-dev
+      - name: Build the existing shared native SDK and client
+        run: |
+          cmake -S clients/shared -B work/phase6-native -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build work/phase6-native --parallel 2
+      - name: Replay owned emulated programs on separate loopback hosts
+        run: |
+          python3 -m streaming.phase6_trial --output work/phase6-emulators \
+            --source-revision "$(git rev-parse HEAD)" --native-binary work/phase6-native/anydualplay
+      - name: Retain sanitized emulator and hybrid observations
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase6-emulator-hybrid
+          path: work/phase6-emulators/result.json
+          retention-days: 14
+          if-no-files-found: error
+  ps4-owned-guest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install software Vulkan and virtual display packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y xvfb xauth mesa-vulkan-drivers libvulkan1 libxkbcommon0
+      - name: Run the original unsigned guest with the pinned external emulator
+        run: |
+          stage=$(mktemp -d)
+          trap 'rm -rf "$stage"' EXIT
+          curl -fsSL --proto '=https' --proto-redir '=https' --max-time 60 \
+            https://github.com/shadps4-emu/shadPS4/releases/download/v.0.21.0/shadps4-linux-sdl-0.21.0.zip \
+            -o "$stage/shadps4.zip"
+          printf '%s  %s\n' 7c41c58254461d742b5edf564e23795697b63e9e46de11d0e1ed67bd2cbaae68 "$stage/shadps4.zip" | sha256sum -c -
+          unzip -q "$stage/shadps4.zip" -d "$stage"
+          chmod u+x "$stage/Shadps4-sdl.AppImage"
+          (cd "$stage" && ./Shadps4-sdl.AppImage --appimage-extract >/dev/null)
+          export VK_DRIVER_FILES="$(find /usr/share/vulkan/icd.d -maxdepth 1 -name 'lvp_icd*.json' -print -quit)"
+          test -f "$VK_DRIVER_FILES"
+          xvfb-run -a python3 -m streaming.phase6_ps4 --emulator "$stage/squashfs-root/AppRun" \
+            --output work/phase6-ps4 --source-revision "$(git rev-parse HEAD)"
+      - name: Retain sanitized guest observations
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase6-ps4-owned-guest
+          path: work/phase6-ps4/result.json
           retention-days: 14
           if-no-files-found: error
   native-client-desktop-builds:

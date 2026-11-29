@@ -113,3 +113,17 @@ The isolated upstream harness verifies SHA-256 digests for official Sunshine
 and Moonlight AppImages before extracting them on a disposable runner. Their
 original terms apply, and project source is not linked to these executables.
 No Wolf container, host device permissions or container daemon are provisioned.
+
+## Phase 6 owned emulator probes
+
+The disposable Linux lab runs Ubuntu's external RetroArch (GPL-3.0),
+mGBA (MPL-2.0), and Gambatte (GPL-2.0) packages. Their package terms and
+dependency notices apply. AnyDualPlay launches these via the CLI and uses
+its existing X11/PulseAudio protocol. No external core source is linked or
+bundled by this project.
+
+The separate CPU probe uses the official shadPS4 v.0.21.0 Linux SDL AppImage
+(GPL-2.0 repository metadata), pinned by SHA-256 in the CI workflow. Mesa
+Vulkan and Xvfb are host dependencies. Upstream software stays external.
+See the [pinned research inventory](../research/phase-6-console-feasibility.md#compatibility-runtime-inventory)
+for scope, source and license details.

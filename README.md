@@ -44,6 +44,8 @@ model at all. Any unsupported path must be documented as such.
   platform acceptance remains partial. The owner authorized
   [Phase 5 M033–M038](docs/phase-5/authorization.json). The bounded multiplay
   measurements and remaining gates are in the [Phase 5 report](docs/phase-5/report.md).
+  [Phase 6](docs/phase-6/report.md) records the native console blockers and
+  the bounded desktop emulator and private hybrid placement experiments.
 
 ## Start here
 

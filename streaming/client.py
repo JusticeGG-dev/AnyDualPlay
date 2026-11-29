@@ -49,7 +49,9 @@ class Client:
         finally:
             connection.close()
 
-    def stream(self):
+    def stream(self, *, max_parts=20):
+        if type(max_parts) is not int or not 1 <= max_parts <= 40:
+            raise ValueError('unsupported multipart profile')
         connection = http.client.HTTPSConnection(self.host,self.port,context=self.context,timeout=12)
         start = time.monotonic_ns()
         frames = chunks = payload_bytes = audio_bytes = 0
@@ -71,7 +73,7 @@ class Client:
                 if not length.startswith(b'Content-Length: ') or response.readline(256) != b'\r\n':
                     raise ValueError('invalid part headers')
                 size = int(length[16:])
-                if not 0 < size <= 262144 or frames + chunks >= 20:
+                if not 0 < size <= 262144 or frames + chunks >= max_parts:
                     raise ValueError('part exceeds experiment bounds')
                 data = response.read(size)
                 if len(data) != size or response.read(2) != b'\r\n':
@@ -123,7 +125,7 @@ class Client:
         self.sequence += 1
         status,data = self.request('/input',{'sequence':self.sequence})
         if status != 200:
-            raise PermissionError('input denied')
+            raise PermissionError(f'input denied (HTTP {status})')
         return json.loads(data)['events']
 
 

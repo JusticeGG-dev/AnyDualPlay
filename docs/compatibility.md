@@ -16,7 +16,8 @@ platform, decoder, store package or remote-play product has been validated.
 | Windows host | Planning directory only | Unproven; requires a separate host primitive, rights/dependency review and measured evidence. |
 | macOS host | Planning directory and local development/check execution only | Unproven as an independent-session host. Passing local model/documentation tests does not establish hosting. |
 | SteamOS host | Planning directory only | Unproven; generic Ubuntu evidence cannot establish SteamOS support. |
-| PS4 / Xbox hosts | Planning directories only | Unproven; own public-interface feasibility, rights and hardware gates required. |
+| PS4 / Xbox native hosts | [Phase 6 platform decisions](../research/phase-6-console-feasibility.md#platform-decisions) | Native two-title scheduling and independent routes are blocked. The maintained prototype admits only allowlisted desktop workloads. |
+| Desktop emulation and hybrid placement | [Phase 6 scope and report](phase-6/report.md) | Stand-alone shadPS4 CPU experiment and bounded Linux Game Boy sessions. Physical console and multi-machine validation remain open. |
 | Desktop PC/Mac remote client | [Shared native client](../clients/shared/README.md) and [Phase 4 evidence](phase-4/report.md) | Real Linux loopback native replay. Windows and macOS build/UI smoke only. Physical devices and public connections remain pending. |
 | Mobile phone/tablet remote client | Same local design prototype and conceptual flows; [track requirements](../clients/mobile/README.md) | Design-only. No iOS/Android runtime, secure-store behavior, gamepad or background/reconnect evidence. |
 | TV app / TV-connected remote client | Same local design prototype and conceptual flows; [track requirements](../clients/tv/README.md) | Design-only. No TV platform package, remote/gamepad navigation on hardware, codec/store or credential-storage validation. |

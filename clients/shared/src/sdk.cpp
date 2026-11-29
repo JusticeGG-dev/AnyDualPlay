@@ -8,6 +8,7 @@
 #include <QSslCertificate>
 #include <QNetworkProxy>
 #include <QSslSocket>
+#include <memory>
 #include <stdexcept>
 #include <cstring>
 
@@ -88,15 +89,27 @@ void Client::post(QString path,QJsonObject data,std::function<void(QJsonObject)>
     if(!validEndpoint(base)) { fail("Configure the loopback host and certificate first.");return; }
     auto r=request(path);r.setHeader(QNetworkRequest::ContentTypeHeader,"application/json");
     auto reply=network.post(r,QJsonDocument(data).toJson(QJsonDocument::Compact));
-    reply->setReadBufferSize(4096);
+    reply->setReadBufferSize(4097);
+    auto oversized = std::make_shared<bool>(false);
+    connect(reply, &QNetworkReply::readyRead, reply, [reply, oversized] {
+        if (reply->bytesAvailable() > 4096) {
+            *oversized = true;
+            reply->abort();
+        }
+    });
     const auto pendingGeneration=generation;
-    connect(reply,&QNetworkReply::finished,this,[this,reply,success,pendingGeneration] {
+    connect(reply,&QNetworkReply::finished,this,[this,reply,success,pendingGeneration,path,oversized] {
         if(generation!=pendingGeneration) {reply->deleteLater();return;}
         auto bytes=reply->read(4097);
-        const bool ok=reply->error()==QNetworkReply::NoError && reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt()==200 && bytes.size()<=4096;
+        const auto status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        const auto error = reply->error();
+        const bool ok = !*oversized && error == QNetworkReply::NoError && status == 200 && bytes.size() <= 4096;
         QJsonParseError parse;const auto document=QJsonDocument::fromJson(bytes,&parse);
         reply->deleteLater();
-        if(!ok||parse.error!=QJsonParseError::NoError||!document.isObject()) { fail("Host denied the request or secure connection failed.");return; }
+        if(!ok||parse.error!=QJsonParseError::NoError||!document.isObject()) {
+            fail(QString("Host request %1 failed (HTTP %2, network error %3).").arg(path).arg(status).arg(int(error)));
+            return;
+        }
         success(document.object());
     });
 }
@@ -120,7 +133,10 @@ void Client::reconnect() {
 void Client::sendSpace() {
     if(!authorized()) { fail("Input is off. Pair and connect first.");return; }
     post("/input",{{"sequence",++sequence}},[this](QJsonObject value) {
-        int count=value.value("events").toInt();acknowledgments++;emit inputAcknowledged(count);
+        const int count = value.value("events").toInt();
+        if (count < 1) { fail("Host did not acknowledge routed input.");return; }
+        acknowledgments++;
+        emit inputAcknowledged(count);
     });
 }
 void Client::consume(const Part &part) {
@@ -156,8 +172,8 @@ void Client::startStream() {
     if(generation!=streamGeneration || stream) return;
     stream=network.get(request("/avstream"));stream->setReadBufferSize(524288);
     auto reply=stream;
-    connect(reply,&QNetworkReply::readyRead,this,[this,reply,streamGeneration] {
-        if(stream!=reply) return;
+    const auto drain = [this, reply, streamGeneration] {
+        if (stream != reply || !reply->bytesAvailable()) return;
         if(reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt()!=200) return;
         try {
             const auto parts=parser.feed(reply->read(524288));
@@ -168,12 +184,21 @@ void Client::startStream() {
             }
         }
         catch(const std::exception &) { fail("Invalid media rejected."); }
-    });
-    connect(reply,&QNetworkReply::finished,this,[this,reply] {
-        if(stream!=reply) {reply->deleteLater();return;}
-        stream=nullptr;
-        bool ok=reply->error()==QNetworkReply::NoError && parser.ended();reply->deleteLater();
-        if(!ok) { fail("Stream ended unexpectedly. Reconnect requires a fresh connection.");return; }
+    };
+    connect(reply, &QNetworkReply::readyRead, this, drain);
+    connect(reply, &QNetworkReply::finished, this, [this, reply, drain] {
+        drain();
+        if (stream != reply) { reply->deleteLater();return; }
+        stream = nullptr;
+        const auto status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        const auto error = reply->error();
+        const bool ok = status == 200 && error == QNetworkReply::NoError && parser.ended() && frames > 0;
+        reply->deleteLater();
+        if (!ok) {
+            fail(QString("Incomplete media segment (HTTP %1, network error %2, %3 frames, %4 audio chunks).")
+                     .arg(status).arg(int(error)).arg(frames).arg(chunks));
+            return;
+        }
         durationMs=clock.nsecsElapsed()/1e6;emit streamEnded();
     });
 }
@@ -186,7 +211,10 @@ void Client::disconnectLocal() {
 }
 void Client::revoke() {
     if(!authorized()) {fail("Connect before ending host access.");return;}
-    post("/revoke",{},[this](QJsonObject) {disconnectLocal();token.clear();emit revoked();});
+    post("/revoke",{},[this](QJsonObject value) {
+        if (!value.value("revoked").toBool()) { fail("Host did not confirm revocation.");return; }
+        disconnectLocal();token.clear();emit revoked();
+    });
 }
 void Client::fail(QString reason) { disconnectLocal();emit failed(reason); }
 QJsonObject Client::metrics() const {
