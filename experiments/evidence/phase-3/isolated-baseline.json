@@ -1,0 +1,188 @@
+{
+  "source_revision": "3d862b028dd98a217df8f07ffd51a9e0f8628338",
+  "result": "passed-loopback-headless-only",
+  "transport": "TLS1.3 HTTPS loopback only",
+  "internet_validated": false,
+  "physical_validation": false,
+  "hardware_encoder_validated": false,
+  "audio_source": "owned tone applications -> private PulseAudio null sinks -> monitor capture",
+  "audio_playback_validated": false,
+  "clients": [
+    {
+      "session": "bd882e66d20f47139f0c109e5875742e",
+      "tls": "TLSv1.3",
+      "initial_decoded_sha256": "3e428d262db2b06cf00c0d0db8edc5b26fec80685adba5bd64d0aff173e1614d",
+      "final_decoded_sha256": "72427f8fedf71cbaef06d7defc5a99912a4f1ce7b962ddc9036b4e591d5e7328",
+      "trials": [
+        {
+          "sequence": 1,
+          "changed": true,
+          "input_to_decoded_pixel_ms": 78.763577
+        },
+        {
+          "sequence": 2,
+          "changed": true,
+          "input_to_decoded_pixel_ms": 74.144185
+        },
+        {
+          "sequence": 3,
+          "changed": true,
+          "input_to_decoded_pixel_ms": 73.400192
+        },
+        {
+          "sequence": 4,
+          "changed": true,
+          "input_to_decoded_pixel_ms": 72.99553
+        },
+        {
+          "sequence": 5,
+          "changed": true,
+          "input_to_decoded_pixel_ms": 72.792221
+        }
+      ],
+      "timing_ms": {
+        "median": 73.400192,
+        "min": 72.792221,
+        "max": 78.763577
+      },
+      "av_stream": {
+        "video_frames": 10,
+        "audio_chunks": 10,
+        "audio_bytes": 96000,
+        "audio_frequency_median_hz": 440.0,
+        "payload_bytes": 115500,
+        "elapsed_seconds": 1.048413433,
+        "observed_video_fps": 9.538221931576492,
+        "payload_bits_per_second": 881331.7064776679,
+        "first_decoded_frame_ms": 74.542857,
+        "physical_playback": false
+      },
+      "stream_frames_decoded": 10,
+      "pcm_bytes": 9600,
+      "pcm_frequency_hz": 440.0,
+      "interrupted_stream_recovered": true,
+      "reconnect_new_epoch": true,
+      "stale_epoch_denied": true,
+      "scope": "loopback input request to decoded changed pixel; no physical display latency",
+      "peer_frame_unchanged": true
+    },
+    {
+      "session": "0a246d64ac3c121ba4ae3757c76229e2",
+      "tls": "TLSv1.3",
+      "initial_decoded_sha256": "2a579c5329c48bfabfc163db25399a9967a3c938acfb87ee946584f493713ecf",
+      "final_decoded_sha256": "b1dee9708122031be9ce41e00784f75727d3a59244613b644a64341f067c6863",
+      "trials": [
+        {
+          "sequence": 1,
+          "changed": true,
+          "input_to_decoded_pixel_ms": 76.335906
+        },
+        {
+          "sequence": 2,
+          "changed": true,
+          "input_to_decoded_pixel_ms": 72.888272
+        },
+        {
+          "sequence": 3,
+          "changed": true,
+          "input_to_decoded_pixel_ms": 75.021651
+        },
+        {
+          "sequence": 4,
+          "changed": true,
+          "input_to_decoded_pixel_ms": 73.577337
+        },
+        {
+          "sequence": 5,
+          "changed": true,
+          "input_to_decoded_pixel_ms": 72.811047
+        }
+      ],
+      "timing_ms": {
+        "median": 73.577337,
+        "min": 72.811047,
+        "max": 76.335906
+      },
+      "av_stream": {
+        "video_frames": 10,
+        "audio_chunks": 10,
+        "audio_bytes": 96000,
+        "audio_frequency_median_hz": 880.0,
+        "payload_bytes": 115140,
+        "elapsed_seconds": 1.046464195,
+        "observed_video_fps": 9.555988678618862,
+        "payload_bits_per_second": 880221.2291649405,
+        "first_decoded_frame_ms": 74.465581,
+        "physical_playback": false
+      },
+      "stream_frames_decoded": 10,
+      "pcm_bytes": 9600,
+      "pcm_frequency_hz": 880.0,
+      "interrupted_stream_recovered": true,
+      "reconnect_new_epoch": true,
+      "stale_epoch_denied": true,
+      "scope": "loopback input request to decoded changed pixel; no physical display latency",
+      "peer_frame_unchanged": true
+    }
+  ],
+  "listener_address": "127.0.0.1",
+  "concurrent_streams": [
+    {
+      "video_frames": 10,
+      "audio_chunks": 10,
+      "audio_bytes": 96000,
+      "audio_frequency_median_hz": 430.0,
+      "payload_bytes": 115530,
+      "elapsed_seconds": 1.081585018,
+      "observed_video_fps": 9.245690198715382,
+      "payload_bits_per_second": 854523.6709260705,
+      "first_decoded_frame_ms": 74.696989,
+      "physical_playback": false
+    },
+    {
+      "video_frames": 10,
+      "audio_chunks": 10,
+      "audio_bytes": 96000,
+      "audio_frequency_median_hz": 880.0,
+      "payload_bytes": 115170,
+      "elapsed_seconds": 1.168594738,
+      "observed_video_fps": 8.55728652100092,
+      "payload_bits_per_second": 788434.1508989407,
+      "first_decoded_frame_ms": 110.672572,
+      "physical_playback": false
+    }
+  ],
+  "revocation_denies_all_routes": true,
+  "peer_after_revocation": true,
+  "untrusted_certificate_denied": true,
+  "still_frame_optimization": {
+    "uncached": {
+      "samples_ms": [
+        70.20244,
+        66.686121,
+        68.064391
+      ],
+      "median_ms": 68.064391
+    },
+    "cached": {
+      "samples_ms": [
+        36.293348,
+        36.249737,
+        36.707583
+      ],
+      "median_ms": 36.293348
+    }
+  },
+  "codec_cache": {
+    "hits": 64,
+    "encodes": 19,
+    "max_entries": 2
+  },
+  "games": [],
+  "ffmpeg_version": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+  "wall_seconds": 12.305102199999993,
+  "reservations_empty": true,
+  "server_thread_stopped": true,
+  "audio_children_reaped": true,
+  "cleanup_errors": []
+}

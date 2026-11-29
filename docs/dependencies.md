@@ -70,8 +70,8 @@ runtime/license or public-service approval follows. CI maintainer owns updates;
 package advisories require a fresh review before production exposure.
 
 - [FFmpeg](https://ffmpeg.org/legal.html): LGPL-2.1-or-later base; enabled GPL
-  components change the applicable binary license. Ubuntu's build is treated as
-  GPL-enabled pending its retained build/notices. MJPEG/PCM avoid introducing
+  components change the applicable binary license. The executed build confirms
+  `--enable-gpl`; its retained build/component notices govern the actual binary. MJPEG/PCM avoid introducing
   H.264/HEVC adoption; this is not a comprehensive patent clearance.
 - PulseAudio: external private Unix daemon/null sinks; component-specific LGPL
   notices retained. No ambient audio socket, physical microphone/speaker or host

@@ -8,7 +8,8 @@ engineering milestones, not mission numbers. Phase1 remains incomplete at the
 physical/media Linux gate. The owner explicitly authorized Phase 2 on 2026-11-28;
 M001 remains partial. Its physical/GPU/audio/controller/streaming evidence is
 mandatory for accepting the corresponding functionality and releasing v0.1.
-Phase 3 is not authorized. See the [Phase 2 implementation report](docs/phase-2/report.md)
+Phase 3 M017–M023 was explicitly authorized on 2026-11-29; see the
+[streaming report](docs/phase-3/report.md). Phase 4 is not authorized. See the [Phase 2 implementation report](docs/phase-2/report.md)
 and executable [feature/release gates](docs/phase-2/gates.json).
 
 ## M0 — Research and governance foundation
@@ -79,4 +80,23 @@ while hardware-dependent criteria remain blocked; do not infer platform support.
 
 Exit: report implemented/verified subsets and blockers against all ten missions.
 No hardware exhaustion test on an important server, Mac VM overload, spending or
-console modification. Phase 3 requires a new explicit owner authorization.
+console modification. The later explicit [Phase 3 authorization](docs/phase-3/authorization.json) permits
+M017–M023 while preserving every pending feature/v0.1 criterion. Phase 4 requires
+a new explicit owner authorization.
+
+## Phase 3 — M017–M023 (authorized, isolated experiments)
+
+| Mission | Current bounded implementation / gate |
+| --- | --- |
+| M017 | Two-session local streaming server; no public exposure |
+| M018 | Standard TLS, operator pairing, session grants and revocation; public security gate pending |
+| M019 | Explicit seed discovery and pairing; automatic LAN/physical discovery pending |
+| M020 | Internet/NAT/TURN remains blocked and unvalidated |
+| M021 | Actual loopback latency/FPS/throughput and exploratory cache/network-delay measurements |
+| M022 | External FFmpeg software MJPEG encode/decode; GPU/production codec gate retained |
+| M023 | Epoch-based reconnect, interrupted media recovery and explicit revoke; failover pending |
+
+Investigate Sunshine/Moonlight, FFmpeg, GStreamer/WebRTC and Wolf before choosing
+a production stack. [Reuse decision](research/phase-3-stack.md). A successful
+headless experiment does not accept physical playback, Internet compatibility or
+v0.1. No Phase 4 work is authorized.

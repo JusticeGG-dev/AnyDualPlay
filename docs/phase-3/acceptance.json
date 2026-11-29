@@ -1,0 +1,63 @@
+{
+  "phase": 3,
+  "status": "partial",
+  "phase_4_authorized": false,
+  "missions": [
+    {
+      "id": "M017",
+      "name": "Streaming server",
+      "status": "partial",
+      "scope": "Two owned X11 sessions, HTTPS MJPEG and captured PCM with separate authorized routes; bounded headless lab, no production server or physical playback.",
+      "issue": 37,
+      "url": "https://github.com/JusticeGG-dev/AnyDualPlay/issues/37"
+    },
+    {
+      "id": "M018",
+      "name": "Secure connection protocol",
+      "status": "partial",
+      "scope": "TLS 1.3 with out-of-band certificate trust, single-use operator pairing, session-bound ephemeral grants, input sequence/epoch checks and revocation. Public exposure and comprehensive hostile-client/codec security acceptance remain blocked.",
+      "issue": 38,
+      "url": "https://github.com/JusticeGG-dev/AnyDualPlay/issues/38"
+    },
+    {
+      "id": "M019",
+      "name": "Device discovery and pairing",
+      "status": "partial",
+      "scope": "Explicit loopback seed discovery and operator-approved pairing are implemented. Automatic LAN/mDNS discovery, device identity lifecycle and physical devices remain unvalidated.",
+      "issue": 39,
+      "url": "https://github.com/JusticeGG-dev/AnyDualPlay/issues/39"
+    },
+    {
+      "id": "M020",
+      "name": "Internet remote connection",
+      "status": "blocked",
+      "scope": "Prototype rejects all non-loopback binds/clients. No public endpoint, Internet/NAT/TURN traversal or external client test is authorized as accepted. Isolated namespace packet trials do not establish Internet compatibility.",
+      "issue": 40,
+      "url": "https://github.com/JusticeGG-dev/AnyDualPlay/issues/40"
+    },
+    {
+      "id": "M021",
+      "name": "Latency optimization and measurement",
+      "status": "partial",
+      "scope": "Actual input-to-decoded-pixel loopback samples, stream throughput/FPS, still-frame cache comparison and controlled kernel packet-delay trial. No glass-to-glass, physical input/audio sync or WAN performance acceptance.",
+      "issue": 41,
+      "url": "https://github.com/JusticeGG-dev/AnyDualPlay/issues/41"
+    },
+    {
+      "id": "M022",
+      "name": "Video encoding and decoding",
+      "status": "partial",
+      "scope": "External FFmpeg native MJPEG encoder and decoder operate on actual session frames. Codec/dependency research preserved. No hardware encoder, H.264/HEVC adoption or broad client compatibility.",
+      "issue": 42,
+      "url": "https://github.com/JusticeGG-dev/AnyDualPlay/issues/42"
+    },
+    {
+      "id": "M023",
+      "name": "Reconnection and session recovery",
+      "status": "partial",
+      "scope": "Fresh epochs revoke stale connections; interrupted real media recovery and revocation are tested; auth restart requires fresh pairing. Persistent cross-server failover, Internet recovery and production identity storage remain pending.",
+      "issue": 43,
+      "url": "https://github.com/JusticeGG-dev/AnyDualPlay/issues/43"
+    }
+  ]
+}
