@@ -1,0 +1,166 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Bounded loopback-only HTTPS lab adapter. Not an Internet-facing service."""
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import secrets
+import ssl
+import threading
+import time
+
+from streaming.media import encode_jpeg
+
+
+class LabServer(ThreadingHTTPServer):
+    daemon_threads = False
+    request_queue_size = 8
+    allow_reuse_address = False
+
+    def __init__(self, address, cert, key, grants, backend, audio):
+        if address[0] != '127.0.0.1':
+            raise ValueError('only numeric IPv4 loopback is permitted')
+        self.grants, self.backend, self.audio = grants, backend, audio
+        self.instance = secrets.token_hex(16)
+        self.slots = threading.BoundedSemaphore(8)
+        self.closed = threading.Event()
+        self.tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        self.tls.minimum_version = ssl.TLSVersion.TLSv1_3
+        self.tls.load_cert_chain(cert, key)
+        super().__init__(address, Handler)
+
+    def get_request(self):
+        sock, address = super().get_request()
+        sock.settimeout(5)
+        try:
+            return self.tls.wrap_socket(sock, server_side=True), address
+        except BaseException:
+            sock.close()
+            raise
+
+    def process_request(self, request, client_address):
+        if not self.slots.acquire(blocking=False):
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except BaseException:
+            self.slots.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self.slots.release()
+
+    def server_close(self):
+        self.closed.set()
+        super().server_close()
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = 'AnyDualPlay-Lab/0'
+    sys_version = ''
+
+    def log_message(self, *args):
+        pass  # Do not log paths, tokens, codes or request bodies.
+
+    def send(self, status, data, kind='application/json'):
+        payload = json.dumps(data).encode() if kind == 'application/json' else data
+        self.send_response(status)
+        self.send_header('Content-Type', kind)
+        self.send_header('Content-Length', str(len(payload)))
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def credentials(self):
+        value = self.headers.get('Authorization', '')
+        if not value.startswith('Bearer ') or len(value) > 140:
+            raise PermissionError('authentication required')
+        epoch = self.headers.get('X-Connection-Epoch','0')
+        if not epoch.isascii() or not epoch.isdigit() or len(epoch) > 9:
+            raise PermissionError('invalid epoch')
+        return value[7:], int(epoch)
+
+    def body(self):
+        lengths = self.headers.get_all('Content-Length', [])
+        if self.headers.get('Transfer-Encoding') or len(lengths) != 1:
+            raise ValueError('bounded content length required')
+        if not lengths[0].isascii() or not lengths[0].isdigit() or len(lengths[0]) > 4:
+            raise ValueError('invalid length')
+        size = int(lengths[0])
+        if size > 1024 or self.headers.get('Content-Type') != 'application/json':
+            raise ValueError('invalid JSON envelope')
+        data = json.loads(self.rfile.read(size))
+        if not isinstance(data, dict):
+            raise ValueError('object required')
+        return data
+
+    def do_GET(self):
+        self.handle_api(False)
+
+    def do_POST(self):
+        self.handle_api(True)
+
+    def handle_api(self, post):
+        streaming = False
+        try:
+            if not post and self.path == '/info':
+                return self.send(200, {'protocol':'adp-loopback-lab-1','instance':self.server.instance})
+            if post and self.path == '/pair':
+                data = self.body()
+                if set(data) != {'code'}:
+                    raise ValueError('pair accepts only an approved one-use code')
+                return self.send(200, {'token':self.server.grants.pair(data['code'])})
+            token, epoch = self.credentials()
+            if post and self.path == '/connect':
+                if self.body():
+                    raise ValueError('connect takes no selectors')
+                return self.send(200, self.server.grants.connect(token))
+            if post and self.path == '/input':
+                data = self.body()
+                if set(data) != {'sequence'}:
+                    raise ValueError('only sequenced Space input is implemented')
+                count = self.server.grants.key(token,epoch,data['sequence'])
+                return self.send(200, {'events':count})
+            if not post and self.path in ('/frame','/audio'):
+                def produce(grant):
+                    if self.path == '/frame':
+                        png = self.server.grants.engine.frame(grant['access'])['payload']
+                        return self.send(200,encode_jpeg(png),'image/jpeg')
+                    sid = grant['access'].session_id
+                    sink = self.server.backend.sessions[sid].identity
+                    return self.send(200,self.server.audio.capture(sink),'audio/pcm')
+                return self.server.grants.action(token,epoch,produce)
+            if not post and self.path == '/stream':
+                # Validate before sending headers, then reauthorize every packet.
+                self.server.grants.action(token,epoch,lambda grant: None)
+                self.send_response(200)
+                self.send_header('Content-Type','multipart/x-mixed-replace; boundary=adp-frame')
+                self.send_header('Cache-Control','no-store')
+                self.end_headers()
+                streaming = True
+                for _ in range(10):
+                    if self.server.closed.is_set():
+                        break
+                    def packet(grant):
+                        jpeg = encode_jpeg(self.server.grants.engine.frame(grant['access'])['payload'])
+                        self.wfile.write(b'--adp-frame\r\nContent-Type: image/jpeg\r\nContent-Length: ' + str(len(jpeg)).encode() + b'\r\n\r\n' + jpeg + b'\r\n')
+                        self.wfile.flush()
+                    self.server.grants.action(token,epoch,packet)
+                    time.sleep(.1)
+                self.wfile.write(b'--adp-frame--\r\n')
+                return
+            self.send(404, {'error':'unsupported endpoint'})
+        except PermissionError:
+            if not streaming:
+                self.send(401, {'error':'access denied'})
+        except (ValueError, KeyError, TypeError, UnicodeError):
+            if not streaming:
+                self.send(400, {'error':'invalid request'})
+        except (BrokenPipeError, ConnectionError, TimeoutError):
+            pass
+        except Exception:
+            if not streaming:
+                self.send(503, {'error':'lab operation unavailable'})

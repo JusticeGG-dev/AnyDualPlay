@@ -59,3 +59,28 @@ Xephyr (`xserver-xephyr`) is another X.Org server component under the same
 experiment-only decision above. Its distro revision is preserved with the
 M001-B evidence; no server code is vendored. It enables an optional nested local
 display, not GPU/codec adoption. Upstream: [Xephyr](https://wiki.freedesktop.org/Software/Xephyr/).
+
+## Phase 3 isolated streaming experiment (2026-11-29)
+
+Decision: use Ubuntu signed-archive FFmpeg/PulseAudio binaries as external tools
+only, with no vendoring/linking/redistribution; retain complete distro inventory,
+build configuration and installed copyright notices in the run artifact. Exact
+executed versions are the artifact versions, not upstream HEAD. No production
+runtime/license or public-service approval follows. CI maintainer owns updates;
+package advisories require a fresh review before production exposure.
+
+- [FFmpeg](https://ffmpeg.org/legal.html): LGPL-2.1-or-later base; enabled GPL
+  components change the applicable binary license. Ubuntu's build is treated as
+  GPL-enabled pending its retained build/notices. MJPEG/PCM avoid introducing
+  H.264/HEVC adoption; this is not a comprehensive patent clearance.
+- PulseAudio: external private Unix daemon/null sinks; component-specific LGPL
+  notices retained. No ambient audio socket, physical microphone/speaker or host
+  configuration is used. OpenSSL/Python provide standard TLS; no new cryptography.
+- [XBill](https://sources.debian.org/copyright/license/xbill/2.1-10/): GPL-2.0-or-later;
+  [XGalaga](https://sources.debian.org/copyright/license/xgalaga/2.1.1.0-6/):
+  GPL-2.0-or-later with Expat/ISC components. External distro games only; no game
+  code/assets or game screenshots redistributed in the repository.
+
+Sunshine, Moonlight, GStreamer/WebRTC and Wolf were investigated before selecting
+this thin lab adapter; [decision and immutable source observations](../research/phase-3-stack.md).
+Apache-2.0 still covers only owned source. No GPL dependency is relicensed here.
