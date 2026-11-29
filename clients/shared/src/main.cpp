@@ -6,6 +6,7 @@
 #include <QTimer>
 #include <QTextStream>
 #include <QDir>
+#include <memory>
 
 int main(int argc,char **argv) {
     QApplication app(argc,argv);app.setApplicationName("AnyDualPlay");
@@ -22,13 +23,25 @@ int main(int argc,char **argv) {
         auto config=doc.object();window.configure(config);
         auto evidence=config["evidence"].toString();
         QObject::connect(&window.sdk,&adp::Client::connected,&window,[&]{QTimer::singleShot(150,&window.sdk,&adp::Client::sendSpace);});
-        QObject::connect(&window.sdk,&adp::Client::streamEnded,&window,[&,evidence]{QTimer::singleShot(250,&window,[&,evidence]{
-            auto metrics=window.sdk.metrics();metrics["widget_rendered"]=true;metrics["tv_mode"]=args.contains("--tv");
-            metrics["sdl_virtual_controller_navigation"]=window.virtualControllerTest();
-            QFile output(evidence+".json");if(!output.open(QIODevice::WriteOnly)){app.exit(3);return;}
-            output.write(QJsonDocument(metrics).toJson());window.grab().save(evidence+".png");
-            app.exit(metrics["video_frames"].toInt()>0 && metrics["input_acknowledgments"].toInt()>0?0:4);
+        auto audit=std::make_shared<QJsonObject>();auto round=std::make_shared<int>(0);
+        QObject::connect(&window.sdk,&adp::Client::streamEnded,&window,[&,evidence,audit,round]{QTimer::singleShot(250,&window,[&,evidence,audit,round]{
+            if((*round)++==0) {
+                *audit=window.sdk.metrics();(*audit)["widget_rendered"]=true;(*audit)["tv_mode"]=args.contains("--tv");
+                window.grab().save(evidence+".png");
+                (*audit)["sdl_virtual_controller_navigation"]=window.virtualControllerTest();
+                (*audit)["input_off_after_disconnect"]=!window.sdk.authorized();
+                window.reconnectButton->click();
+            } else {
+                (*audit)["reconnected_input_acknowledgments"]=window.sdk.metrics()["input_acknowledgments"];
+                window.revokeButton->click();
+            }
         });});
+        QObject::connect(&window.sdk,&adp::Client::revoked,&window,[&,evidence,audit]{
+            (*audit)["host_revocation_acknowledged"]=true;(*audit)["input_off_after_revoke"]=!window.sdk.authorized();
+            QFile output(evidence+".json");if(!output.open(QIODevice::WriteOnly)){app.exit(3);return;}
+            output.write(QJsonDocument(*audit).toJson());
+            app.exit((*audit)["video_frames"].toInt()>0 && (*audit)["reconnected_input_acknowledgments"].toInt()>=2?0:4);
+        });
         QObject::connect(&window.sdk,&adp::Client::failed,&window,[&](QString){app.exit(5);});
         QTimer::singleShot(0,window.pairButton,&QPushButton::click);
         QTimer::singleShot(15000,&app,[&]{app.exit(6);});

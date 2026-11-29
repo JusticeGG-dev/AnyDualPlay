@@ -46,6 +46,9 @@ def run(binary,output,revision):
                 if result.returncode:raise RuntimeError('Qt client failed: '+str(result.returncode)+' '+result.stderr[-1800:])
                 metrics=json.loads((output/(mode+'.json')).read_text())
                 assert metrics['video_frames']==30 and metrics['audio_chunks']==10 and metrics['input_acknowledgments']>=1
+                assert metrics['host_revocation_acknowledged'] and metrics['input_off_after_disconnect'] and metrics['input_off_after_revoke']
+                assert metrics['reconnected_input_acknowledgments']>=2
+                assert not any(grant['access'].session_id==accesses[index].session_id for grant in grants.tokens.values())
                 assert metrics['queued_audio_bytes']>0 and metrics['sdl_virtual_controller_navigation']
                 samples=array.array('h',pcm);windows=[]
                 for offset in range(0,len(samples)-4800,4800):
