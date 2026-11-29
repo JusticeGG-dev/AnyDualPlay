@@ -29,7 +29,7 @@ EOF
 # network namespace. No port forwarding, device grants or container daemon.
 sudo unshare --net -- sh -eu -c '
     ip link set lo up
-    exec setpriv --reuid="$1" --regid="$2" --init-groups python3 -m streaming.phase5_upstreams \
+    exec setpriv --reuid="$1" --regid="$2" --init-groups --no-new-privs python3 -m streaming.phase5_upstreams \
         --sunshine "$3/sunshine/AppRun" --moonlight "$3/moonlight/AppRun" \
         --output "$4" --source-revision "$5"
 ' sh "$(id -u)" "$(id -g)" "$stage" "$1" "$(git rev-parse HEAD)"

@@ -6,6 +6,7 @@ from contextlib import ExitStack
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import socket
 import ssl
@@ -38,11 +39,30 @@ def begin(stack, args, env, log):
     return process
 
 
-def record_versions(options, record):
+def runtime_diagnostic(output):
+    missing = re.search(r'error while loading shared libraries: ([\w.+-]+)', output)
+    if missing:
+        return {'missing_library': missing.group(1)}
+    version = re.search(r'version .(GLIBC(?:XX)?_[0-9.]+). not found', output)
+    if version:
+        return {'missing_abi': version.group(1)}
+    if 'Could not load the Qt platform plugin' in output:
+        return {'category': 'qt-platform-plugin'}
+    return {'category': 'unclassified'}
+
+
+def record_versions(options, root, record):
     for name, binary in (('sunshine', options.sunshine), ('moonlight', options.moonlight)):
-        process = subprocess.run([str(binary), '--version'], env={**os.environ, 'QT_QPA_PLATFORM': 'offscreen'},
-                                 capture_output=True, text=True, timeout=10)
-        record[name] = {'version_command_ok': process.returncode == 0}
+        home = root / f'{name}-version-home'
+        home.mkdir()
+        env = {'PATH': os.defpath, 'HOME': str(home), 'XDG_CONFIG_HOME': str(home / '.config'),
+               'QT_QPA_PLATFORM': 'offscreen', 'APPDIR': str(binary.parent)}
+        process = subprocess.run([str(binary), '--version'], env=env, capture_output=True,
+                                 text=True, timeout=10)
+        result = {'version_command_ok': process.returncode == 0, 'exit_code': process.returncode}
+        if process.returncode:
+            result.update(runtime_diagnostic(process.stdout + process.stderr))
+        record[name] = result
     record['pins'] = {'sunshine': 'v2026.914.233613', 'moonlight': 'v6.2.0', 'wolf': 'v2026.11'}
 
 
@@ -65,8 +85,8 @@ def replay(options, root, record):
         pin = f'{secrets.randbelow(10000):04d}'
         home = root / 'sunshine-home'
         home.mkdir()
-        env = {**host.env, **audio.env, 'HOME': str(home), 'XDG_CONFIG_HOME': str(home / '.config'),
-               **{'DISPLAY': host.env['DISPLAY'], 'XAUTHORITY': host.env['XAUTHORITY']}}
+        env = {**audio.env, **host.env, 'HOME': str(home), 'XDG_CONFIG_HOME': str(home / '.config'),
+               'APPDIR': str(options.sunshine.parent)}
         config = root / 'sunshine.conf'
         config.write_text(
             f'bind_address = 127.0.0.1\naddress_family = ipv4\norigin_web_ui_allowed = pc\n'
@@ -75,8 +95,11 @@ def replay(options, root, record):
         )
         (root / 'apps.json').write_text(json.dumps({'apps': [{'name': 'Owned Desktop'}], 'env': {}}))
         record['stage'] = 'initialize-sunshine'
-        subprocess.run([str(options.sunshine), str(config), '--creds', username, password], env=env,
-                       check=True, timeout=15, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        setup = subprocess.run([str(options.sunshine), str(config), '--creds', username, password],
+                               env=env, timeout=15, capture_output=True, text=True)
+        if setup.returncode:
+            record['sunshine'].update(runtime_diagnostic(setup.stdout + setup.stderr))
+            raise RuntimeError('Sunshine credential initialization failed')
         server = begin(stack, [str(options.sunshine), str(config)], env, root / 'sunshine.log')
         trust = ssl.create_default_context(cafile=str(certificate))
         authorization = base64.b64encode(f'{username}:{password}'.encode()).decode()
@@ -103,6 +126,7 @@ def replay(options, root, record):
         client_home = root / 'moonlight-home'
         client_home.mkdir()
         client_env = {**client.env, 'HOME': str(client_home), 'XDG_CONFIG_HOME': str(client_home / '.config'),
+                      'APPDIR': str(options.moonlight.parent),
                       'QT_QPA_PLATFORM': 'xcb', 'QT_QUICK_BACKEND': 'software',
                       'SDL_RENDER_DRIVER': 'software', 'SDL_AUDIODRIVER': 'dummy'}
         record['stage'] = 'pair-moonlight'
@@ -151,8 +175,9 @@ def run(options):
                        'uhid_present': Path('/dev/uhid').exists(), 'runtime_started': False}}
     try:
         with tempfile.TemporaryDirectory(prefix='adp-upstream-') as directory:
-            record_versions(options, record)
-            replay(options, Path(directory), record)
+            root = Path(directory)
+            record_versions(options, root, record)
+            replay(options, root, record)
     except (OSError, RuntimeError, TimeoutError, ValueError, subprocess.SubprocessError) as exc:
         record.update(result='unverified-upstream-replay', error_type=type(exc).__name__)
         if isinstance(exc, RuntimeError):
