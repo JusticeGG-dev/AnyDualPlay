@@ -68,6 +68,7 @@ private:
     QJsonArray audioArrivalMs;
     void prepareAudio();
     QElapsedTimer clock;
+    QSize frameSize;
     int frames=0, chunks=0, acknowledgments=0;
     qint64 pcmBytes=0, playedBytes=0, droppedBytes=0;
     double firstFrameMs=-1, durationMs=0;

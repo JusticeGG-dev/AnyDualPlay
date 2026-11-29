@@ -3,7 +3,7 @@
 import argparse
 from array import array
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import ExitStack
+from contextlib import ExitStack, closing
 import hashlib
 import http.client
 import json
@@ -23,7 +23,7 @@ from platforms.linux.poc.session import wait_for
 from streaming.auth import Grants
 from streaming.backend import LocalX11Backend
 from streaming.client import Client
-from streaming.experiment import make_certificate
+from streaming.tls import make_certificate
 from streaming.media import LAB_VIEWPORTS, PrivateAudio
 from streaming.server import LabServer
 
@@ -56,7 +56,8 @@ def audible_tone(audio, sink, expected):
 
 
 def interrupt(client):
-    with http.client.HTTPSConnection(client.host, client.port, context=client.context, timeout=10) as connection:
+    with closing(http.client.HTTPSConnection(client.host, client.port, context=client.context,
+                                               timeout=10)) as connection:
         connection.request('GET', '/avstream', headers={'Authorization': 'Bearer ' + client.token,
                            'X-Connection-Epoch': str(client.epoch)})
         with connection.getresponse() as response:

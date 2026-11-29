@@ -46,6 +46,8 @@ model at all. Any unsupported path must be documented as such.
   measurements and remaining gates are in the [Phase 5 report](docs/phase-5/report.md).
   [Phase 6](docs/phase-6/report.md) records the native console blockers and
   the bounded desktop emulator and private hybrid placement experiments.
+- [Phase 7A](docs/phase-7a/report.md) audits acceptance and
+  [documents the installable Linux lab](docs/phase-7a/linux-lab.md).
 
 ## Start here
 

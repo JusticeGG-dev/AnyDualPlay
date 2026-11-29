@@ -11,7 +11,7 @@ from unittest.mock import Mock, patch
 from core.engine import Access
 from streaming.auth import Grants
 from streaming.client import Client
-from streaming.experiment import make_certificate
+from streaming.tls import make_certificate
 from streaming.server import LabServer
 
 

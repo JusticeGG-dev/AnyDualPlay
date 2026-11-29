@@ -14,6 +14,10 @@ REQUIRED += [f"platforms/{p}/README.md" for p in
              ("linux", "windows", "macos", "steamos", "ps4", "ps5", "xbox")]
 REQUIRED += [f"clients/{p}/README.md" for p in ("desktop", "mobile", "tv")]
 
+REQUIRED += ["docs/phase-7a/acceptance-matrix.md", "docs/phase-7a/authorization.json",
+             "docs/phase-7a/hardware-protocol.md", "docs/phase-7a/linux-lab.md",
+             "docs/phase-7a/report.md", "docs/phase-7a/result-template.json"]
+
 def main():
     errors = []
     for name in REQUIRED:
@@ -30,6 +34,11 @@ def main():
             dest = (path.parent / unquote(parsed.path)).resolve()
             if not dest.is_relative_to(ROOT) or not dest.exists():
                 errors.append(f"Broken relative link in {path.relative_to(ROOT)}: {target}")
+    matrix = ROOT / 'docs/phase-7a/acceptance-matrix.md'
+    if matrix.is_file():
+        missions = re.findall(r'^\| (M[0-9]{3}) — ', matrix.read_text(), re.MULTILINE)
+        if missions != [f'M{number:03}' for number in range(1, 52)]:
+            errors.append('The consolidated matrix must list M001–M051 once, in order.')
     if errors:
         raise SystemExit("\n".join(errors))
     print(f"Repository checks passed: {len(REQUIRED)} required files and local Markdown links")

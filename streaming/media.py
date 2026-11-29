@@ -75,8 +75,9 @@ def validate_jpeg_viewport(data):
 
 def decode_jpeg(jpeg):
     width, height = validate_jpeg_viewport(jpeg)
-    raw = ffmpeg(['-f','image2pipe','-i','pipe:0','-frames:v','1','-threads','1',
-                  '-pix_fmt','rgb24','-f','rawvideo','pipe:1'], jpeg)
+    raw = ffmpeg(['-protocol_whitelist', 'pipe', '-f', 'mjpeg', '-c:v', 'mjpeg',
+                  '-max_pixels', str(640 * 400), '-i', 'pipe:0', '-frames:v', '1', '-threads', '1',
+                  '-pix_fmt', 'rgb24', '-f', 'rawvideo', 'pipe:1'], jpeg)
     if len(raw) != width * height * 3:
         raise ValueError('decoded image dimensions do not match owned viewport')
     return raw

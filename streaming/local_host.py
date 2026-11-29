@@ -9,7 +9,7 @@ from core.session_budget import Budget
 from platforms.linux.slots import session_slots
 from streaming.auth import Grants
 from streaming.backend import LocalX11Backend
-from streaming.experiment import make_certificate
+from streaming.tls import make_certificate
 from streaming.media import LAB_VIEWPORTS, PrivateAudio
 from streaming.server import LabServer
 

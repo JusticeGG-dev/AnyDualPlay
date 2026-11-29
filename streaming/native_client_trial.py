@@ -7,12 +7,12 @@ from core.session_budget import Budget,SessionBudgets
 from platforms.linux.poc.session import Session
 from streaming.auth import Grants
 from streaming.backend import LocalX11Backend
-from streaming.experiment import make_certificate
-from streaming.media import PrivateAudio
+from streaming.tls import make_certificate
+from streaming.media import LAB_VIEWPORTS, PrivateAudio
 from streaming.server import LabServer
 
 
-def run(binary,output,revision):
+def run(binary,output,revision,resolution=LAB_VIEWPORTS[0]):
     if not __debug__:
         raise RuntimeError('the trial requires enabled assertions')
     if platform.system()!='Linux' or os.geteuid()==0:raise RuntimeError('non-root disposable Linux only')
@@ -23,7 +23,7 @@ def run(binary,output,revision):
         root=Path(directory);root.chmod(0o700)
         try:
             probe=root/'probe';subprocess.run(['cc','-O2','platforms/linux/poc/probe.c','-o',str(probe),'-lX11','-lXtst'],check=True,timeout=30)
-            backend=LocalX11Backend(root,probe);engine=SessionEngine(backend,Budget(2,1280,0))
+            backend=LocalX11Backend(root,probe,screen_size=resolution);engine=SessionEngine(backend,Budget(2,1280,0))
             accesses=[engine.start(owner,Budget(1,640,0)) for owner in ('native-a','native-b')]
             display=Session('alpha',SessionBudgets(Budget(1,640,0)),root/'ui',probe,screen_size=(1280,800));display.start()
             audio=PrivateAudio(root/'audio');audio.start()
@@ -49,6 +49,7 @@ def run(binary,output,revision):
                     raise RuntimeError(f'private client sink monitor exited with status {monitor.returncode}')
                 if result.returncode:raise RuntimeError('Qt client failed: '+str(result.returncode)+' '+result.stderr[-1800:])
                 metrics=json.loads((output/(mode+'.json')).read_text())
+                assert (metrics['video_width'], metrics['video_height']) == resolution
                 assert metrics['widget_rendered'] and metrics['tv_mode'] == (mode == 'tv')
                 assert metrics['video_frames']==30 and metrics['audio_chunks']==10 and metrics['input_acknowledgments']>=1
                 assert metrics['input_acknowledgments'] == 1
@@ -95,5 +96,13 @@ def run(binary,output,revision):
         raise RuntimeError('Qt trial cleanup did not complete')
     return record
 
-if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--binary',required=True);p.add_argument('--output',required=True);p.add_argument('--source-revision',required=True);a=p.parse_args();print(json.dumps({'result':run(a.binary,a.output,a.source_revision)['result']}))
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--binary', required=True)
+    parser.add_argument('--output', required=True)
+    parser.add_argument('--source-revision', required=True)
+    viewports = {f'{width}x{height}': (width, height) for width, height in LAB_VIEWPORTS}
+    parser.add_argument('--resolution', choices=viewports, default='320x200')
+    args = parser.parse_args()
+    print(json.dumps({'result': run(args.binary, args.output, args.source_revision,
+                                    viewports[args.resolution])['result']}))
