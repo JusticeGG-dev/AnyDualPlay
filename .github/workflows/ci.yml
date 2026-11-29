@@ -302,6 +302,41 @@ jobs:
           path: work/phase6-emulators/result.json
           retention-days: 14
           if-no-files-found: error
+  ps4-owned-guest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install software Vulkan and virtual display packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y xvfb xauth mesa-vulkan-drivers libvulkan1 libxkbcommon0
+      - name: Run the original unsigned guest with the pinned external emulator
+        run: |
+          stage=$(mktemp -d)
+          trap 'rm -rf "$stage"' EXIT
+          curl -fsSL --proto '=https' --proto-redir '=https' --max-time 60 \
+            https://github.com/shadps4-emu/shadPS4/releases/download/v.0.21.0/shadps4-linux-sdl-0.21.0.zip \
+            -o "$stage/shadps4.zip"
+          printf '%s  %s\n' 7c41c58254461d742b5edf564e23795697b63e9e46de11d0e1ed67bd2cbaae68 "$stage/shadps4.zip" | sha256sum -c -
+          unzip -q "$stage/shadps4.zip" -d "$stage"
+          chmod u+x "$stage/Shadps4-sdl.AppImage"
+          (cd "$stage" && ./Shadps4-sdl.AppImage --appimage-extract >/dev/null)
+          export VK_DRIVER_FILES="$(find /usr/share/vulkan/icd.d -maxdepth 1 -name 'lvp_icd*.json' -print -quit)"
+          test -f "$VK_DRIVER_FILES"
+          xvfb-run -a python3 -m streaming.phase6_ps4 --emulator "$stage/squashfs-root/AppRun" \
+            --output work/phase6-ps4 --source-revision "$(git rev-parse HEAD)"
+      - name: Retain sanitized guest observations
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase6-ps4-owned-guest
+          path: work/phase6-ps4/result.json
+          retention-days: 14
+          if-no-files-found: error
   native-client-desktop-builds:
     strategy:
       fail-fast: false
