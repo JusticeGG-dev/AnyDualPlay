@@ -103,15 +103,6 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(payload)
 
-    def send_media(self, token, epoch, kind, payload):
-        def write(_grant):
-            header = (b'--adp-frame\r\nContent-Type: ' + kind +
-                      b'\r\nContent-Length: ' + str(len(payload)).encode() + b'\r\n\r\n')
-            self.wfile.write(header + payload + b'\r\n')
-            self.wfile.flush()
-
-        self.server.grants.action(token, epoch, write)
-
     def credentials(self):
         value = self.headers.get('Authorization', '')
         if not value.startswith('Bearer ') or len(value) > 140:
@@ -187,16 +178,17 @@ class Handler(BaseHTTPRequestHandler):
                     if self.server.closed.is_set():
                         return
                     jpeg = self.server.image(access)
-                    audio_due = self.path == '/avstream' and frame_index % self.server.audio_every == 0
-                    # The reference profile holds video until the current PCM chunk is ready.
-                    if not self.server.fixed_delay or not audio_due:
-                        self.send_media(token, epoch, b'image/jpeg', jpeg)
-                    if audio_due:
+                    pcm = None
+                    if self.path == '/avstream' and frame_index % self.server.audio_every == 0:
                         sink = self.server.backend.sessions[access.session_id].identity
                         pcm = self.server.audio.capture(sink)
-                        if self.server.fixed_delay:
-                            self.send_media(token, epoch, b'image/jpeg', jpeg)
-                        self.send_media(token, epoch, b'audio/pcm', pcm)
+
+                    def packet(grant):
+                        self.wfile.write(b'--adp-frame\r\nContent-Type: image/jpeg\r\nContent-Length: ' + str(len(jpeg)).encode() + b'\r\n\r\n' + jpeg + b'\r\n')
+                        if pcm is not None:
+                            self.wfile.write(b'--adp-frame\r\nContent-Type: audio/pcm\r\nContent-Length: ' + str(len(pcm)).encode() + b'\r\n\r\n' + pcm + b'\r\n')
+                        self.wfile.flush()
+                    self.server.grants.action(token,epoch,packet)
                     delay = interval if self.server.fixed_delay else start + (frame_index + 1) * interval - time.monotonic()
                     if self.server.closed.wait(max(0, delay)):
                         return

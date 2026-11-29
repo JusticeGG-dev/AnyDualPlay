@@ -48,10 +48,9 @@ describe placement across two lab processes on a single runner.
   protocol explicitly and sets a codec pixel ceiling. The Qt client queues
   rapid input in session order and releases detached SDL controller handles.
   CI sends two consecutive key events in each connection epoch.
-- Frame pacing subtracts processing time from its deadlines and sends video
-  before a pending PCM chunk can delay it. The `streaming.linux_soak` replay
-  compares the reference and revised scheduling at the same resolution and
-  observes two continuous TLS sessions at 640×400.
+- Frame pacing subtracts processing time from its deadlines. The
+  `streaming.linux_soak` replay compares the reference and revised scheduling
+  at the same resolution and observes two continuous TLS sessions at 640×400.
   It verifies distinct pixels, different PCM, expected frames/chunks for
   every segment, interrupted media recovery, epoch rotation, revocation
   and peer continuity. CI retains the exact revision and software versions.
@@ -65,10 +64,34 @@ describe placement across two lab processes on a single runner.
   checksums were verified. Any skipped job, mock, offscreen smoke, dummy
   sink or software fixture provides only the scope described by its test.
 
-Use the [PR checks](https://github.com/JusticeGG-dev/AnyDualPlay/pull/62/checks)
-for the running Linux trials. The two independent physical devices, actual
-game workload under enforced limits, and an uninterrupted multi-hour route
-remain open.
+The [retained measurements](../../experiments/evidence/phase-7a/README.md)
+are from two concurrent sessions on one disposable Ubuntu runner. The first
+two rows compare the same resolution and backend with different pacing.
+FPS and first-frame columns show the range of the two session medians.
+Input latency contains two samples per case. These are software-path
+measurements on a specific runner.
+
+| Software profile | FPS | Request to first decoded frame | Input to changed decoded pixels |
+| --- | ---: | ---: | ---: |
+| 320×200 fixed delay | 23.72–23.73 | 78.97–79.08 ms | 78.24–78.43 ms |
+| 320×200 deadline pacing | 28.75–28.78 | 76.70–77.41 ms | 78.96–79.69 ms |
+| 640×400 deadline pacing | 24.77–24.89 | 80.85–82.34 ms | 85.43–89.39 ms |
+
+Each 640×400 session completed 100 segments in 120.33–120.55 seconds, with
+3,000 decoded frames and 1,000 PCM chunks per session. Deadline pacing
+improved observed 320×200 throughput by about 21% in that comparison. The
+small first-frame difference requires more controlled repetitions. The
+separate early-video experiment produced lower throughput and showed no
+latency benefit under its within-run comparison, so the candidate keeps the
+earlier packet ordering. The measurements establish no repeatable latency
+improvement through the input-to-decode path.
+
+All four recent Qt desktop/TV pairs passed, including the installed client at
+640×400. Each first-round observation has 30 frames, 10 chunks and zero
+discarded audio bytes. Both connected epochs exercised ordered input. The
+[PR checks](https://github.com/JusticeGG-dev/AnyDualPlay/pull/62/checks)
+contain current verification. Two physical client devices, game workloads
+under enforced limits and an uninterrupted multi-hour run remain open.
 
 ## Global audit and blocker register
 
