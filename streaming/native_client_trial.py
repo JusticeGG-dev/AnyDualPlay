@@ -13,6 +13,8 @@ from streaming.server import LabServer
 
 
 def run(binary,output,revision):
+    if not __debug__:
+        raise RuntimeError('the trial requires enabled assertions')
     if platform.system()!='Linux' or os.geteuid()==0:raise RuntimeError('non-root disposable Linux only')
     output=Path(output);output.mkdir(parents=True,exist_ok=False)
     record={'source_revision':revision,'result':'incomplete','physical_validation':False,'clients':[]}
@@ -43,12 +45,16 @@ def run(binary,output,revision):
                     pcm,_=monitor.communicate(timeout=10)
                 finally:
                     if monitor.poll() is None:monitor.kill();monitor.wait(timeout=3)
+                if monitor.returncode:
+                    raise RuntimeError(f'private client sink monitor exited with status {monitor.returncode}')
                 if result.returncode:raise RuntimeError('Qt client failed: '+str(result.returncode)+' '+result.stderr[-1800:])
                 metrics=json.loads((output/(mode+'.json')).read_text())
+                assert metrics['widget_rendered'] and metrics['tv_mode'] == (mode == 'tv')
                 assert metrics['video_frames']==30 and metrics['audio_chunks']==10 and metrics['input_acknowledgments']>=1
+                assert metrics['input_acknowledgments'] == 1
                 assert metrics['cancel_preserved_access']
                 assert metrics['host_revocation_acknowledged'] and metrics['input_off_after_disconnect'] and metrics['input_off_after_revoke']
-                assert metrics['reconnected_input_acknowledgments']>=2
+                assert metrics['reconnected_input_acknowledgments'] == 2
                 assert not any(grant['access'].session_id==accesses[index].session_id for grant in grants.tokens.values())
                 assert metrics['dropped_audio_bytes']==0
                 assert metrics['queued_audio_bytes']>0 and metrics['sdl_virtual_controller_navigation']
@@ -70,14 +76,23 @@ def run(binary,output,revision):
             record.update(result='failed',error_type=type(exc).__name__);raise
         finally:
             errors=[]
-            if server:server.closed.set();server.shutdown();server.server_close();thread.join(timeout=10)
+            if server:
+                server.closed.set()
+                if thread and thread.is_alive():
+                    server.shutdown()
+                    thread.join(timeout=10)
+                    if thread.is_alive():
+                        errors.append('ServerThreadStillRunning')
+                server.server_close()
             for target in (audio,display,engine):
                 if target:
                     try:target.close() if hasattr(target,'close') else target.stop()
                     except Exception as exc:errors.append(type(exc).__name__)
             record['cleanup_errors']=errors;record['reservations_empty']=not engine or not engine.budgets.snapshot()
-            if errors:record['result']='failed-cleanup'
+            if errors or not record['reservations_empty']:record['result']='failed-cleanup'
             (output/'result.json').write_text(json.dumps(record,indent=2)+'\n')
+    if record['result'] == 'failed-cleanup':
+        raise RuntimeError('Qt trial cleanup did not complete')
     return record
 
 if __name__=='__main__':

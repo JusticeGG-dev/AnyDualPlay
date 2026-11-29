@@ -77,6 +77,9 @@ class GameBoyBackend(LocalX11Backend):
         except (TimeoutError, RuntimeError) as exc:
             raise RuntimeError(f'emulator did not reach readiness: {diagnostic()}') from exc
 
+    def alive(self, sid):
+        return self.process is not None and self.process.poll() is None and super().alive(sid)
+
     def visible_window(self, session):
         if self.process.poll() is not None:
             raise RuntimeError(f'emulator exited with status {self.process.returncode}')

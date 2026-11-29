@@ -173,7 +173,7 @@ class Handler(BaseHTTPRequestHandler):
                 streaming = True
                 for frame_index in range(self.server.video_frames):
                     if self.server.closed.is_set():
-                        break
+                        return
                     jpeg = self.server.image(access)
                     pcm = None
                     if self.path == '/avstream' and frame_index % self.server.audio_every == 0:
@@ -187,7 +187,7 @@ class Handler(BaseHTTPRequestHandler):
                         self.wfile.flush()
                     self.server.grants.action(token,epoch,packet)
                     time.sleep(1/self.server.fps)
-                self.wfile.write(b'--adp-frame--\r\n')
+                self.server.grants.action(token, epoch, lambda _grant: self.wfile.write(b'--adp-frame--\r\n'))
                 return
             self.send(404, {'error':'unsupported endpoint'})
         except PermissionError:

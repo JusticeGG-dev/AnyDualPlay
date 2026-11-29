@@ -192,7 +192,12 @@ jobs:
       - name: Exercise real GUI video audio input and virtual controller navigation
         run: |
           python3 -m tools.check_local_host
-          python3 -m streaming.native_client_trial --binary work/native-build/anydualplay --output work/phase4-native --source-revision "$(git rev-parse HEAD)"
+          mkdir -p work/phase4-native
+          revision=$(git rev-parse HEAD)
+          for round in 1 2 3; do
+            python3 -m streaming.native_client_trial --binary work/native-build/anydualplay \
+              --output "work/phase4-native/round-$round" --source-revision "$revision"
+          done
           dpkg-query -W > work/phase4-native/packages.txt
           for p in qt6-base-dev libsdl2-dev cmake ninja-build; do
             cat /usr/share/doc/$p/copyright >> work/phase4-native/dependency-copyrights.txt

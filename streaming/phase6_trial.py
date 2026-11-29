@@ -37,16 +37,17 @@ def lab_host(workload, variant):
         try:
             yield host, message(host, 30)
         finally:
-            if host.poll() is None:
-                try:
-                    host.stdin.write('quit\n')
-                    host.stdin.flush()
-                    if host.wait(timeout=15):
-                        raise RuntimeError('host exited unsuccessfully during cleanup')
-                finally:
-                    if host.poll() is None:
-                        host.kill()
-                        host.wait(timeout=5)
+            if host.poll() is not None:
+                raise RuntimeError(f'host exited before requested cleanup (status {host.returncode})')
+            try:
+                host.stdin.write('quit\n')
+                host.stdin.flush()
+                if host.wait(timeout=15):
+                    raise RuntimeError('host exited unsuccessfully during cleanup')
+            finally:
+                if host.poll() is None:
+                    host.kill()
+                    host.wait(timeout=5)
 
 
 def approval(host):
@@ -70,7 +71,7 @@ def check_native_client(record, binary, pairing):
         audit = Path(directory) / 'client'
         config = {**pairing.client_settings(), 'evidence': str(audit)}
         subprocess.run(['xvfb-run', '-a', str(binary.resolve()), '--config-stdin'], input=json.dumps(config),
-                       text=True, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                       text=True, check=True, stdout=subprocess.DEVNULL,
                        env={**os.environ, 'QT_QPA_PLATFORM': 'xcb', 'SDL_AUDIODRIVER': 'dummy'},
                        timeout=22)
         metrics = json.loads(audit.with_suffix('.json').read_text())
@@ -146,6 +147,8 @@ def exercise(record, native_binary):
 
 
 def run(output, revision, native_binary=None):
+    if not __debug__:
+        raise RuntimeError('the trial requires enabled assertions')
     output.mkdir(parents=True, exist_ok=False)
     record = {'source_revision': revision, 'runner_instances': 1, 'physical_consoles': 0, 'result': 'failed'}
     try:
