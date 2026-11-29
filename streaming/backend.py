@@ -1,26 +1,33 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Reuse M001 X11 supervisor for a non-root two-session loopback experiment."""
+"""Reuse the X11 supervisor for the non-root loopback experiment."""
 from pathlib import Path
 from core.session_budget import Budget, SessionBudgets, AdmissionError
 from platforms.linux.poc.session import Session
 from platforms.linux.poc.validate import ppm_to_png
+from platforms.linux.slots import session_slots
 
 
 class LocalX11Backend:
     capabilities = frozenset({'input','video'})
-    def __init__(self, directory, probe):
+    def __init__(self, directory, probe, *, max_sessions=2, screen_size=(320, 200)):
         self.directory = Path(directory)
         self.probe = probe
-        self.budgets = SessionBudgets(Budget(2,1280,0))
+        self.identities = session_slots(max_sessions)
+        self.screen_size = screen_size
+        self.budgets = SessionBudgets(Budget(max_sessions, 640 * max_sessions, 0))
         self.sessions = {}
 
     def start(self, sid, budget):
         if budget != Budget(1,640,0):
             raise ValueError('local backend uses fixed bookkeeping/per-process limits')
-        free = [name for name in ('alpha','beta') if name not in self.budgets.snapshot()]
+        if sid in self.sessions:
+            raise AdmissionError('duplicate backend session')
+        occupied = {session.identity for session in self.sessions.values()}
+        free = [name for name in self.identities if name not in occupied]
         if not free:
-            raise AdmissionError('only two owned sessions')
-        session = Session(free[0], self.budgets, self.directory / sid, self.probe)
+            raise AdmissionError('all configured local workload slots are occupied')
+        session = Session(free[0], self.budgets, self.directory / sid, self.probe,
+                          screen_size=self.screen_size)
         self.sessions[sid] = session
         session.start()
 

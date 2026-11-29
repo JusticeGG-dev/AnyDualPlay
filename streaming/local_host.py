@@ -4,6 +4,7 @@ import argparse,json,os,platform,select,subprocess,sys,tempfile,threading,time
 from pathlib import Path
 from core.engine import SessionEngine
 from core.session_budget import Budget
+from platforms.linux.slots import session_slots
 from streaming.auth import Grants
 from streaming.backend import LocalX11Backend
 from streaming.experiment import make_certificate
@@ -11,9 +12,13 @@ from streaming.media import PrivateAudio
 from streaming.server import LabServer
 
 
-def serve(duration=120):
+def serve(duration=120, sessions=2):
     if platform.system()!='Linux' or os.geteuid()==0 or not 1<=duration<=300:
         raise RuntimeError('non-root disposable Linux, duration 1..300 seconds required')
+    # Interactive lab runs use the same bounded workload profile as the CI trial.
+    if not 1 <= sessions <= 4:
+        raise ValueError('interactive loopback requires between one and four sessions')
+    identities = session_slots(sessions)
     engine=audio=server=thread=None
     with tempfile.TemporaryDirectory(prefix='adp-client-host-') as directory:
         root=Path(directory);root.chmod(0o700)
@@ -21,13 +26,15 @@ def serve(duration=120):
             probe=root/'probe'
             source=Path(__file__).resolve().parents[1]/'platforms/linux/poc/probe.c'
             subprocess.run(['cc','-O2',str(source),'-o',str(probe),'-lX11','-lXtst'],check=True,timeout=30)
-            backend=LocalX11Backend(root,probe);engine=SessionEngine(backend,Budget(2,1280,0))
-            accesses={name:engine.start('local-'+name,Budget(1,640,0)) for name in ('alpha','beta')}
-            audio=PrivateAudio(root/'audio');audio.start();cert,key=make_certificate(root);grants=Grants(engine)
-            server=LabServer(('127.0.0.1',0),cert,key,grants,backend,audio,video_frames=30,fps=30,audio_every=3)
+            backend=LocalX11Backend(root,probe,max_sessions=sessions)
+            engine=SessionEngine(backend,Budget(sessions,640*sessions,0))
+            accesses={name:engine.start('local-'+name,Budget(1,640,0)) for name in identities}
+            audio=PrivateAudio(root/'audio',max_sessions=sessions);audio.start();cert,key=make_certificate(root);grants=Grants(engine)
+            server=LabServer(('127.0.0.1',0),cert,key,grants,backend,audio,video_frames=30,
+                             fps=30,audio_every=3,cache_capacity=sessions)
             thread=threading.Thread(target=server.serve_forever);thread.start()
             print(json.dumps({'url':'https://127.0.0.1:'+str(server.server_address[1]),'certificate':str(cert),
-                              'expires_in_seconds':duration,'commands':['approve alpha','approve beta','revoke alpha','revoke beta','quit']}),flush=True)
+                              'expires_in_seconds':duration,'commands':[f'{operation} {name}' for operation in ('approve','revoke') for name in identities]+['quit']}),flush=True)
             deadline=time.monotonic()+duration
             while time.monotonic()<deadline:
                 if not select.select([sys.stdin],[],[],min(1,max(0,deadline-time.monotonic())))[0]:continue
@@ -43,11 +50,20 @@ def serve(duration=120):
                 else:
                     grants.revoke(access.session_id);print(json.dumps({'session':parts[1],'revoked':True}),flush=True)
         finally:
-            if server:server.closed.set();server.shutdown();server.server_close();thread.join(timeout=10)
+            if server:
+                server.closed.set()
+                if thread and thread.is_alive():
+                    server.shutdown()
+                    thread.join(timeout=10)
+                server.server_close()
             try:
                 if audio:audio.close()
             finally:
                 if engine:engine.close()
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--duration',type=int,default=120);a=p.parse_args();serve(a.duration)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--duration', type=int, default=120)
+    parser.add_argument('--sessions', type=int, default=2)
+    options = parser.parse_args()
+    serve(options.duration, options.sessions)

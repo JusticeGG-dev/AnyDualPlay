@@ -18,6 +18,11 @@ class Budget:
 class AdmissionError(ValueError):
     """A request cannot be admitted without exceeding the declared capacity."""
 
+
+class ResourceUpdateUncertain(RuntimeError):
+    """Host limits could not be restored; retain capacity until cleanup."""
+
+
 class SessionBudgets:
     """Reserve immutable budgets; callers must enforce them outside this model.
 
@@ -43,11 +48,23 @@ class SessionBudgets:
         with self._lock:
             if session_id in self._reservations:
                 raise AdmissionError("session already reserved")
-            for field in ("cpu_units", "memory_mib", "encoder_slots"):
-                used = sum(getattr(b, field) for b in self._reservations.values())
-                if used + getattr(budget, field) > getattr(self._capacity, field):
-                    raise AdmissionError("insufficient " + field)
+            self._check_capacity(session_id, budget)
             self._reservations[session_id] = budget
+
+    def _check_capacity(self, session_id, budget):
+        for field in ('cpu_units', 'memory_mib', 'encoder_slots'):
+            used = sum(getattr(b, field) for key, b in self._reservations.items() if key != session_id)
+            if used + getattr(budget, field) > getattr(self._capacity, field):
+                raise AdmissionError('insufficient ' + field)
+
+    def resize(self, session_id, budget):
+        if not isinstance(budget, Budget) or not budget.cpu_units or not budget.memory_mib:
+            raise ValueError('sessions require positive CPU and memory budgets')
+        with self._lock:
+            previous = self._reservations[session_id]
+            self._check_capacity(session_id, budget)
+            self._reservations[session_id] = budget
+            return previous
 
     def release(self, session_id: str) -> bool:
         """Idempotent bookkeeping cleanup; does not stop an OS workload."""

@@ -207,6 +207,56 @@ jobs:
             work/native-build/Testing/Temporary/LastTest.log
           retention-days: 14
           if-no-files-found: error
+  multiplay-loopback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install reviewed private lab dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y +            ffmpeg pulseaudio xvfb xauth libx11-dev libxtst-dev xbill xgalaga +            freeciv-client-gtk3 freeciv-server iproute2
+      - name: Measure real three and four session runs
+        run: python3 -m streaming.multiplay_trial --output work/phase5-multiplay --source-revision "$(git rev-parse HEAD)"
+      - name: Retain sanitized measurements
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase5-multiplay
+          path: work/phase5-multiplay/result.json
+          retention-days: 14
+          if-no-files-found: error
+  multiplay-systemd:
+    # Only manually dispatched, reviewed branch code runs with root permissions.
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/phase-5/multiplay'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Check out the dispatched revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install reviewed service test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y xvfb xauth libx11-dev libxtst-dev
+      - name: Verify legacy host controls and live resource profiles
+        run: |
+          sudo env ANYDUALPLAY_HOST_POC=1 python3 -m unittest discover -s tests -p test_linux_host.py -v
+          sudo python3 -m platforms.linux.host.multiplay_trial --output work/phase5-systemd --source-revision "$(git rev-parse HEAD)"
+      - name: Retain sanitized kernel observations
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase5-systemd
+          path: |
+            work/phase5-systemd/result.json
+            work/linux-host-evidence/result.json
+          retention-days: 14
+          if-no-files-found: error
   native-client-desktop-builds:
     strategy:
       fail-fast: false

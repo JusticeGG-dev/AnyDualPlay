@@ -32,6 +32,7 @@ class CleanupRegressions(unittest.TestCase):
         manager.closing = False
         manager.lock_fd = 1234567
         manager.active = {'alpha', 'beta'}
+        manager.used_weights = {'alpha': 100, 'beta': 100}
         manager.token = '0123456789abcdef'
         manager.budgets = SessionBudgets(Budget(40, 512, 0))
         for identity in ('alpha', 'beta'):
