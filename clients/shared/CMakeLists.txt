@@ -29,6 +29,7 @@ set_tests_properties(client_sdk PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscree
 install(TARGETS anydualplay RUNTIME DESTINATION bin)
 
 install(TARGETS anydualplay_client EXPORT AnyDualPlayClientTargets ARCHIVE DESTINATION lib LIBRARY DESTINATION lib RUNTIME DESTINATION bin)
-install(DIRECTORY include/ DESTINATION include)
+install(FILES include/anydualplay/sdk.h DESTINATION include/anydualplay)
+install(FILES cmake/AnyDualPlayClientConfig.cmake DESTINATION lib/cmake/AnyDualPlayClient)
 install(EXPORT AnyDualPlayClientTargets NAMESPACE AnyDualPlay:: DESTINATION lib/cmake/AnyDualPlayClient)
 install(FILES ../../LICENSE ../../THIRD_PARTY_NOTICES.md DESTINATION share/anydualplay)

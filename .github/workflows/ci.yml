@@ -186,6 +186,9 @@ jobs:
           ctest --test-dir work/native-build --output-on-failure
           QT_QPA_PLATFORM=offscreen work/native-build/anydualplay --tv --self-test
           cmake --install work/native-build --prefix work/native-package
+          cmake -S clients/shared/tests/consumer -B work/sdk-consumer -G Ninja -DCMAKE_PREFIX_PATH="$PWD/work/native-package"
+          cmake --build work/sdk-consumer --parallel 2
+          work/sdk-consumer/sdk_consumer
       - name: Exercise real GUI video audio input and virtual controller navigation
         run: |
           python3 -m streaming.native_client_trial --binary work/native-build/anydualplay --output work/phase4-native --source-revision "$(git rev-parse HEAD)"
