@@ -218,7 +218,7 @@ jobs:
       - name: Install reviewed private lab dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y +            ffmpeg pulseaudio xvfb xauth libx11-dev libxtst-dev xbill xgalaga +            freeciv-client-gtk3 freeciv-server iproute2
+          sudo apt-get install --no-install-recommends -y ffmpeg pulseaudio xvfb xauth libx11-dev libxtst-dev xbill xgalaga freeciv-client-gtk3 freeciv-server iproute2
       - name: Measure real three and four session runs
         run: python3 -m streaming.multiplay_trial --output work/phase5-multiplay --source-revision "$(git rev-parse HEAD)"
       - name: Retain sanitized measurements
@@ -245,8 +245,8 @@ jobs:
           sudo apt-get install --no-install-recommends -y xvfb xauth libx11-dev libxtst-dev
       - name: Verify legacy host controls and live resource profiles
         run: |
-          sudo env ANYDUALPLAY_HOST_POC=1 python3 -m unittest discover -s tests -p test_linux_host.py -v
           sudo python3 -m platforms.linux.host.multiplay_trial --output work/phase5-systemd --source-revision "$(git rev-parse HEAD)"
+          sudo env ANYDUALPLAY_HOST_POC=1 python3 -m unittest discover -s tests -p test_linux_host.py -v
       - name: Retain sanitized kernel observations
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

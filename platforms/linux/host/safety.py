@@ -9,6 +9,12 @@ THERMAL_ROOT = Path('/sys/class/thermal')
 PRESSURE_ROOT = Path('/proc/pressure')
 
 
+class SafetyPressure(AdmissionError):
+    def __init__(self, message, telemetry):
+        super().__init__(message)
+        self.telemetry = telemetry
+
+
 def thermal_readings():
     readings = []
     for zone in sorted(THERMAL_ROOT.glob('thermal_zone*')):
@@ -43,10 +49,11 @@ def full_pressure(resource):
 def check_headroom(*, experimental=False):
     thermal = thermal_readings()
     pressure = {resource: full_pressure(resource) for resource in ('memory', 'io')}
+    telemetry = {'cpu_thermal': thermal, 'host_full_avg10_percent': pressure}
     if any(reading['temperature_millic'] >= reading['trip_millic'] - 10_000 for reading in thermal):
         raise AdmissionError('CPU temperature is within 10 C of a kernel trip point')
     if any(value is not None and value >= 2.0 for value in pressure.values()):
-        raise AdmissionError('host memory or IO pressure exceeds admission threshold')
+        raise SafetyPressure('host memory or IO pressure exceeds admission threshold', telemetry)
     if experimental and (not thermal or None in pressure.values()):
         raise AdmissionError('Experimental requires verified CPU thermal and host pressure telemetry')
-    return {'cpu_thermal': thermal, 'host_full_avg10_percent': pressure}
+    return telemetry

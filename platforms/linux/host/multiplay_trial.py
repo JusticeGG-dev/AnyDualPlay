@@ -10,13 +10,14 @@ import secrets
 import shutil
 import subprocess
 import tempfile
+import time
 
 from core.engine import SessionEngine
 from core.performance import Profile, apply_profile
 from core.session_budget import AdmissionError, Budget
 from platforms.linux.host.backend import LinuxHostBackend
 from platforms.linux.host.controller import HostController
-from platforms.linux.host.safety import check_headroom
+from platforms.linux.host.safety import SafetyPressure, check_headroom
 
 
 def limits(group):
@@ -24,8 +25,21 @@ def limits(group):
             ('cpu.max', 'cpu.weight', 'memory.current', 'memory.high', 'memory.max', 'memory.swap.max')}
 
 
+def retry_pressure(operation, record):
+    deadline = time.monotonic() + 25
+    while True:
+        try:
+            return operation()
+        except SafetyPressure as exc:
+            record.setdefault('pressure_deferrals', []).append(exc.telemetry)
+            if time.monotonic() >= deadline:
+                raise
+            time.sleep(2)
+
+
 def exercise(engine, backend, controller, record):
-    accesses = [engine.start(f'phase5-worker-{index}') for index in range(1, 5)]
+    accesses = [retry_pressure(lambda: engine.start(f'phase5-worker-{index}'), record)
+                for index in range(1, 5)]
     baselines = [engine.frame(access)['payload'] for access in accesses]
     if len(set(baselines)) != 4:
         raise RuntimeError('owned service framebuffers are not distinct')
@@ -45,12 +59,12 @@ def exercise(engine, backend, controller, record):
             raise RuntimeError('cgroup-backed input crossed service framebuffers')
     record['independent_inputs'] = True
     record['frame_digests'] = [hashlib.sha256(frame).hexdigest() for frame in baselines]
-    record['safety_telemetry'] = check_headroom()
+    record['safety_telemetry'] = retry_pressure(check_headroom, record)
 
     target = accesses[0]
     record['live_limits'] = {'balanced': limits(groups[0])}
     for profile in (Profile.PERFORMANCE, Profile.ECO, Profile.BALANCED):
-        apply_profile(engine, target, profile)
+        retry_pressure(lambda: apply_profile(engine, target, profile), record)
         record['live_limits'][profile.name.lower() + '_after_resize'] = limits(groups[0])
         if engine.frame(target)['payload'] != baselines[0]:
             raise RuntimeError('framebuffer changed across a resource update')
@@ -90,7 +104,7 @@ def exercise(engine, backend, controller, record):
     engine.stop(target)
     if groups[0].exists() or engine.send_key(accesses[1]) != 2:
         raise RuntimeError('stop did not clean only the targeted service')
-    replacement = engine.start('replacement-worker')
+    replacement = retry_pressure(lambda: engine.start('replacement-worker'), record)
     if engine.send_key(replacement) != 1:
         raise RuntimeError('replacement workload inherited input state')
     record['replacement_starts_clean'] = True
