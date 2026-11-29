@@ -257,6 +257,29 @@ jobs:
             work/linux-host-evidence/result.json
           retention-days: 14
           if-no-files-found: error
+  multiplay-upstream:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/phase-5/multiplay'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Check out the dispatched revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install private lab runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y ffmpeg pulseaudio xvfb xauth libx11-dev libxtst-dev iproute2 util-linux libxcb-cursor0
+      - name: Observe Wolf prerequisites and run isolated Sunshine and Moonlight
+        run: sh tools/phase5_upstream_lab.sh work/phase5-upstream
+      - name: Retain sanitized upstream observations
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase5-upstream
+          path: work/phase5-upstream/result.json
+          retention-days: 14
+          if-no-files-found: error
   native-client-desktop-builds:
     strategy:
       fail-fast: false
