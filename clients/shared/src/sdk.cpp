@@ -65,7 +65,7 @@ bool validGrantToken(const QByteArray &value) {
     return true;
 }
 Client::Client(QObject *parent):QObject(parent) { network.setProxy(QNetworkProxy::NoProxy);SDL_SetMainReady();SDL_InitSubSystem(SDL_INIT_AUDIO); }
-Client::~Client() { disconnectLocal();SDL_QuitSubSystem(SDL_INIT_AUDIO); }
+Client::~Client() { blockSignals(true);disconnectLocal();SDL_QuitSubSystem(SDL_INIT_AUDIO); }
 bool Client::configure(const QUrl &endpoint,const QByteArray &certificate) {
     if(!token.isEmpty()||stream||!validEndpoint(endpoint)) return false;
     const auto certs=QSslCertificate::fromData(certificate);
@@ -151,13 +151,22 @@ void Client::startStream() {
     if(!authorized()||stream) return;
     parser.reset();clock.start();audioArrivalMs=QJsonArray();frames=chunks=0;pcmBytes=playedBytes=droppedBytes=0;firstFrameMs=-1;durationMs=0;
     // Device negotiation can block: complete it before media starts arriving.
+    const auto streamGeneration=generation;
     prepareAudio();
+    if(generation!=streamGeneration || stream) return;
     stream=network.get(request("/avstream"));stream->setReadBufferSize(524288);
     auto reply=stream;
-    connect(reply,&QNetworkReply::readyRead,this,[this,reply] {
+    connect(reply,&QNetworkReply::readyRead,this,[this,reply,streamGeneration] {
         if(stream!=reply) return;
         if(reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt()!=200) return;
-        try { for(const auto &part:parser.feed(reply->read(524288))) consume(part); }
+        try {
+            const auto parts=parser.feed(reply->read(524288));
+            for(const auto &part:parts) {
+                // frameReady is synchronous and consumers may disconnect inside it.
+                if(generation!=streamGeneration || stream!=reply) return;
+                consume(part);
+            }
+        }
         catch(const std::exception &) { fail("Invalid media rejected."); }
     });
     connect(reply,&QNetworkReply::finished,this,[this,reply] {
