@@ -3,6 +3,8 @@
 import os
 from pathlib import Path
 import subprocess
+import threading
+import time
 
 
 def ffmpeg(args, data=None, env=None):
@@ -36,6 +38,11 @@ class PrivateAudio:
                     'XDG_RUNTIME_DIR': str(self.directory.resolve()),
                     'PULSE_SERVER': 'unix:' + str(self.socket.resolve()), 'LANG': 'C'}
         self.children = []
+        self.condition = threading.Condition()
+        self.latest = {}
+        self.consumed = {'alpha':0,'beta':0}
+        self.readers = []
+        self.stopping = False
 
     def start(self):
         self.children.append(subprocess.Popen(['pulseaudio', '--daemonize=no', '--exit-idle-time=-1',
@@ -52,17 +59,48 @@ class PrivateAudio:
                 '-ac','1','-f','pulse',sink], env=env,
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
 
+        for sink in ('alpha','beta'):
+            child = subprocess.Popen(['ffmpeg','-hide_banner','-loglevel','error',
+                '-f','pulse','-fragment_size','9600','-i',sink+'.monitor',
+                '-ac','1','-ar','48000','-f','s16le','pipe:1'],env=self.env,
+                stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
+            self.children.append(child)
+            reader=threading.Thread(target=self._read,args=(sink,child))
+            self.readers.append(reader);reader.start()
+        with self.condition:
+            if not self.condition.wait_for(lambda:len(self.latest)==2,timeout=5):
+                raise TimeoutError('private audio capture did not start')
+
+    def _read(self,sink,child):
+        sequence=0
+        while not self.stopping:
+            data=child.stdout.read(9600)  # 100ms mono PCM, bounded single latest chunk.
+            if len(data)!=9600:break
+            sequence+=1
+            with self.condition:
+                self.latest[sink]=(sequence,data)
+                self.condition.notify_all()
+
     def capture(self, sink):
         if sink not in ('alpha','beta'):
             raise ValueError('unknown private sink')
-        return ffmpeg(['-f','pulse','-i',sink + '.monitor','-t','0.2',
-                       '-ac','1','-ar','48000','-f','s16le','pipe:1'], env=self.env)
+        with self.condition:
+            if not self.condition.wait_for(lambda:sink in self.latest and self.latest[sink][0]>self.consumed[sink],timeout=3):
+                raise TimeoutError('no fresh private audio chunk')
+            sequence,data=self.latest[sink]
+            self.consumed[sink]=sequence
+            return data
 
     def close(self):
+        self.stopping=True
         for child in reversed(self.children):
             if child.poll() is None:
                 child.terminate()
             try:
                 child.wait(timeout=3)
             except subprocess.TimeoutExpired:
-                child.kill(); child.wait(timeout=3)
+                child.kill();child.wait(timeout=3)
+            if child.stdout is not None:child.stdout.close()
+        for reader in self.readers:
+            reader.join(timeout=3)
+            if reader.is_alive():raise RuntimeError('private audio reader failed to stop')
