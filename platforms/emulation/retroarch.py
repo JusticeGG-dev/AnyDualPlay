@@ -38,6 +38,7 @@ class GameBoyBackend(LocalX11Backend):
         config = session.directory / 'retroarch.cfg'
         config.write_text(
             'video_driver = "sdl2"\nvideo_fullscreen = "true"\nvideo_threaded = "false"\n'
+            'video_fullscreen_x = "320"\nvideo_fullscreen_y = "200"\n'
             'video_font_enable = "false"\nvideo_smooth = "false"\n'
             'video_gpu_screenshot = "false"\naudio_driver = "pulse"\naudio_enable = "true"\n'
             'pause_nonactive = "false"\n'

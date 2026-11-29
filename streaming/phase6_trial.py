@@ -55,17 +55,23 @@ def approval(host):
     return message(host, 4)['code']
 
 
+def frame_observation(client):
+    pixels = client.frame()[0]
+    offset = (100 * 320 + 160) * 3
+    return hashlib.sha256(pixels).hexdigest(), list(pixels[offset:offset + 3])
+
+
 def digest(client):
-    return hashlib.sha256(client.frame()[0]).hexdigest()
+    return frame_observation(client)[0]
 
 
 def check_native_client(record, binary, pairing):
     with tempfile.TemporaryDirectory(prefix='adp-emulator-sdk-') as directory:
         audit = Path(directory) / 'client'
         config = {**pairing.client_settings(), 'evidence': str(audit)}
-        subprocess.run([str(binary.resolve()), '--config-stdin'], input=json.dumps(config),
+        subprocess.run(['xvfb-run', '-a', str(binary.resolve()), '--config-stdin'], input=json.dumps(config),
                        text=True, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                       env={**os.environ, 'QT_QPA_PLATFORM': 'offscreen', 'SDL_AUDIODRIVER': 'dummy'},
+                       env={**os.environ, 'QT_QPA_PLATFORM': 'xcb', 'SDL_AUDIODRIVER': 'dummy'},
                        timeout=22)
         metrics = json.loads(audit.with_suffix('.json').read_text())
         assert metrics['video_frames'] == 30 and metrics['audio_chunks'] == 10
@@ -105,23 +111,26 @@ def exercise(record, native_binary):
         clients = [session.client for session in sessions]
         record['host_processes_distinct'] = hosts[0][0].pid != hosts[1][0].pid
         assert record['host_processes_distinct'] and clients[0].port != clients[1].port
-        frames = [digest(client) for client in clients]
-        assert frames[0] != frames[1], 'expected distinct emulated framebuffers'
         with ThreadPoolExecutor(max_workers=2) as pool:
             media = list(pool.map(lambda client: client.stream(max_parts=40), clients))
-        record['sessions'] = []
-        for index, (client, target, observations) in enumerate(zip(clients, targets, media, strict=True)):
+        initial = [frame_observation(client) for client in clients]
+        frames = [digest for digest, _ in initial]
+        record['sessions'] = [
+            {'workload': target.value, 'host': session.host, 'center_rgb': center,
+             'tls_version': session.client.tls_version, **observations}
+            for target, session, observations, (_, center) in zip(targets, sessions, media, initial, strict=True)
+        ]
+        assert frames[0] != frames[1], record['sessions']
+        for index, (client, result) in enumerate(zip(clients, record['sessions'], strict=True)):
             assert client.tls_version == 'TLSv1.3'
-            assert observations['video_frames'] == 30 and observations['audio_chunks'] == 10
+            assert result['video_frames'] == 30 and result['audio_chunks'] == 10
             expected_hz = (440, 1024)[index]
-            assert abs(observations['audio_frequency_median_hz'] - expected_hz) < 40, observations
+            assert abs(result['audio_frequency_median_hz'] - expected_hz) < 40, result
             assert client.key() == 1
             changed = wait_for(lambda: (value := digest(client)) != frames[index] and value)
             assert digest(clients[1-index]) == frames[1-index], 'input crossed host boundaries'
             frames[index] = changed
-            record['sessions'].append({'workload': target.value, 'host': sessions[index].host,
-                                       'target_input_changed_pixels': True, 'peer_unchanged': True,
-                                       'tls_version': client.tls_version, **observations})
+            result.update(target_input_changed_pixels=True, peer_unchanged=True)
         sessions[0].revoke()
         assert clients[0].request('/frame')[0] == 401 and digest(clients[1]) == frames[1]
         sessions[1].revoke()
