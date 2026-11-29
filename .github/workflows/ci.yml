@@ -140,3 +140,29 @@ jobs:
             work/streaming-inventory/
           retention-days: 14
           if-no-files-found: error
+  streaming-isolated-network:
+    # Explicit dispatch only: namespace/tc setup is privileged; media runs as runner.
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/phase-3/loopback-streaming'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Check out reviewed experiment source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install isolated network trial tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y ffmpeg pulseaudio pulseaudio-utils xvfb xauth libx11-dev libxtst-dev iproute2 util-linux
+      - name: Compare same-runner baseline and kernel-delayed loopback
+        run: sh tools/phase3_network_trial.sh
+      - name: Retain only owned sanitized network-trial records
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase3-isolated-network-evidence
+          path: |
+            work/phase3-isolated-baseline/result.json
+            work/phase3-isolated-delay/result.json
+          retention-days: 14
+          if-no-files-found: error
