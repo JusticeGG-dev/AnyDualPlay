@@ -61,6 +61,8 @@ private:
     Multipart parser;
     QString audioPreference;
     quint32 audioDevice=0;
+    double audioOpenMs=0;
+    void prepareAudio();
     QElapsedTimer clock;
     int frames=0, chunks=0, acknowledgments=0;
     qint64 pcmBytes=0, playedBytes=0, droppedBytes=0;
