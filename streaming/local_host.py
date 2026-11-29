@@ -32,11 +32,14 @@ def serve(duration=120, sessions=2, *, workload=Workload.LINUX_PROBE, variant=0)
             source=Path(__file__).resolve().parents[1]/'platforms/linux/poc/probe.c'
             subprocess.run(['cc','-O2',str(source),'-o',str(probe),'-lX11','-lXtst'],check=True,timeout=30)
             audio = PrivateAudio(root / "audio", max_sessions=sessions, generate_tones=not emulated)
-            audio.start()
+            if emulated:
+                audio.start()
             backend = (GameBoyBackend(root, probe, audio, workload, variant) if emulated
                        else LocalX11Backend(root, probe, max_sessions=sessions))
             engine=SessionEngine(backend,Budget(sessions,640*sessions,0))
             accesses={name:engine.start('local-'+name,Budget(1,640,0)) for name in identities}
+            if not emulated:
+                audio.start()
             cert, key = make_certificate(root)
             grants = Grants(engine)
             server=LabServer(('127.0.0.1',0),cert,key,grants,backend,audio,video_frames=30,
@@ -66,9 +69,9 @@ def serve(duration=120, sessions=2, *, workload=Workload.LINUX_PROBE, variant=0)
                     thread.join(timeout=10)
                 server.server_close()
             try:
-                if audio:audio.close()
-            finally:
                 if engine:engine.close()
+            finally:
+                if audio:audio.close()
 
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)

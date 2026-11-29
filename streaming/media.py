@@ -152,9 +152,11 @@ class PrivateAudio:
         with self.condition:
             self.stopping = True
             self.condition.notify_all()
-        for child in reversed(self.children):
+        children = list(reversed(self.children))
+        for child in children:
             if child.poll() is None:
                 child.terminate()
+        for child in children:
             try:
                 child.wait(timeout=3)
             except subprocess.TimeoutExpired:

@@ -2,6 +2,7 @@
 """Run an owned Game Boy probe through an allowlisted distro emulator core."""
 from pathlib import Path
 import subprocess
+import sys
 
 from core.hybrid import Workload
 from platforms.emulation.game_boy_probe import build_rom
@@ -25,7 +26,7 @@ class GameBoyBackend(LocalX11Backend):
         self.core = CORE_DIRECTORY / CORES[workload]
         self.rom = build_rom(variant)
         self.inputs = 0
-        self.window = None
+        self.process = None
         if not all(path.is_file() for path in (self.core, RETROARCH, XDOTOOL)):
             raise RuntimeError('reviewed Ubuntu x86-64 emulator packages are required')
 
@@ -67,21 +68,21 @@ class GameBoyBackend(LocalX11Backend):
                         for line in output.splitlines() if any(key in line for key in categories)]
             return ' | '.join(retained[-10:])
 
-        def visible_window():
-            if process.poll() is not None:
-                raise RuntimeError(f'emulator exit {process.returncode}: {diagnostic()}')
-            windows = subprocess.run([str(XDOTOOL), 'search', '--onlyvisible', '--pid', str(process.pid)],
-                                     env=session.env, capture_output=True, text=True, timeout=2)
-            return windows.stdout.splitlines()[-1] if windows.returncode == 0 and windows.stdout else None
-
+        self.process = process
         try:
-            self.window = wait_for(visible_window, timeout=10)
-            self.focus(session, self.window)
+            self.focus(session, wait_for(lambda: self.visible_window(session), timeout=10))
             # A mapped window can precede guest execution. Wait for the guest's own
             # audio before publishing a pairable health endpoint.
             wait_for(lambda: any(self.audio.capture(session.identity)), timeout=6)
-        except TimeoutError as exc:
-            raise RuntimeError(f'emulator did not reach guest audio readiness: {diagnostic()}') from exc
+        except (TimeoutError, RuntimeError) as exc:
+            raise RuntimeError(f'emulator did not reach readiness: {diagnostic()}') from exc
+
+    def visible_window(self, session):
+        if self.process.poll() is not None:
+            raise RuntimeError(f'emulator exited with status {self.process.returncode}')
+        windows = subprocess.run([str(XDOTOOL), 'search', '--onlyvisible', '--pid', str(self.process.pid)],
+                                 env=session.env, capture_output=True, text=True, timeout=2)
+        return windows.stdout.splitlines()[-1] if windows.returncode == 0 and windows.stdout else None
 
     @staticmethod
     def focus(session, window):
@@ -90,7 +91,13 @@ class GameBoyBackend(LocalX11Backend):
 
     def input(self, sid):
         session = self.sessions[sid]
-        self.focus(session, self.window)
-        session.command('key-hold')
+        try:
+            window = wait_for(lambda: self.visible_window(session), timeout=2)
+            self.focus(session, window)
+            session.command('key-hold')
+        except subprocess.CalledProcessError as exc:
+            operation = 'focus' if exc.cmd[0] == str(XDOTOOL) else 'XTEST'
+            print(f'Emulator input {operation} failed (status {exc.returncode}).', file=sys.stderr)
+            raise
         self.inputs += 1
         return self.inputs
