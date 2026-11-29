@@ -1,8 +1,9 @@
 # AnyDualPlay architecture and evidence boundaries
 
-Status: research / pre-alpha. Updated 2026-11-28. **The remote-play architecture is
-proposed; narrow local Linux host experiments are implemented and measured.** No
-end-to-end remote client, encrypted media path or production support is established.
+Status: research / pre-alpha. Updated 2026-11-29. **Production remote play remains
+proposed; local Linux enforcement and a two-client encrypted loopback media path
+are implemented and measured.** Internet, physical playback and production support
+remain unestablished. See the [Phase 3 report](phase-3/report.md).
 
 ## Implemented host experiments
 
@@ -20,9 +21,15 @@ while keeping its hard maximum; broader resource/device and hardware evidence is
 still incomplete. Do not extrapolate this experiment to the important private
 Debian server, other distributions, SteamOS or consoles.
 
-## Proposed remote system
+The [Phase 2 engine](phase-2/report.md) connects the existing host backend to local
+owner capabilities, routes and atomic saves. The [Phase 3 experiment](phase-3/report.md)
+adds actual TLS pairing, MJPEG/PCM, remote input and reconnect/revoke on loopback.
+Its same-UID media backend does not inherit DynamicUser/cgroup isolation merely
+because the separate host backend has verified those properties.
 
-A future host supervisor would authenticate a client, authorize a specific
+## Proposed production remote system
+
+A future production host supervisor would authenticate a client, authorize a specific
 session, reserve approved resources, start one independent workload, create
 bound capture/audio/input routes, encode media and deliver it over an encrypted
 transport. A desktop, mobile or TV client would verify the host, obtain session
@@ -71,14 +78,17 @@ See the [contract transition table](client-session-contract.md) for edge cases.
 Resource teardown must disable routing first, stop/reap actual OS workloads and
 release devices/encoders, then release bookkeeping. Failed teardown cannot be
 reported as free capacity. The headless host experiment verifies its own local
-cleanup/restart subset; remote revocation, replay resistance, encrypted route
-binding, credential storage and decoder isolation are still proposed requirements.
+cleanup/restart subset. The loopback lab now verifies ephemeral grants, sequenced
+input, reconnect epochs and revocation; durable identity, hostile-code/decoder
+isolation and public-service security are still pending production requirements.
 
 ## Phase-1 deliverables and deferred implementation
 
 Phase 1 can establish source-backed research, reviewed UI/brand/community designs,
 reconstructed documentation and bounded host evidence. It does not turn a mockup
-or a protocol requirement into production behavior. Phase 2 requires owner approval.
+or a protocol requirement into production behavior. The owner has authorized
+Phases 2 and 3 while retaining partial prior work and mandatory feature/v0.1
+gates. Phase 4 requires a new explicit authorization.
 
 Transport candidates (WebRTC, QUIC/TLS and WSS), codecs, client toolkits, pairing
 cryptography, persistent identity storage, telemetry consent, accelerator/device
