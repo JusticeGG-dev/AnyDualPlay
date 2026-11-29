@@ -80,12 +80,12 @@ class Session:
                 display_args = (["Xvfb", "-screen", "0", f"{self.screen_size[0]}x{self.screen_size[1]}x24"]
                                 if self.backend == "xvfb" else ["Xephyr", "-screen", f"{self.screen_size[0]}x{self.screen_size[1]}"])
                 self.server = self.spawn([*display_args, "-displayfd", str(w),
-                                          "-nolisten", "tcp", "-auth", str(auth.resolve()), "-noreset"],
+                                          "-nolisten", "tcp", "-extension", "GLX", "-auth", str(auth.resolve()), "-noreset"],
                                          environment=self.parent_environment if self.backend == "xephyr" else None,
                                          pass_fds=(w,), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 os.close(w)
                 w = None
-                if not select.select([r], [], [], 5)[0]:
+                if not select.select([r], [], [], 10)[0]:
                     raise TimeoutError("X server readiness timeout")
                 display = os.read(r, 32).decode().strip()
                 if not display.isdigit():

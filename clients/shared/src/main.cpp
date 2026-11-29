@@ -7,6 +7,8 @@
 #include <QTextStream>
 #include <QDir>
 #include <memory>
+#include <QMessageBox>
+#include <QAbstractButton>
 
 int main(int argc,char **argv) {
     QApplication app(argc,argv);app.setApplicationName("AnyDualPlay");
@@ -33,6 +35,9 @@ int main(int argc,char **argv) {
                 window.reconnectButton->click();
             } else {
                 (*audit)["reconnected_input_acknowledgments"]=window.sdk.metrics()["input_acknowledgments"];
+                QTimer::singleShot(50,&window,[]{if(auto dialog=qobject_cast<QMessageBox*>(QApplication::activeModalWidget()))dialog->button(QMessageBox::Cancel)->click();});
+                window.revokeButton->click();(*audit)["cancel_preserved_access"]=window.sdk.authorized();
+                QTimer::singleShot(50,&window,[]{if(auto dialog=qobject_cast<QMessageBox*>(QApplication::activeModalWidget()))dialog->button(QMessageBox::Yes)->click();});
                 window.revokeButton->click();
             }
         });});

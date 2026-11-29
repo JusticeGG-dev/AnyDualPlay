@@ -12,6 +12,7 @@
 #include <QThread>
 #include <QIcon>
 #include <QMediaDevices>
+#include <QMessageBox>
 
 Window::Window(bool tv) {
     setWindowTitle("AnyDualPlay — Research / pre-alpha");resize(tv?1000:880,tv?760:680);
@@ -45,7 +46,9 @@ Window::Window(bool tv) {
     connect(inputButton,&QPushButton::clicked,&sdk,&adp::Client::sendSpace);
     connect(disconnectButton,&QPushButton::clicked,&sdk,&adp::Client::disconnectLocal);
     connect(reconnectButton,&QPushButton::clicked,&sdk,&adp::Client::reconnect);
-    connect(revokeButton,&QPushButton::clicked,&sdk,&adp::Client::revoke);
+    connect(revokeButton,&QPushButton::clicked,this,[this]{
+        if(QMessageBox::question(this,"End access?","Remove this device permission on the host? The other session stays active.",QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)==QMessageBox::Yes)sdk.revoke();
+    });
     connect(&sdk,&adp::Client::connected,this,[this]{inputButton->setEnabled(true);disconnectButton->setEnabled(true);revokeButton->setEnabled(true);reconnectButton->setEnabled(true);pairButton->setEnabled(false);sdk.startStream();});
     connect(&sdk,&adp::Client::frameReady,this,[this](QImage image){screen->setPixmap(QPixmap::fromImage(image).scaled(screen->size(),Qt::KeepAspectRatio,Qt::FastTransformation));counters->setText(QString("Live frames: %1 · PCM chunks: %2").arg(sdk.metrics()["video_frames"].toInt()).arg(sdk.metrics()["audio_chunks"].toInt()));});
     connect(&sdk,&adp::Client::stateChanged,this,[this](QString text){status->setText(text);if(!sdk.authorized()){inputButton->setEnabled(false);disconnectButton->setEnabled(false);revokeButton->setEnabled(false);}});
