@@ -1,0 +1,136 @@
+{
+  "scope": "Lab observations only. Gameplay, physical devices and save compatibility require separate evidence.",
+  "observations": [
+    {
+      "revision": "cb61d9de1fe5f5026377a54e708ea42e63a8aced",
+      "kernel": "7.0.0-1018-aws",
+      "environment": "Ubuntu 24.04 software Xvfb",
+      "evidence": "experiments/evidence/phase-5/multiplay.json",
+      "game": "xbill",
+      "package_version": "2.1-9ubuntu1",
+      "sessions_in_trial": 3,
+      "observation": "headless-render-observed",
+      "frame_changed": true,
+      "exit_status": null
+    },
+    {
+      "revision": "cb61d9de1fe5f5026377a54e708ea42e63a8aced",
+      "kernel": "7.0.0-1018-aws",
+      "environment": "Ubuntu 24.04 software Xvfb",
+      "evidence": "experiments/evidence/phase-5/multiplay.json",
+      "game": "xmahjongg",
+      "package_version": "3.7-5",
+      "sessions_in_trial": 3,
+      "observation": "headless-render-observed",
+      "frame_changed": true,
+      "exit_status": null
+    },
+    {
+      "revision": "cb61d9de1fe5f5026377a54e708ea42e63a8aced",
+      "kernel": "7.0.0-1018-aws",
+      "environment": "Ubuntu 24.04 software Xvfb",
+      "evidence": "experiments/evidence/phase-5/multiplay.json",
+      "game": "xbill",
+      "package_version": "2.1-9ubuntu1",
+      "sessions_in_trial": 4,
+      "observation": "headless-render-observed",
+      "frame_changed": true,
+      "exit_status": null
+    },
+    {
+      "revision": "cb61d9de1fe5f5026377a54e708ea42e63a8aced",
+      "kernel": "7.0.0-1018-aws",
+      "environment": "Ubuntu 24.04 software Xvfb",
+      "evidence": "experiments/evidence/phase-5/multiplay.json",
+      "game": "xmahjongg",
+      "package_version": "3.7-5",
+      "sessions_in_trial": 4,
+      "observation": "headless-render-observed",
+      "frame_changed": true,
+      "exit_status": null
+    },
+    {
+      "revision": "cb61d9de1fe5f5026377a54e708ea42e63a8aced",
+      "kernel": "7.0.0-1018-aws",
+      "environment": "Ubuntu 24.04 software Xvfb",
+      "evidence": "experiments/evidence/phase-5/multiplay.json",
+      "game": "Freeciv",
+      "package_version": "3.1.0+ds-1build5",
+      "sessions_in_trial": 4,
+      "observation": "headless-multiplayer-start-observed",
+      "details": {
+        "game": "Freeciv",
+        "sessions": [
+          "alpha",
+          "beta"
+        ],
+        "listener": "127.0.0.1",
+        "established_players": 2,
+        "match_started": true
+      }
+    },
+    {
+      "revision": "e618958a8deb5b817190b7c6fde7348193d9e0dd",
+      "kernel": "7.0.0-1020-azure",
+      "environment": "Ubuntu 24.04 software Xvfb",
+      "evidence": "experiments/evidence/phase-5/multiplay-xgalaga.json",
+      "game": "xbill",
+      "package_version": "2.1-9ubuntu1",
+      "sessions_in_trial": 3,
+      "observation": "headless-render-observed",
+      "frame_changed": true,
+      "exit_status": null
+    },
+    {
+      "revision": "e618958a8deb5b817190b7c6fde7348193d9e0dd",
+      "kernel": "7.0.0-1020-azure",
+      "environment": "Ubuntu 24.04 software Xvfb",
+      "evidence": "experiments/evidence/phase-5/multiplay-xgalaga.json",
+      "game": "xgalaga",
+      "package_version": "2.1.1.0-6",
+      "sessions_in_trial": 3,
+      "observation": "exited-during-trial",
+      "frame_changed": true,
+      "exit_status": -11
+    },
+    {
+      "revision": "e618958a8deb5b817190b7c6fde7348193d9e0dd",
+      "kernel": "7.0.0-1020-azure",
+      "environment": "Ubuntu 24.04 software Xvfb",
+      "evidence": "experiments/evidence/phase-5/multiplay-xgalaga.json",
+      "game": "xbill",
+      "package_version": "2.1-9ubuntu1",
+      "sessions_in_trial": 4,
+      "observation": "headless-render-observed",
+      "frame_changed": true,
+      "exit_status": null
+    },
+    {
+      "revision": "e618958a8deb5b817190b7c6fde7348193d9e0dd",
+      "kernel": "7.0.0-1020-azure",
+      "environment": "Ubuntu 24.04 software Xvfb",
+      "evidence": "experiments/evidence/phase-5/multiplay-xgalaga.json",
+      "game": "xgalaga",
+      "package_version": "2.1.1.0-6",
+      "sessions_in_trial": 4,
+      "observation": "exited-during-trial",
+      "frame_changed": true,
+      "exit_status": -11
+    },
+    {
+      "revision": "e618958a8deb5b817190b7c6fde7348193d9e0dd",
+      "kernel": "7.0.0-1020-azure",
+      "environment": "Ubuntu 24.04 software Xvfb",
+      "evidence": "experiments/evidence/phase-5/multiplay-xgalaga.json",
+      "game": "Freeciv",
+      "package_version": "3.1.0+ds-1build5",
+      "sessions_in_trial": 4,
+      "observation": "multiplayer-unverified",
+      "details": {
+        "game": "Freeciv",
+        "result": "unverified",
+        "reason": "a Freeciv client exited before joining"
+      }
+    }
+  ]
+}

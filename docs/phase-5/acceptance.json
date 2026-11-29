@@ -1,0 +1,14 @@
+{
+  "phase": 5,
+  "status": "partial",
+  "authorization_record": "authorization.json",
+  "release_gate": "../phase-2/gates.json",
+  "missions": [
+    {"id": "M033", "issue": 54, "status": "partial", "verified": "Three and four owned loopback software sessions with separate media and input.", "pending": "Five or more sessions and physical end-to-end evidence."},
+    {"id": "M034", "issue": 56, "status": "partial", "verified": "Live cgroup CPU quota, weight and memory settings on four owned systemd workers.", "pending": "Hardware encoding and GPU resource enforcement."},
+    {"id": "M035", "issue": 55, "status": "partial", "verified": "Versioned XBill, XMahjongg, XGalaga and Freeciv observations from real runs.", "pending": "Complete gameplay, physical routes, game saves, and more game versions."},
+    {"id": "M036", "issue": 57, "status": "partial", "verified": "Real pressure-driven admission deferrals and recovery, plus rejection without Experimental telemetry.", "pending": "Physical thermal and electrical evidence, sustained stability and active throttling under load."},
+    {"id": "M037", "issue": 58, "status": "partial", "verified": "Eco, Balanced, Performance, Experimental policy rejection, five-second concurrent H.264/AAC software measurements, and isolated Sunshine/Moonlight H.264 playback.", "pending": "Wolf deployment, upstream comparative performance, and controlled device measurements."},
+    {"id": "M038", "issue": 59, "status": "partial", "verified": "Two independent Freeciv GTK clients established a loopback match that the game server started.", "pending": "Observed player turns, reconnect, and private network/device measurements."}
+  ]
+}

@@ -1,0 +1,337 @@
+{
+  "source_revision": "cb61d9de1fe5f5026377a54e708ea42e63a8aced",
+  "kernel": "7.0.0-1018-aws",
+  "machine": "x86_64",
+  "listener": "127.0.0.1",
+  "physical_validation": false,
+  "trials": [
+    {
+      "sessions": 3,
+      "over_capacity_denied": true,
+      "distinct_x_displays": 3,
+      "input_to_decoded_pixel_ms": [
+        83.18,
+        81.59,
+        84.59
+      ],
+      "streaming": {
+        "overlap_seconds": 1.05,
+        "clients": [
+          {
+            "session": "alpha",
+            "video_frames": 10,
+            "audio_chunks": 10,
+            "audio_bytes": 96000,
+            "audio_frequency_median_hz": 440.0,
+            "payload_bytes": 113960,
+            "elapsed_seconds": 1.09749918,
+            "observed_video_fps": 9.111624119846722,
+            "payload_bits_per_second": 830688.547758186,
+            "first_decoded_frame_ms": 90.802613,
+            "physical_playback": false
+          },
+          {
+            "session": "beta",
+            "video_frames": 10,
+            "audio_chunks": 10,
+            "audio_bytes": 96000,
+            "audio_frequency_median_hz": 880.0,
+            "payload_bytes": 113370,
+            "elapsed_seconds": 1.050233285,
+            "observed_video_fps": 9.521694030103035,
+            "payload_bits_per_second": 863579.5617542249,
+            "first_decoded_frame_ms": 90.993618,
+            "physical_playback": false
+          },
+          {
+            "session": "session-3",
+            "video_frames": 10,
+            "audio_chunks": 10,
+            "audio_bytes": 96000,
+            "audio_frequency_median_hz": 680.0,
+            "payload_bytes": 117110,
+            "elapsed_seconds": 1.09755056,
+            "observed_video_fps": 9.111197574351381,
+            "payload_bits_per_second": 853609.8783458322,
+            "first_decoded_frame_ms": 80.457798,
+            "physical_playback": false
+          }
+        ]
+      },
+      "jpeg_cache": {
+        "hit_count": 36,
+        "encode_count": 6
+      },
+      "peer_survived_revoke": true,
+      "games": [
+        {
+          "game": "xbill",
+          "session": "alpha",
+          "frame_changed": true,
+          "exit_status_at_encode_end": null,
+          "alive_at_encode_end": true
+        },
+        {
+          "game": "xmahjongg",
+          "session": "beta",
+          "frame_changed": true,
+          "exit_status_at_encode_end": null,
+          "alive_at_encode_end": true
+        }
+      ],
+      "games_alive_at_encode_start": true,
+      "games_simultaneously_alive": true,
+      "video": [
+        {
+          "session": "alpha",
+          "codec": "h264/libx264",
+          "resolution": [
+            640,
+            480
+          ],
+          "target_fps": 24,
+          "decoded_frames": 120,
+          "distinct_frame_digests": 10,
+          "decoded_pcm_bytes": 483328,
+          "encoded_bytes": 71938,
+          "capture_wall_seconds": 5.347,
+          "decode_wall_seconds": 0.131,
+          "video_max_pts_gap_ms": 42.0,
+          "start_audio_minus_video_pts_ms": -21.0,
+          "last_audio_minus_video_pts_ms": 37.0
+        },
+        {
+          "session": "beta",
+          "codec": "h264/libx264",
+          "resolution": [
+            640,
+            480
+          ],
+          "target_fps": 24,
+          "decoded_frames": 120,
+          "distinct_frame_digests": 13,
+          "decoded_pcm_bytes": 481280,
+          "encoded_bytes": 413292,
+          "capture_wall_seconds": 5.398,
+          "decode_wall_seconds": 0.144,
+          "video_max_pts_gap_ms": 42.0,
+          "start_audio_minus_video_pts_ms": -21.0,
+          "last_audio_minus_video_pts_ms": 28.0
+        },
+        {
+          "session": "session-3",
+          "codec": "h264/libx264",
+          "resolution": [
+            640,
+            480
+          ],
+          "target_fps": 24,
+          "decoded_frames": 120,
+          "distinct_frame_digests": 6,
+          "decoded_pcm_bytes": 483328,
+          "encoded_bytes": 48412,
+          "capture_wall_seconds": 5.398,
+          "decode_wall_seconds": 0.139,
+          "video_max_pts_gap_ms": 42.0,
+          "start_audio_minus_video_pts_ms": -21.0,
+          "last_audio_minus_video_pts_ms": 40.0
+        }
+      ],
+      "cleanup": {
+        "reservations_empty": true,
+        "backend_empty": true,
+        "errors": []
+      }
+    },
+    {
+      "sessions": 4,
+      "over_capacity_denied": true,
+      "distinct_x_displays": 4,
+      "input_to_decoded_pixel_ms": [
+        78.76,
+        80.74,
+        84.64,
+        82.46
+      ],
+      "streaming": {
+        "overlap_seconds": 1.174,
+        "clients": [
+          {
+            "session": "alpha",
+            "video_frames": 10,
+            "audio_chunks": 10,
+            "audio_bytes": 96000,
+            "audio_frequency_median_hz": 440.0,
+            "payload_bytes": 113960,
+            "elapsed_seconds": 1.174657023,
+            "observed_video_fps": 8.513123238697055,
+            "payload_bits_per_second": 776124.419425533,
+            "first_decoded_frame_ms": 93.139193,
+            "physical_playback": false
+          },
+          {
+            "session": "beta",
+            "video_frames": 10,
+            "audio_chunks": 10,
+            "audio_bytes": 96000,
+            "audio_frequency_median_hz": 880.0,
+            "payload_bytes": 113370,
+            "elapsed_seconds": 1.174161252,
+            "observed_video_fps": 8.51671777020964,
+            "payload_bits_per_second": 772432.2348869336,
+            "first_decoded_frame_ms": 91.372197,
+            "physical_playback": false
+          },
+          {
+            "session": "session-3",
+            "video_frames": 10,
+            "audio_chunks": 10,
+            "audio_bytes": 96000,
+            "audio_frequency_median_hz": 680.0,
+            "payload_bytes": 117110,
+            "elapsed_seconds": 1.174525294,
+            "observed_video_fps": 8.514078028872149,
+            "payload_bits_per_second": 797666.9423689739,
+            "first_decoded_frame_ms": 92.042738,
+            "physical_playback": false
+          },
+          {
+            "session": "session-4",
+            "video_frames": 10,
+            "audio_chunks": 10,
+            "audio_bytes": 96000,
+            "audio_frequency_median_hz": 770.0,
+            "payload_bytes": 116530,
+            "elapsed_seconds": 1.175041409,
+            "observed_video_fps": 8.51033837906218,
+            "payload_bits_per_second": 793367.7850496926,
+            "first_decoded_frame_ms": 92.210664,
+            "physical_playback": false
+          }
+        ]
+      },
+      "jpeg_cache": {
+        "hit_count": 52,
+        "encode_count": 8
+      },
+      "peer_survived_revoke": true,
+      "games": [
+        {
+          "game": "xbill",
+          "session": "alpha",
+          "frame_changed": true,
+          "exit_status_at_encode_end": null,
+          "alive_at_encode_end": true
+        },
+        {
+          "game": "xmahjongg",
+          "session": "beta",
+          "frame_changed": true,
+          "exit_status_at_encode_end": null,
+          "alive_at_encode_end": true
+        }
+      ],
+      "games_alive_at_encode_start": true,
+      "games_simultaneously_alive": true,
+      "video": [
+        {
+          "session": "alpha",
+          "codec": "h264/libx264",
+          "resolution": [
+            640,
+            480
+          ],
+          "target_fps": 24,
+          "decoded_frames": 120,
+          "distinct_frame_digests": 10,
+          "decoded_pcm_bytes": 483328,
+          "encoded_bytes": 72039,
+          "capture_wall_seconds": 5.38,
+          "decode_wall_seconds": 0.16,
+          "video_max_pts_gap_ms": 42.0,
+          "start_audio_minus_video_pts_ms": -21.0,
+          "last_audio_minus_video_pts_ms": 38.0
+        },
+        {
+          "session": "beta",
+          "codec": "h264/libx264",
+          "resolution": [
+            640,
+            480
+          ],
+          "target_fps": 24,
+          "decoded_frames": 120,
+          "distinct_frame_digests": 13,
+          "decoded_pcm_bytes": 483328,
+          "encoded_bytes": 414367,
+          "capture_wall_seconds": 5.38,
+          "decode_wall_seconds": 0.182,
+          "video_max_pts_gap_ms": 42.0,
+          "start_audio_minus_video_pts_ms": -21.0,
+          "last_audio_minus_video_pts_ms": 40.0
+        },
+        {
+          "session": "session-3",
+          "codec": "h264/libx264",
+          "resolution": [
+            640,
+            480
+          ],
+          "target_fps": 24,
+          "decoded_frames": 120,
+          "distinct_frame_digests": 6,
+          "decoded_pcm_bytes": 481280,
+          "encoded_bytes": 48386,
+          "capture_wall_seconds": 5.384,
+          "decode_wall_seconds": 0.169,
+          "video_max_pts_gap_ms": 42.0,
+          "start_audio_minus_video_pts_ms": -21.0,
+          "last_audio_minus_video_pts_ms": 23.0
+        },
+        {
+          "session": "session-4",
+          "codec": "h264/libx264",
+          "resolution": [
+            640,
+            480
+          ],
+          "target_fps": 24,
+          "decoded_frames": 120,
+          "distinct_frame_digests": 6,
+          "decoded_pcm_bytes": 481280,
+          "encoded_bytes": 48303,
+          "capture_wall_seconds": 5.388,
+          "decode_wall_seconds": 0.158,
+          "video_max_pts_gap_ms": 42.0,
+          "start_audio_minus_video_pts_ms": -21.0,
+          "last_audio_minus_video_pts_ms": 26.0
+        }
+      ],
+      "multiplayer": {
+        "game": "Freeciv",
+        "sessions": [
+          "alpha",
+          "beta"
+        ],
+        "listener": "127.0.0.1",
+        "established_players": 2,
+        "match_started": true
+      },
+      "cleanup": {
+        "reservations_empty": true,
+        "backend_empty": true,
+        "errors": []
+      }
+    }
+  ],
+  "drm_render_devices": [],
+  "hardware_encoding_tested": false,
+  "ffmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+  "packages": [
+    "freeciv-client-gtk3=3.1.0+ds-1build5",
+    "freeciv-server=3.1.0+ds-1build5",
+    "xbill=2.1-9ubuntu1",
+    "xmahjongg=3.7-5"
+  ],
+  "result": "passed-software-loopback"
+}

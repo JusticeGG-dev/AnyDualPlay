@@ -1,0 +1,46 @@
+{
+  "source_revision": "09992f839e906124445c93977bd91045f33f4ca9",
+  "result": "passed-private-sunshine-moonlight",
+  "wolf": {
+    "render_devices": [],
+    "uinput_present": true,
+    "uhid_present": true,
+    "runtime_started": false
+  },
+  "sunshine": {
+    "version_command_ok": true,
+    "exit_code": 0,
+    "loopback_tls_api_verified": true,
+    "moonlight_pairing_acknowledged": true,
+    "playback_indicators": {
+      "CLIENT CONNECTED": true,
+      "Creating encoder": true,
+      "Initial Ping Timeout": false
+    }
+  },
+  "moonlight": {
+    "version_command_ok": true,
+    "exit_code": 0,
+    "paired": true,
+    "owned_application_listed": true,
+    "playback_indicators": {
+      "Video stream is": true,
+      "SDL renderer": true,
+      "Failed to start": false,
+      "has not been paired": false,
+      "Failed to find application": false,
+      "Failed to connect to": false,
+      "decoder": true,
+      "Network Reply Error": false
+    },
+    "software_h264_owned_pixel_verified": true,
+    "matching_pixels": 63676,
+    "observation_wall_seconds": 10.85
+  },
+  "pins": {
+    "sunshine": "v2026.914.233613",
+    "moonlight": "v6.2.0",
+    "wolf": "v2026.11"
+  },
+  "stage": "observe-software-h264-playback"
+}

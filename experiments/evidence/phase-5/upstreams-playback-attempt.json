@@ -1,0 +1,38 @@
+{
+  "source_revision": "9ec6d1272f2a54185a432fd09b811d70f8076205",
+  "result": "unverified-upstream-replay",
+  "wolf": {
+    "render_devices": [],
+    "uinput_present": true,
+    "uhid_present": true,
+    "runtime_started": false
+  },
+  "sunshine": {
+    "version_command_ok": true,
+    "exit_code": 0,
+    "loopback_tls_api_verified": true,
+    "moonlight_pairing_acknowledged": true,
+    "playback_indicators": {
+      "CLIENT CONNECTED": false,
+      "Creating encoder": true,
+      "Initial Ping Timeout": false
+    }
+  },
+  "moonlight": {
+    "version_command_ok": true,
+    "exit_code": 0,
+    "paired": true,
+    "playback_indicators": {
+      "Video stream is": false,
+      "SDL renderer": false,
+      "Failed to start": false
+    }
+  },
+  "pins": {
+    "sunshine": "v2026.914.233613",
+    "moonlight": "v6.2.0",
+    "wolf": "v2026.11"
+  },
+  "stage": "observe-software-h264-playback",
+  "error_type": "TimeoutError"
+}

@@ -41,7 +41,9 @@ model at all. Any unsupported path must be documented as such.
   M001 remains partial, and physical/media evidence gates corresponding features and v0.1.
   The owner authorized [Phase 4 M024–M032](docs/phase-4/authorization.json).
   One [shared native SDK and desktop/TV app](clients/shared/README.md) is implemented;
-  platform acceptance remains partial. Phase 5 requires new approval.
+  platform acceptance remains partial. The owner authorized
+  [Phase 5 M033–M038](docs/phase-5/authorization.json). The bounded multiplay
+  measurements and remaining gates are in the [Phase 5 report](docs/phase-5/report.md).
 
 ## Start here
 

@@ -1,0 +1,332 @@
+{
+  "source_revision": "e618958a8deb5b817190b7c6fde7348193d9e0dd",
+  "kernel": "7.0.0-1020-azure",
+  "machine": "x86_64",
+  "listener": "127.0.0.1",
+  "physical_validation": false,
+  "trials": [
+    {
+      "sessions": 3,
+      "over_capacity_denied": true,
+      "distinct_x_displays": 3,
+      "input_to_decoded_pixel_ms": [
+        93.31,
+        93.27,
+        95.02
+      ],
+      "streaming": {
+        "overlap_seconds": 1.05,
+        "clients": [
+          {
+            "session": "alpha",
+            "video_frames": 10,
+            "audio_chunks": 10,
+            "audio_bytes": 96000,
+            "audio_frequency_median_hz": 440.0,
+            "payload_bytes": 113960,
+            "elapsed_seconds": 1.049522031,
+            "observed_video_fps": 9.528146817910867,
+            "payload_bits_per_second": 868662.089095298,
+            "first_decoded_frame_ms": 86.414354,
+            "physical_playback": false
+          },
+          {
+            "session": "beta",
+            "video_frames": 10,
+            "audio_chunks": 10,
+            "audio_bytes": 96000,
+            "audio_frequency_median_hz": 880.0,
+            "payload_bytes": 113370,
+            "elapsed_seconds": 1.103242012,
+            "observed_video_fps": 9.064194339256181,
+            "payload_bits_per_second": 822086.1697931787,
+            "first_decoded_frame_ms": 98.707697,
+            "physical_playback": false
+          },
+          {
+            "session": "session-3",
+            "video_frames": 10,
+            "audio_chunks": 10,
+            "audio_bytes": 96000,
+            "audio_frequency_median_hz": 680.0,
+            "payload_bytes": 117110,
+            "elapsed_seconds": 1.103596541,
+            "observed_video_fps": 9.061282478231327,
+            "payload_bits_per_second": 848933.4328205365,
+            "first_decoded_frame_ms": 99.465667,
+            "physical_playback": false
+          }
+        ]
+      },
+      "jpeg_cache": {
+        "hit_count": 36,
+        "encode_count": 6
+      },
+      "peer_survived_revoke": true,
+      "games": [
+        {
+          "game": "xbill",
+          "session": "alpha",
+          "frame_changed": true,
+          "exit_status_at_encode_end": null,
+          "alive_at_encode_end": true
+        },
+        {
+          "game": "xgalaga",
+          "session": "beta",
+          "frame_changed": true,
+          "exit_status_at_encode_end": -11,
+          "alive_at_encode_end": false
+        }
+      ],
+      "games_alive_at_encode_start": true,
+      "games_simultaneously_alive": false,
+      "video": [
+        {
+          "session": "alpha",
+          "codec": "h264/libx264",
+          "resolution": [
+            640,
+            480
+          ],
+          "target_fps": 24,
+          "decoded_frames": 48,
+          "distinct_frame_digests": 10,
+          "decoded_pcm_bytes": 194560,
+          "encoded_bytes": 37619,
+          "capture_wall_seconds": 2.381,
+          "decode_wall_seconds": 0.094,
+          "video_max_pts_gap_ms": 42.0,
+          "start_audio_minus_video_pts_ms": -21.0,
+          "last_audio_minus_video_pts_ms": 27.0
+        },
+        {
+          "session": "beta",
+          "codec": "h264/libx264",
+          "resolution": [
+            640,
+            480
+          ],
+          "target_fps": 24,
+          "decoded_frames": 48,
+          "distinct_frame_digests": 6,
+          "decoded_pcm_bytes": 194560,
+          "encoded_bytes": 21584,
+          "capture_wall_seconds": 2.331,
+          "decode_wall_seconds": 0.086,
+          "video_max_pts_gap_ms": 42.0,
+          "start_audio_minus_video_pts_ms": -21.0,
+          "last_audio_minus_video_pts_ms": 27.0
+        },
+        {
+          "session": "session-3",
+          "codec": "h264/libx264",
+          "resolution": [
+            640,
+            480
+          ],
+          "target_fps": 24,
+          "decoded_frames": 48,
+          "distinct_frame_digests": 6,
+          "decoded_pcm_bytes": 194560,
+          "encoded_bytes": 22155,
+          "capture_wall_seconds": 2.329,
+          "decode_wall_seconds": 0.098,
+          "video_max_pts_gap_ms": 42.0,
+          "start_audio_minus_video_pts_ms": -21.0,
+          "last_audio_minus_video_pts_ms": 29.0
+        }
+      ],
+      "cleanup": {
+        "reservations_empty": true,
+        "backend_empty": true,
+        "errors": []
+      }
+    },
+    {
+      "sessions": 4,
+      "over_capacity_denied": true,
+      "distinct_x_displays": 4,
+      "input_to_decoded_pixel_ms": [
+        94.47,
+        94.76,
+        93.63,
+        93.14
+      ],
+      "streaming": {
+        "overlap_seconds": 1.069,
+        "clients": [
+          {
+            "session": "alpha",
+            "video_frames": 10,
+            "audio_chunks": 10,
+            "audio_bytes": 96000,
+            "audio_frequency_median_hz": 440.0,
+            "payload_bytes": 113960,
+            "elapsed_seconds": 1.141774275,
+            "observed_video_fps": 8.75829857000413,
+            "payload_bits_per_second": 798476.5640301363,
+            "first_decoded_frame_ms": 103.441707,
+            "physical_playback": false
+          },
+          {
+            "session": "beta",
+            "video_frames": 10,
+            "audio_chunks": 10,
+            "audio_bytes": 96000,
+            "audio_frequency_median_hz": 880.0,
+            "payload_bytes": 113370,
+            "elapsed_seconds": 1.142037322,
+            "observed_video_fps": 8.75628125925643,
+            "payload_bits_per_second": 794159.6850895211,
+            "first_decoded_frame_ms": 106.897452,
+            "physical_playback": false
+          },
+          {
+            "session": "session-3",
+            "video_frames": 10,
+            "audio_chunks": 10,
+            "audio_bytes": 96000,
+            "audio_frequency_median_hz": 680.0,
+            "payload_bytes": 117110,
+            "elapsed_seconds": 1.068809154,
+            "observed_video_fps": 9.356207291615318,
+            "payload_bits_per_second": 876564.348736856,
+            "first_decoded_frame_ms": 104.471165,
+            "physical_playback": false
+          },
+          {
+            "session": "session-4",
+            "video_frames": 10,
+            "audio_chunks": 10,
+            "audio_bytes": 96000,
+            "audio_frequency_median_hz": 770.0,
+            "payload_bytes": 116530,
+            "elapsed_seconds": 1.141751051,
+            "observed_video_fps": 8.758476719808161,
+            "payload_bits_per_second": 816500.233727396,
+            "first_decoded_frame_ms": 104.744517,
+            "physical_playback": false
+          }
+        ]
+      },
+      "jpeg_cache": {
+        "hit_count": 52,
+        "encode_count": 8
+      },
+      "peer_survived_revoke": true,
+      "games": [
+        {
+          "game": "xbill",
+          "session": "alpha",
+          "frame_changed": true,
+          "exit_status_at_encode_end": null,
+          "alive_at_encode_end": true
+        },
+        {
+          "game": "xgalaga",
+          "session": "beta",
+          "frame_changed": true,
+          "exit_status_at_encode_end": -11,
+          "alive_at_encode_end": false
+        }
+      ],
+      "games_alive_at_encode_start": true,
+      "games_simultaneously_alive": false,
+      "video": [
+        {
+          "session": "alpha",
+          "codec": "h264/libx264",
+          "resolution": [
+            640,
+            480
+          ],
+          "target_fps": 24,
+          "decoded_frames": 48,
+          "distinct_frame_digests": 10,
+          "decoded_pcm_bytes": 194560,
+          "encoded_bytes": 37479,
+          "capture_wall_seconds": 2.39,
+          "decode_wall_seconds": 0.11,
+          "video_max_pts_gap_ms": 42.0,
+          "start_audio_minus_video_pts_ms": -21.0,
+          "last_audio_minus_video_pts_ms": 40.0
+        },
+        {
+          "session": "beta",
+          "codec": "h264/libx264",
+          "resolution": [
+            640,
+            480
+          ],
+          "target_fps": 24,
+          "decoded_frames": 48,
+          "distinct_frame_digests": 6,
+          "decoded_pcm_bytes": 194560,
+          "encoded_bytes": 21588,
+          "capture_wall_seconds": 2.387,
+          "decode_wall_seconds": 0.099,
+          "video_max_pts_gap_ms": 42.0,
+          "start_audio_minus_video_pts_ms": -21.0,
+          "last_audio_minus_video_pts_ms": 32.0
+        },
+        {
+          "session": "session-3",
+          "codec": "h264/libx264",
+          "resolution": [
+            640,
+            480
+          ],
+          "target_fps": 24,
+          "decoded_frames": 48,
+          "distinct_frame_digests": 6,
+          "decoded_pcm_bytes": 192512,
+          "encoded_bytes": 22084,
+          "capture_wall_seconds": 2.442,
+          "decode_wall_seconds": 0.115,
+          "video_max_pts_gap_ms": 42.0,
+          "start_audio_minus_video_pts_ms": -21.0,
+          "last_audio_minus_video_pts_ms": 22.0
+        },
+        {
+          "session": "session-4",
+          "codec": "h264/libx264",
+          "resolution": [
+            640,
+            480
+          ],
+          "target_fps": 24,
+          "decoded_frames": 48,
+          "distinct_frame_digests": 6,
+          "decoded_pcm_bytes": 192512,
+          "encoded_bytes": 21979,
+          "capture_wall_seconds": 2.392,
+          "decode_wall_seconds": 0.107,
+          "video_max_pts_gap_ms": 42.0,
+          "start_audio_minus_video_pts_ms": -21.0,
+          "last_audio_minus_video_pts_ms": 24.0
+        }
+      ],
+      "multiplayer": {
+        "game": "Freeciv",
+        "result": "unverified",
+        "reason": "a Freeciv client exited before joining"
+      },
+      "cleanup": {
+        "reservations_empty": true,
+        "backend_empty": true,
+        "errors": []
+      }
+    }
+  ],
+  "drm_render_devices": [],
+  "hardware_encoding_tested": false,
+  "ffmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+  "packages": [
+    "freeciv-client-gtk3=3.1.0+ds-1build5",
+    "freeciv-server=3.1.0+ds-1build5",
+    "xbill=2.1-9ubuntu1",
+    "xgalaga=2.1.1.0-6"
+  ],
+  "result": "passed-software-loopback"
+}

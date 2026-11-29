@@ -1,0 +1,28 @@
+{
+  "source_revision": "6f2a9267a79cd61d466b387dcc1d9c9450c60e2b",
+  "result": "unverified-upstream-replay",
+  "wolf": {
+    "render_devices": [],
+    "uinput_present": true,
+    "uhid_present": true,
+    "runtime_started": false
+  },
+  "sunshine": {
+    "version_command_ok": true,
+    "exit_code": 0,
+    "loopback_tls_api_verified": true,
+    "moonlight_pairing_acknowledged": true
+  },
+  "moonlight": {
+    "version_command_ok": true,
+    "exit_code": 0,
+    "paired": true
+  },
+  "pins": {
+    "sunshine": "v2026.914.233613",
+    "moonlight": "v6.2.0",
+    "wolf": "v2026.11"
+  },
+  "stage": "observe-software-h264-playback",
+  "error_type": "TimeoutError"
+}
