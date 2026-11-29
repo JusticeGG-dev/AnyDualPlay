@@ -130,7 +130,7 @@ void Client::consume(const Part &part) {
         emit frameReady(image);return;
     }
     if(part.type!="audio/pcm"||part.data.size()%2||part.data.size()>19200) invalid();
-    chunks++;pcmBytes+=part.data.size();
+    chunks++;pcmBytes+=part.data.size();if(audioArrivalMs.size()<120)audioArrivalMs.append(clock.nsecsElapsed()/1e6);
     if(!audioDevice) {droppedBytes+=part.data.size();return;}
     const auto queued=SDL_GetQueuedAudioSize(audioDevice);
     if(queued+quint32(part.data.size())>38400) {droppedBytes+=queued;SDL_ClearQueuedAudio(audioDevice);}
@@ -143,13 +143,13 @@ void Client::prepareAudio() {
     SDL_AudioSpec wanted{},obtained{};wanted.freq=48000;wanted.format=AUDIO_S16LSB;wanted.channels=1;wanted.samples=1024;
     const auto name=audioPreference.toUtf8();
     audioDevice=SDL_OpenAudioDevice(name.isEmpty()?nullptr:name.constData(),0,&wanted,&obtained,0);
-    audioOpenMs=timer.nsecsElapsed()/1e6;
+    audioOpenMs=timer.nsecsElapsed()/1e6;audioSamples=obtained.samples;audioRate=obtained.freq;audioChannels=obtained.channels;
     if(audioDevice)SDL_PauseAudioDevice(audioDevice,0);
     else emit stateChanged("Video active — selected audio output unavailable");
 }
 void Client::startStream() {
     if(!authorized()||stream) return;
-    parser.reset();clock.start();frames=chunks=0;pcmBytes=playedBytes=droppedBytes=0;firstFrameMs=-1;durationMs=0;
+    parser.reset();clock.start();audioArrivalMs=QJsonArray();frames=chunks=0;pcmBytes=playedBytes=droppedBytes=0;firstFrameMs=-1;durationMs=0;
     // Device negotiation can block: complete it before media starts arriving.
     prepareAudio();
     stream=network.get(request("/avstream"));stream->setReadBufferSize(524288);
@@ -184,7 +184,7 @@ QJsonObject Client::metrics() const {
     return {{"video_frames",frames},{"audio_chunks",chunks},{"received_pcm_bytes",double(pcmBytes)},
             {"queued_audio_bytes",double(playedBytes)},{"dropped_audio_bytes",double(droppedBytes)},
             {"input_acknowledgments",acknowledgments},{"first_decoded_frame_ms",firstFrameMs},{"stream_duration_ms",durationMs},{"observed_video_fps",durationMs>0?frames*1000/durationMs:0},
-            {"audio_device_open_ms",audioOpenMs},{"audio_backend","SDL2"},{"audio_driver",QString::fromUtf8(SDL_GetCurrentAudioDriver()?SDL_GetCurrentAudioDriver():"none")},{"audio_processed_us",audioDevice?double(qMax<qint64>(0,playedBytes-droppedBytes-SDL_GetQueuedAudioSize(audioDevice)))*1e6/96000:0},
+            {"audio_arrival_ms",audioArrivalMs},{"audio_sample_frames",audioSamples},{"audio_rate",audioRate},{"audio_channels",audioChannels},{"audio_status",audioDevice?int(SDL_GetAudioDeviceStatus(audioDevice)):0},{"audio_device_open_ms",audioOpenMs},{"audio_backend","SDL2"},{"audio_driver",QString::fromUtf8(SDL_GetCurrentAudioDriver()?SDL_GetCurrentAudioDriver():"none")},{"audio_processed_us",audioDevice?double(qMax<qint64>(0,playedBytes-droppedBytes-SDL_GetQueuedAudioSize(audioDevice)))*1e6/96000:0},
             {"pending_audio_bytes",audioDevice?double(SDL_GetQueuedAudioSize(audioDevice)):0},{"physical_playback_validated",false}};
 }
 }

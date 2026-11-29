@@ -9,6 +9,7 @@
 #include <QElapsedTimer>
 #include <QTimer>
 #include <QJsonObject>
+#include <QJsonArray>
 #include <functional>
 
 namespace adp {
@@ -63,6 +64,8 @@ private:
     QString audioPreference;
     quint32 audioDevice=0;
     double audioOpenMs=0;
+    int audioSamples=0,audioRate=0,audioChannels=0;
+    QJsonArray audioArrivalMs;
     void prepareAudio();
     QElapsedTimer clock;
     int frames=0, chunks=0, acknowledgments=0;
