@@ -150,7 +150,7 @@ void Client::pumpAudio() {
 }
 void Client::startStream() {
     if(!authorized()||stream) return;
-    parser.reset();clock.start();frames=chunks=0;pcmBytes=playedBytes=droppedBytes=0;firstFrameMs=-1;
+    parser.reset();clock.start();frames=chunks=0;pcmBytes=playedBytes=droppedBytes=0;firstFrameMs=-1;durationMs=0;
     stream=network.get(request("/avstream"));stream->setReadBufferSize(524288);
     auto reply=stream;
     connect(reply,&QNetworkReply::readyRead,this,[this,reply] {
@@ -164,7 +164,7 @@ void Client::startStream() {
         stream=nullptr;
         bool ok=reply->error()==QNetworkReply::NoError && parser.ended();reply->deleteLater();
         if(!ok) { fail("Stream ended unexpectedly. Reconnect requires a fresh connection.");return; }
-        emit streamEnded();
+        durationMs=clock.nsecsElapsed()/1e6;emit streamEnded();
     });
 }
 void Client::forget() { disconnectLocal();token.clear(); }
@@ -182,7 +182,7 @@ void Client::fail(QString reason) { disconnectLocal();emit failed(reason); }
 QJsonObject Client::metrics() const {
     return {{"video_frames",frames},{"audio_chunks",chunks},{"received_pcm_bytes",double(pcmBytes)},
             {"queued_audio_bytes",double(playedBytes)},{"dropped_audio_bytes",double(droppedBytes)},
-            {"input_acknowledgments",acknowledgments},{"first_decoded_frame_ms",firstFrameMs},
+            {"input_acknowledgments",acknowledgments},{"first_decoded_frame_ms",firstFrameMs},{"stream_duration_ms",durationMs},{"observed_video_fps",durationMs>0?frames*1000/durationMs:0},
             {"audio_processed_us",audio?double(audio->processedUSecs()):0},
             {"audio_error",audio?int(audio->error()):-1},{"audio_state",audio?int(audio->state()):-1},{"audio_bytes_free",audio?double(audio->bytesFree()):0},{"pending_audio_bytes",pendingAudio.size()},{"physical_playback_validated",false}};
 }

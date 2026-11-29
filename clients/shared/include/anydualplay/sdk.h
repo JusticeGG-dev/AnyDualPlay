@@ -67,7 +67,7 @@ private:
     QElapsedTimer clock;
     int frames=0, chunks=0, acknowledgments=0;
     qint64 pcmBytes=0, playedBytes=0, droppedBytes=0;
-    double firstFrameMs=-1;
+    double firstFrameMs=-1, durationMs=0;
     QNetworkRequest request(QString path) const;
     void post(QString path, QJsonObject data, std::function<void(QJsonObject)> success);
     void fail(QString reason);
