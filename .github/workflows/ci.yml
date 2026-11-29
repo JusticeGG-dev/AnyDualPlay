@@ -269,7 +269,7 @@ jobs:
       - name: Install private lab runtime dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y ffmpeg pulseaudio xvfb xauth libx11-dev libxtst-dev iproute2 util-linux libxcb-cursor0
+          sudo apt-get install --no-install-recommends -y ffmpeg pulseaudio xvfb xauth libx11-dev libxtst-dev iproute2 util-linux libxcb-cursor0 libxkbcommon-x11-0 libpipewire-0.3-0t64 libegl1 libgl1-mesa-dri libgbm1 libopengl0 libva2 libva-drm2 libva-x11-2
       - name: Observe Wolf prerequisites and run isolated Sunshine and Moonlight
         run: sh tools/phase5_upstream_lab.sh work/phase5-upstream
       - name: Retain sanitized upstream observations

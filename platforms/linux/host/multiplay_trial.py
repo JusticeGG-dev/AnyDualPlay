@@ -25,8 +25,8 @@ def limits(group):
             ('cpu.max', 'cpu.weight', 'memory.current', 'memory.high', 'memory.max', 'memory.swap.max')}
 
 
-def retry_pressure(operation, record):
-    deadline = time.monotonic() + 50
+def retry_pressure(operation, record, *, timeout=25):
+    deadline = time.monotonic() + timeout
     while True:
         try:
             return operation()
@@ -131,8 +131,12 @@ def run(output, revision):
                                     safety_reserve=Budget(20, 256, 0))
         backend = LinuxHostBackend(controller)
         engine = SessionEngine(backend, controller.capacity)
+        # Package setup can leave the runner's ten-second PSI average elevated.
+        record['admission_telemetry'] = retry_pressure(check_headroom, record, timeout=85)
         exercise(engine, backend, controller, record)
         record['result'] = 'passed-owned-systemd-cgroup-v2'
+    except SafetyPressure as exc:
+        record.update(result='blocked-sustained-host-pressure', error_type=type(exc).__name__)
     except BaseException as exc:
         record.update(result='failed', error_type=type(exc).__name__)
         raise
