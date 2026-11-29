@@ -8,6 +8,7 @@
 #include <QSslConfiguration>
 #include <QAudioSink>
 #include <QElapsedTimer>
+#include <QTimer>
 #include <QJsonObject>
 #include <functional>
 
@@ -60,6 +61,9 @@ private:
     Multipart parser;
     QAudioSink *audio=nullptr;
     QIODevice *audioOut=nullptr;
+    QTimer audioTimer;
+    QByteArray pendingAudio;
+    void pumpAudio();
     QElapsedTimer clock;
     int frames=0, chunks=0, acknowledgments=0;
     qint64 pcmBytes=0, playedBytes=0, droppedBytes=0;

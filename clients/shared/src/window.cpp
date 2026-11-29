@@ -75,9 +75,15 @@ bool Window::virtualControllerTest() {
     int index=SDL_JoystickAttachVirtual(SDL_JOYSTICK_TYPE_GAMECONTROLLER,6,21,1);if(index<0)return false;
     auto joystick=SDL_JoystickOpen(index);if(!joystick){SDL_JoystickDetachVirtual(index);return false;}
     pollControllers();
-    host->setFocus();auto before=QApplication::focusWidget();
+    QApplication::setActiveWindow(this);
+    host->setFocus();QApplication::processEvents();auto before=QApplication::focusWidget();
     SDL_JoystickSetVirtualButton(joystick,SDL_CONTROLLER_BUTTON_DPAD_DOWN,1);SDL_JoystickUpdate();pollControllers();QApplication::processEvents();
     const bool moved=QApplication::focusWidget()!=before;
     SDL_JoystickSetVirtualButton(joystick,SDL_CONTROLLER_BUTTON_DPAD_DOWN,0);SDL_JoystickUpdate();pollControllers();
-    SDL_JoystickClose(joystick);SDL_JoystickDetachVirtual(index);return moved;
+    auto action=disconnectButton->isEnabled()?disconnectButton:pairButton;
+    action->setFocus();int activated=0;auto hook=connect(action,&QPushButton::clicked,this,[&]{activated++;});
+    SDL_JoystickSetVirtualButton(joystick,SDL_CONTROLLER_BUTTON_A,1);SDL_JoystickUpdate();pollControllers();
+    disconnect(hook);
+    SDL_JoystickSetVirtualButton(joystick,SDL_CONTROLLER_BUTTON_A,0);SDL_JoystickUpdate();pollControllers();
+    SDL_JoystickClose(joystick);SDL_JoystickDetachVirtual(index);return moved && activated==1;
 }

@@ -60,7 +60,7 @@ bool validEndpoint(const QUrl &u) {
     return u.isValid() && u.scheme()=="https" && u.host()=="127.0.0.1" && u.port()>0 &&
         (u.path().isEmpty()||u.path()=="/") && !u.hasQuery() && !u.hasFragment() && u.userInfo().isEmpty();
 }
-Client::Client(QObject *parent):QObject(parent) { network.setProxy(QNetworkProxy::NoProxy); }
+Client::Client(QObject *parent):QObject(parent) { network.setProxy(QNetworkProxy::NoProxy);audioTimer.setInterval(10);connect(&audioTimer,&QTimer::timeout,this,&Client::pumpAudio);audioTimer.start(); }
 Client::~Client() { disconnectLocal(); }
 bool Client::configure(const QUrl &endpoint,const QByteArray &certificate) {
     if(!token.isEmpty()||stream||!validEndpoint(endpoint)) return false;
@@ -133,10 +133,20 @@ void Client::consume(const Part &part) {
         if(device.isNull()||!device.isFormatSupported(format)) { emit stateChanged("Video active — audio output unavailable");return; }
         audio=new QAudioSink(device,format,this);audio->setBufferSize(19200);audioOut=audio->start();
     }
-    if(audioOut && audio->bytesFree()>=part.data.size()) {
-        auto wrote=audioOut->write(part.data);if(wrote>0) playedBytes+=wrote;
-        if(wrote<part.data.size()) droppedBytes+=part.data.size()-qMax<qint64>(0,wrote);
-    } else droppedBytes+=part.data.size();
+    if(pendingAudio.size()+part.data.size()>38400) {
+        int remove=pendingAudio.size()+part.data.size()-38400;
+        remove=(remove+1)&~1;pendingAudio.remove(0,remove);droppedBytes+=remove;
+    }
+    pendingAudio+=part.data;pumpAudio();
+}
+void Client::pumpAudio() {
+    if(!audioOut||!audio||pendingAudio.isEmpty())return;
+    auto available=qMin<qint64>(pendingAudio.size(),audio->bytesFree());
+    available&=~qint64(1);
+    if(available<=0)return;
+    auto wrote=audioOut->write(pendingAudio.constData(),available);
+    if(wrote>0){playedBytes+=wrote;pendingAudio.remove(0,wrote);}
+
 }
 void Client::startStream() {
     if(!authorized()||stream) return;
@@ -162,7 +172,7 @@ void Client::disconnectLocal() {
     generation++;
     if(stream) {auto reply=stream;stream=nullptr;reply->abort();reply->deleteLater();}
     if(audio) {audio->stop();delete audio;audio=nullptr;audioOut=nullptr;}
-    epoch=0;emit stateChanged("Disconnected — input off");
+    pendingAudio.clear();epoch=0;emit stateChanged("Disconnected — input off");
 }
 void Client::revoke() {
     if(!authorized()) {fail("Connect before ending host access.");return;}
@@ -174,6 +184,6 @@ QJsonObject Client::metrics() const {
             {"queued_audio_bytes",double(playedBytes)},{"dropped_audio_bytes",double(droppedBytes)},
             {"input_acknowledgments",acknowledgments},{"first_decoded_frame_ms",firstFrameMs},
             {"audio_processed_us",audio?double(audio->processedUSecs()):0},
-            {"physical_playback_validated",false}};
+            {"audio_error",audio?int(audio->error()):-1},{"audio_state",audio?int(audio->state()):-1},{"audio_bytes_free",audio?double(audio->bytesFree()):0},{"pending_audio_bytes",pendingAudio.size()},{"physical_playback_validated",false}};
 }
 }
