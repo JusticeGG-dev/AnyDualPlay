@@ -52,6 +52,43 @@ def runtime_diagnostic(output):
     return {'category': 'unclassified'}
 
 
+def observe_playback(client_env, record, stream, root):
+    start = time.monotonic()
+
+    def decoded_color():
+        if stream.poll() is not None:
+            raise RuntimeError('Moonlight streaming command exited')
+        data = subprocess.check_output(
+            ['ffmpeg', '-hide_banner', '-loglevel', 'error', '-nostdin', '-f', 'x11grab',
+             '-video_size', '640x480', '-framerate', '10', '-i', client_env['DISPLAY'],
+             '-frames:v', '1', '-threads', '1', '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'],
+            stderr=subprocess.DEVNULL, env=client_env, timeout=4,
+        )
+        pixel_count = sum(180 <= red <= 228 and 10 <= green <= 58 and 44 <= blue <= 92
+                          for red, green, blue in zip(data[::3], data[1::3], data[2::3], strict=True))
+        return pixel_count if pixel_count >= 1024 else None
+
+    try:
+        pixels = wait_for(decoded_color, timeout=18)
+    finally:
+        for key, name, checks in (
+            ('sunshine', 'sunshine.log', ('CLIENT CONNECTED', 'Creating encoder', 'Initial Ping Timeout')),
+            ('moonlight', 'moonlight.log', ('Video stream is', 'SDL renderer', 'Failed to start')),
+        ):
+            with (root / name).open('rb') as log:
+                log.seek(max(0, log.seek(0, os.SEEK_END) - 65_536))
+                output = log.read(65_536)
+            record[key]['playback_indicators'] = {indicator: indicator.encode() in output for indicator in checks}
+    if not record['sunshine']['playback_indicators']['CLIENT CONNECTED'] or not (
+        record['moonlight']['playback_indicators']['Video stream is']
+    ):
+        raise RuntimeError('upstream logs did not confirm the observed video session')
+    record['moonlight']['software_h264_owned_pixel_verified'] = True
+    record['moonlight']['matching_pixels'] = pixels
+    record['moonlight']['observation_wall_seconds'] = round(time.monotonic() - start, 3)
+    record['result'] = 'passed-private-sunshine-moonlight'
+
+
 def record_versions(options, root, record, display_environment):
     for name, binary in (('sunshine', options.sunshine), ('moonlight', options.moonlight)):
         home = root / f'{name}-version-home'
@@ -165,20 +202,7 @@ def replay(options, root, record):
                               '--resolution', '640x480', '--fps', '24', '--video-codec', 'H.264',
                               '--video-decoder', 'software', '--display-mode', 'fullscreen'],
                        client_env, root / 'moonlight.log')
-        screenshot = root / 'client.ppm'
-
-        def decoded_color():
-            if stream.poll() is not None:
-                raise RuntimeError('Moonlight streaming command exited')
-            client.command('capture', str(screenshot))
-            data = screenshot.read_bytes()
-            offset = 15 + 3 * (100 * 320 + 150)
-            return all(abs(actual - expected) < 24 for actual, expected in
-                       zip(data[offset:offset + 3], (204, 34, 68), strict=True))
-
-        wait_for(decoded_color, timeout=15)
-        record['moonlight']['software_h264_owned_pixel_verified'] = True
-        record['result'] = 'passed-private-sunshine-moonlight'
+        observe_playback(client_env, record, stream, root)
 
 
 def run(options):
