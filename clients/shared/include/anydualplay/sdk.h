@@ -34,6 +34,7 @@ public:
     ~Client() override;
     bool configure(const QUrl &endpoint, const QByteArray &certificate);
     void pair(const QString &code);
+    void setAudioOutput(QString description) { audioPreference=description; }
     void reconnect();
     void startStream();
     void sendSpace();
@@ -59,6 +60,7 @@ private:
     quint64 generation=0;
     QNetworkReply *stream=nullptr;
     Multipart parser;
+    QString audioPreference;
     QAudioSink *audio=nullptr;
     QIODevice *audioOut=nullptr;
     QTimer audioTimer;

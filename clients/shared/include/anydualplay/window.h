@@ -6,6 +6,7 @@
 #include <QLineEdit>
 #include <QPushButton>
 #include <QTimer>
+#include <QComboBox>
 #include <SDL.h>
 
 class Window : public QWidget {
@@ -15,6 +16,7 @@ public:
     ~Window() override;
     adp::Client sdk;
     QLineEdit *host,*certificate,*approval;
+    QComboBox *audioOutput;
     QPushButton *pairButton,*inputButton,*disconnectButton,*reconnectButton,*revokeButton;
     QLabel *screen,*status,*counters;
     void configure(QJsonObject config);

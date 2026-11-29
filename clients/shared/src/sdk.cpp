@@ -130,6 +130,10 @@ void Client::consume(const Part &part) {
     if(!audio) {
         QAudioFormat format;format.setSampleRate(48000);format.setChannelCount(1);format.setSampleFormat(QAudioFormat::Int16);
         auto device=QMediaDevices::defaultAudioOutput();
+        if(!audioPreference.isEmpty()) {
+            device=QAudioDevice();
+            for(const auto &candidate:QMediaDevices::audioOutputs()) if(candidate.description()==audioPreference){device=candidate;break;}
+        }
         if(device.isNull()||!device.isFormatSupported(format)) { emit stateChanged("Video active — audio output unavailable");return; }
         audio=new QAudioSink(device,format,this);audio->setBufferSize(19200);audioOut=audio->start();
     }

@@ -11,6 +11,7 @@
 #include <QElapsedTimer>
 #include <QThread>
 #include <QIcon>
+#include <QMediaDevices>
 
 Window::Window(bool tv) {
     setWindowTitle("AnyDualPlay — Research / pre-alpha");resize(tv?1000:880,tv?760:680);
@@ -27,6 +28,11 @@ Window::Window(bool tv) {
     approval=new QLineEdit;approval->setPlaceholderText("One-use approval code from the host");approval->setEchoMode(QLineEdit::Password);approval->setAccessibleName("One-use approval code");
     layout->addWidget(host);auto certRow=new QHBoxLayout;certRow->addWidget(certificate);auto browse=new QPushButton("Choose certificate");certRow->addWidget(browse);layout->addLayout(certRow);layout->addWidget(approval);
     connect(browse,&QPushButton::clicked,this,[this]{auto path=QFileDialog::getOpenFileName(this,"Choose trusted host certificate",{},"Certificates (*.pem *.crt)");if(!path.isEmpty())certificate->setText(path);});
+    audioOutput=new QComboBox;audioOutput->setAccessibleName("Audio output");
+    audioOutput->addItem("System default",QString());
+    for(const auto &device:QMediaDevices::audioOutputs())audioOutput->addItem(device.description(),device.description());
+    layout->addWidget(audioOutput);
+    connect(audioOutput,&QComboBox::currentIndexChanged,this,[this]{sdk.setAudioOutput(audioOutput->currentData().toString());});
     screen=new QLabel("Pair to receive this session's live video. Input is off.");screen->setObjectName("screen");screen->setAlignment(Qt::AlignCenter);screen->setMinimumSize(480,240);layout->addWidget(screen,1);
     auto actions=new QHBoxLayout;
     pairButton=new QPushButton("Pair and connect");pairButton->setObjectName("pair");inputButton=new QPushButton("Send Space");disconnectButton=new QPushButton("Disconnect");reconnectButton=new QPushButton("Reconnect");revokeButton=new QPushButton("End access");
@@ -55,7 +61,9 @@ Window::Window(bool tv) {
     pairButton->setFocus();
 }
 Window::~Window(){controllerTimer.stop();for(auto controller:controllers)if(controller)SDL_GameControllerClose(controller);SDL_QuitSubSystem(SDL_INIT_GAMECONTROLLER);}
-void Window::configure(QJsonObject config) {host->setText(config["url"].toString());certificate->setText(config["certificate"].toString());approval->setText(config["code"].toString());}
+void Window::configure(QJsonObject config) {host->setText(config["url"].toString());certificate->setText(config["certificate"].toString());approval->setText(config["code"].toString());
+    auto index=audioOutput->findData(config["audio_output"].toString());if(index>=0)audioOutput->setCurrentIndex(index);
+    sdk.setAudioOutput(config["audio_output"].toString());}
 void Window::pair() {
     QFile file(certificate->text());if(!file.open(QIODevice::ReadOnly)||file.size()>65536){status->setText("Choose a readable trusted certificate.");return;}
     sdk.forget();if(!sdk.configure(QUrl(host->text()),file.readAll())){status->setText("Only explicit loopback HTTPS with a trusted certificate is supported.");return;}

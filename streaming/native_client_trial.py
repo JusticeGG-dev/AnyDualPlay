@@ -25,18 +25,18 @@ def run(binary,output,revision):
             accesses=[engine.start(owner,Budget(1,640,0)) for owner in ('native-a','native-b')]
             display=Session('alpha',SessionBudgets(Budget(1,640,0)),root/'ui',probe,screen_size=(1280,800));display.start()
             audio=PrivateAudio(root/'audio');audio.start()
-            subprocess.run(['pactl','load-module','module-null-sink','sink_name=client','rate=48000','channels=1'],env=audio.env,check=True,stdout=subprocess.DEVNULL,timeout=5)
-            subprocess.run(['pactl','set-default-sink','client'],env=audio.env,check=True,timeout=5)
+            for name in ('desktop','tv'):
+                subprocess.run(['pactl','load-module','module-null-sink','sink_name=adp'+name,'rate=48000','channels=1','sink_properties=device.description=ADP'+name],env=audio.env,check=True,stdout=subprocess.DEVNULL,timeout=5)
             cert,key=make_certificate(root);grants=Grants(engine)
             server=LabServer(('127.0.0.1',0),cert,key,grants,backend,audio,video_frames=30,fps=30,audio_every=3)
             thread=threading.Thread(target=server.serve_forever);thread.start()
             for index,mode in enumerate(('desktop','tv')):
                 peer=accesses[1-index];peer_before=hashlib.sha256(engine.frame(peer)['payload']).hexdigest()
                 config={'url':'https://127.0.0.1:'+str(server.server_address[1]),'certificate':str(cert),
-                        'code':grants.approve(accesses[index]),'evidence':str((output/mode).resolve())}
-                env={**os.environ,**display.env,**audio.env,'PULSE_SINK':'client','QT_QPA_PLATFORM':'xcb'}
+                        'code':grants.approve(accesses[index]),'audio_output':'ADP'+mode,'evidence':str((output/mode).resolve())}
+                env={**os.environ,**display.env,**audio.env,'PULSE_SINK':'adp'+mode,'QT_QPA_PLATFORM':'xcb'}
                 monitor=subprocess.Popen(['ffmpeg','-hide_banner','-loglevel','error','-f','pulse','-fragment_size','9600',
-                    '-i','client.monitor','-t','3','-ac','1','-ar','48000','-f','s16le','pipe:1'],env=audio.env,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
+                    '-i','adp'+mode+'.monitor','-t','3','-ac','1','-ar','48000','-f','s16le','pipe:1'],env=audio.env,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
                 try:
                     result=subprocess.run([str(Path(binary).resolve()),'--config-stdin',*(['--tv'] if mode=='tv' else [])],
                         input=json.dumps(config),text=True,capture_output=True,env=env,timeout=25)
@@ -47,12 +47,14 @@ def run(binary,output,revision):
                 metrics=json.loads((output/(mode+'.json')).read_text())
                 assert metrics['video_frames']==30 and metrics['audio_chunks']==10 and metrics['input_acknowledgments']>=1
                 assert metrics['queued_audio_bytes']>0 and metrics['sdl_virtual_controller_navigation']
-                samples=array.array('h',pcm);frequencies=[]
+                samples=array.array('h',pcm);windows=[]
                 for offset in range(0,len(samples)-4800,4800):
                     chunk=samples[offset:offset+4800]
-                    if sum(x*x for x in chunk)/4800>10000:
-                        frequencies.append(sum(chunk[i-1]<=0<chunk[i] for i in range(1,len(chunk)))*10)
-                assert any(abs(f-(440 if index==0 else 880))<35 for f in frequencies),frequencies
+                    power=sum(x*x for x in chunk)/4800
+                    windows.append((power,sum(chunk[i-1]<=0<chunk[i] for i in range(1,len(chunk)))*10))
+                maximum=max((power for power,_ in windows),default=0)
+                frequencies=[f for power,f in windows if power>10000 and power>=maximum*.95]
+                assert frequencies and all(abs(f-(440 if index==0 else 880))<35 for f in frequencies),frequencies
                 assert hashlib.sha256(engine.frame(peer)['payload']).hexdigest()==peer_before
                 metrics.update(mode=mode,client_sink_tone_verified=True,observed_tone_windows_hz=frequencies,peer_unchanged=True)
                 record['clients'].append(metrics);grants.revoke(accesses[index].session_id)
