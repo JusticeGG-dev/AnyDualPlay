@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Exercise the compiled Qt client against real two-session media on disposable CI."""
-import argparse,array,hashlib,json,os,platform,shutil,subprocess,tempfile,threading,time
+import argparse,array,hashlib,json,os,platform,shutil,statistics,subprocess,tempfile,threading,time
 from pathlib import Path
 from core.engine import SessionEngine
 from core.session_budget import Budget,SessionBudgets
@@ -55,7 +55,9 @@ def run(binary,output,revision):
                 for offset in range(0,len(samples)-4800,4800):
                     chunk=samples[offset:offset+4800]
                     power=sum(x*x for x in chunk)/4800
-                    windows.append((power,sum(chunk[i-1]<=0<chunk[i] for i in range(1,len(chunk)))*10))
+                    crossings=[i for i in range(1,len(chunk)) if chunk[i-1]<=0<chunk[i]]
+                    periods=[crossings[i]-crossings[i-1] for i in range(1,len(crossings))]
+                    windows.append((power,48000/statistics.median(periods) if periods else 0))
                 maximum=max((power for power,_ in windows),default=0)
                 frequencies=[f for power,f in windows if power>10000 and power>=maximum*.95]
                 assert frequencies and all(abs(f-(440 if index==0 else 880))<35 for f in frequencies),frequencies

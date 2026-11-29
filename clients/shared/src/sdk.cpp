@@ -172,7 +172,7 @@ QJsonObject Client::metrics() const {
     return {{"video_frames",frames},{"audio_chunks",chunks},{"received_pcm_bytes",double(pcmBytes)},
             {"queued_audio_bytes",double(playedBytes)},{"dropped_audio_bytes",double(droppedBytes)},
             {"input_acknowledgments",acknowledgments},{"first_decoded_frame_ms",firstFrameMs},{"stream_duration_ms",durationMs},{"observed_video_fps",durationMs>0?frames*1000/durationMs:0},
-            {"audio_backend","SDL2"},{"audio_processed_us",audioDevice?double(qMax<qint64>(0,playedBytes-SDL_GetQueuedAudioSize(audioDevice)))*1e6/96000:0},
+            {"audio_backend","SDL2"},{"audio_processed_us",audioDevice?double(qMax<qint64>(0,playedBytes-droppedBytes-SDL_GetQueuedAudioSize(audioDevice)))*1e6/96000:0},
             {"pending_audio_bytes",audioDevice?double(SDL_GetQueuedAudioSize(audioDevice)):0},{"physical_playback_validated",false}};
 }
 }
