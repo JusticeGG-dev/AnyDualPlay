@@ -79,15 +79,14 @@ def run(output, revision, games=True):
             for access in accesses:
                 client=Client(url,cert);client.pair(grants.approve(access));clients.append(client)
             with ThreadPoolExecutor(max_workers=2) as pool:
-                packets=list(pool.map(lambda client:client.request('/stream'),clients))
-            record['concurrent_streams']=[{'status':status,'frames':data.count(b'Content-Type: image/jpeg')}
-                                           for status,data in packets]
-            assert all(p['status']==200 and p['frames']==10 for p in record['concurrent_streams'])
+                packets=list(pool.map(lambda client:client.stream(),clients))
+            record['concurrent_streams']=packets
+            assert all(p['video_frames']==10 and p['audio_chunks']==10 for p in packets)
             for index,client in enumerate(clients):
                 _,jpeg=client.frame();(output/f'client-{index}-final.jpg').write_bytes(jpeg)
             # Revocation must deny input, new frame/audio and reconnect; peer remains live.
             grants.revoke(accesses[0].session_id)
-            for path,data in (('/frame',None),('/audio',None),('/stream',None),('/input',{'sequence':1}),('/connect',{})):
+            for path,data in (('/frame',None),('/audio',None),('/stream',None),('/avstream',None),('/input',{'sequence':1}),('/connect',{})):
                 assert clients[0].request(path,data)[0]==401
             assert clients[1].request('/frame')[0]==200
             record['revocation_denies_all_routes']=True;record['peer_after_revocation']=True
@@ -97,6 +96,17 @@ def run(output, revision, games=True):
             try: bad.request('/info',authenticated=False)
             except ssl.SSLCertVerificationError: record['untrusted_certificate_denied']=True
             else: raise AssertionError('untrusted certificate accepted')
+            # Same client/workload, three measured requests per mode; exploratory only.
+            import statistics
+            comparison={}
+            for enabled in (False,True):
+                server.cache_enabled=enabled
+                samples=[]
+                for _ in range(3):
+                    begin=time.monotonic_ns();clients[1].frame();samples.append((time.monotonic_ns()-begin)/1e6)
+                comparison['cached' if enabled else 'uncached']={'samples_ms':samples,'median_ms':statistics.median(samples)}
+            record['still_frame_optimization']=comparison
+            record['codec_cache']={'hits':server.cache_hits,'encodes':server.encodes,'max_entries':2}
             record['games']=[]
             if games:
                 for index,(binary,args) in enumerate((('/usr/games/xbill',[]),('/usr/games/xgalaga',['-nosound']))):

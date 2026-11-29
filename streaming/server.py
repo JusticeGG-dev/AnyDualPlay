@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Bounded loopback-only HTTPS lab adapter. Not an Internet-facing service."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import hashlib
 import json
 import secrets
 import ssl
@@ -22,10 +23,29 @@ class LabServer(ThreadingHTTPServer):
         self.instance = secrets.token_hex(16)
         self.slots = threading.BoundedSemaphore(8)
         self.closed = threading.Event()
+        self.cache_enabled = True
+        self.jpeg_cache = {}
+        self.cache_hits = 0
+        self.encodes = 0
         self.tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         self.tls.minimum_version = ssl.TLSVersion.TLSv1_3
         self.tls.load_cert_chain(cert, key)
         super().__init__(address, Handler)
+
+    def image(self, access):
+        png = self.grants.engine.frame(access)['payload']
+        digest = hashlib.sha256(png).digest()
+        cached = self.jpeg_cache.get(access.session_id)
+        if self.cache_enabled and cached and cached[0] == digest:
+            self.cache_hits += 1
+            return cached[1]
+        jpeg = encode_jpeg(png)
+        self.encodes += 1
+        # At most two locally owned sessions; cache never survives this server.
+        if len(self.jpeg_cache) >= 2 and access.session_id not in self.jpeg_cache:
+            self.jpeg_cache.clear()
+        self.jpeg_cache[access.session_id] = (digest,jpeg)
+        return jpeg
 
     def get_request(self):
         sock, address = super().get_request()
@@ -127,13 +147,12 @@ class Handler(BaseHTTPRequestHandler):
             if not post and self.path in ('/frame','/audio'):
                 def produce(grant):
                     if self.path == '/frame':
-                        png = self.server.grants.engine.frame(grant['access'])['payload']
-                        return self.send(200,encode_jpeg(png),'image/jpeg')
+                        return self.send(200,self.server.image(grant['access']),'image/jpeg')
                     sid = grant['access'].session_id
                     sink = self.server.backend.sessions[sid].identity
                     return self.send(200,self.server.audio.capture(sink),'audio/pcm')
                 return self.server.grants.action(token,epoch,produce)
-            if not post and self.path == '/stream':
+            if not post and self.path in ('/stream','/avstream'):
                 # Validate before sending headers, then reauthorize every packet.
                 self.server.grants.action(token,epoch,lambda grant: None)
                 self.send_response(200)
@@ -145,8 +164,12 @@ class Handler(BaseHTTPRequestHandler):
                     if self.server.closed.is_set():
                         break
                     def packet(grant):
-                        jpeg = encode_jpeg(self.server.grants.engine.frame(grant['access'])['payload'])
+                        jpeg = self.server.image(grant['access'])
                         self.wfile.write(b'--adp-frame\r\nContent-Type: image/jpeg\r\nContent-Length: ' + str(len(jpeg)).encode() + b'\r\n\r\n' + jpeg + b'\r\n')
+                        if self.path == '/avstream':
+                            sink = self.server.backend.sessions[grant['access'].session_id].identity
+                            pcm = self.server.audio.capture(sink)
+                            self.wfile.write(b'--adp-frame\r\nContent-Type: audio/pcm\r\nContent-Length: ' + str(len(pcm)).encode() + b'\r\n\r\n' + pcm + b'\r\n')
                         self.wfile.flush()
                     self.server.grants.action(token,epoch,packet)
                     time.sleep(.1)

@@ -49,6 +49,54 @@ class Client:
         finally:
             connection.close()
 
+    def stream(self):
+        connection = http.client.HTTPSConnection(self.host,self.port,context=self.context,timeout=12)
+        start = time.monotonic_ns()
+        frames = chunks = payload_bytes = audio_bytes = 0
+        first = None
+        frequencies = []
+        try:
+            connection.request('GET','/avstream',headers={'Authorization':'Bearer '+self.token,
+                               'X-Connection-Epoch':str(self.epoch)})
+            response = connection.getresponse()
+            if response.status != 200:
+                raise PermissionError('stream denied')
+            while True:
+                boundary = response.readline(256)
+                if boundary == b'--adp-frame--\r\n':break
+                if boundary != b'--adp-frame\r\n':
+                    raise ValueError('invalid stream boundary')
+                kind = response.readline(256).strip()
+                length = response.readline(256).strip()
+                if not length.startswith(b'Content-Length: ') or response.readline(256) != b'\r\n':
+                    raise ValueError('invalid part headers')
+                size = int(length[16:])
+                if not 0 < size <= 262144 or frames + chunks >= 20:
+                    raise ValueError('part exceeds experiment bounds')
+                data = response.read(size)
+                if len(data) != size or response.read(2) != b'\r\n':
+                    raise ValueError('truncated media part')
+                payload_bytes += size
+                if kind == b'Content-Type: image/jpeg':
+                    decode_jpeg(data);frames += 1
+                    if first is None:first = (time.monotonic_ns()-start)/1e6
+                elif kind == b'Content-Type: audio/pcm':
+                    samples = array.array('h',data)
+                    if sys.byteorder != 'little':samples.byteswap()
+                    if len(samples) < 4000:raise ValueError('audio chunk too short')
+                    crossings = sum(samples[i-1] <= 0 < samples[i] for i in range(1,len(samples)))
+                    frequencies.append(crossings*48000/len(samples))
+                    chunks += 1;audio_bytes += size
+                else:raise ValueError('unknown stream media type')
+            elapsed = (time.monotonic_ns()-start)/1e9
+            return {'video_frames':frames,'audio_chunks':chunks,'audio_bytes':audio_bytes,
+                    'audio_frequency_median_hz':statistics.median(frequencies),
+                    'payload_bytes':payload_bytes,'elapsed_seconds':elapsed,
+                    'observed_video_fps':frames/elapsed,'payload_bits_per_second':payload_bytes*8/elapsed,
+                    'first_decoded_frame_ms':first,'physical_playback':False}
+        finally:
+            connection.close()
+
     def pair(self, code):
         status,data = self.request('/pair',{'code':code},authenticated=False)
         if status != 200:
@@ -117,6 +165,9 @@ def exercise(config):
         header, data = part.split(b'\r\n\r\n',1)
         size = int(header.split(b'Content-Length: ')[1].split(b'\r\n')[0])
         frame = decode_jpeg(data[:size]); frames.append(hashlib.sha256(frame).hexdigest())
+    av = client.stream()
+    assert av['video_frames'] == 10 and av['audio_chunks'] == 10
+    assert abs(av['audio_frequency_median_hz'] - config['frequency']) < 35
     status,pcm = client.request('/audio')
     assert status == 200 and len(pcm) > 8000
     samples = array.array('h',pcm)
@@ -127,7 +178,7 @@ def exercise(config):
     return {'session':reply['session'],'tls':client.tls_version,'initial_decoded_sha256':initial,
             'final_decoded_sha256':hashlib.sha256(raw).hexdigest(),'trials':trials,
             'timing_ms':{'median':statistics.median(timings),'min':min(timings),'max':max(timings)},
-            'stream_frames_decoded':len(frames),'pcm_bytes':len(pcm),'pcm_frequency_hz':frequency,
+            'av_stream':av,'stream_frames_decoded':len(frames),'pcm_bytes':len(pcm),'pcm_frequency_hz':frequency,
             'reconnect_new_epoch':True,'stale_epoch_denied':True,
             'scope':'loopback input request to decoded changed pixel; no physical display latency'}
 
