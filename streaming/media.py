@@ -5,6 +5,12 @@ from pathlib import Path
 import subprocess
 import threading
 import time
+from platforms.linux.slots import SLOTS, session_slots
+
+
+def tone_frequency(sink):
+    index = SLOTS.index(sink)
+    return (440, 880, 680, 770)[index] if index < 4 else 960 + 80 * (index - 4)
 
 
 def ffmpeg(args, data=None, env=None):
@@ -75,7 +81,8 @@ def decode_jpeg(jpeg):
 
 
 class PrivateAudio:
-    def __init__(self, directory):
+    def __init__(self, directory, *, max_sessions=2):
+        self.identities = session_slots(max_sessions)
         self.directory = Path(directory)
         self.directory.mkdir(mode=0o700)
         self.socket = self.directory / 'native'
@@ -85,26 +92,27 @@ class PrivateAudio:
         self.children = []
         self.condition = threading.Condition()
         self.latest = {}
-        self.consumed = {'alpha':0,'beta':0}
+        self.consumed = dict.fromkeys(self.identities, 0)
         self.readers = []
         self.stopping = False
 
     def start(self):
         self.children.append(subprocess.Popen(['pulseaudio', '--daemonize=no', '--exit-idle-time=-1',
             '--use-pid-file=no', '-n', '--load=module-native-protocol-unix socket=' + str(self.socket.resolve()) + ' auth-anonymous=1',
-            '--load=module-null-sink sink_name=alpha rate=48000 channels=1 norewinds=1',
-            '--load=module-null-sink sink_name=beta rate=48000 channels=1 norewinds=1'],
+            *(f'--load=module-null-sink sink_name={sink} rate=48000 channels=1 norewinds=1'
+              for sink in self.identities)],
             env=self.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
         from platforms.linux.poc.session import wait_for
         wait_for(lambda: self.socket.exists(), timeout=5)
-        for sink, frequency in (('alpha',440),('beta',880)):
+        for sink in self.identities:
+            frequency = tone_frequency(sink)
             env = {**self.env, 'PULSE_SINK':sink}
             self.children.append(subprocess.Popen(['ffmpeg','-hide_banner','-loglevel','error',
-                '-re','-f','lavfi','-i',f'sine=frequency={frequency}:sample_rate=48000',
+                '-filter_threads','1','-re','-f','lavfi','-i',f'sine=frequency={frequency}:sample_rate=48000',
                 '-ac','1','-f','pulse',sink], env=env,
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
 
-        for sink in ('alpha','beta'):
+        for sink in self.identities:
             child = subprocess.Popen(['ffmpeg','-hide_banner','-loglevel','error',
                 '-f','pulse','-fragment_size','9600','-i',sink+'.monitor',
                 '-ac','1','-ar','48000','-f','s16le','pipe:1'],env=self.env,
@@ -113,7 +121,7 @@ class PrivateAudio:
             reader=threading.Thread(target=self._read,args=(sink,child))
             self.readers.append(reader);reader.start()
         with self.condition:
-            if not self.condition.wait_for(lambda:len(self.latest)==2,timeout=5):
+            if not self.condition.wait_for(lambda:len(self.latest)==len(self.identities),timeout=8):
                 raise TimeoutError('private audio capture did not start')
 
     def _read(self,sink,child):
@@ -127,17 +135,22 @@ class PrivateAudio:
                 self.condition.notify_all()
 
     def capture(self, sink):
-        if sink not in ('alpha','beta'):
+        if sink not in self.consumed:
             raise ValueError('unknown private sink')
         with self.condition:
-            if not self.condition.wait_for(lambda:sink in self.latest and self.latest[sink][0]>self.consumed[sink],timeout=3):
+            def fresh():
+                return self.stopping or (sink in self.latest and self.latest[sink][0] > self.consumed[sink])
+
+            if not self.condition.wait_for(fresh, timeout=3) or self.stopping:
                 raise TimeoutError('no fresh private audio chunk')
             sequence,data=self.latest[sink]
             self.consumed[sink]=sequence
             return data
 
     def close(self):
-        self.stopping=True
+        with self.condition:
+            self.stopping = True
+            self.condition.notify_all()
         for child in reversed(self.children):
             if child.poll() is None:
                 child.terminate()

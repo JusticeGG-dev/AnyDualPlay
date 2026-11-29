@@ -53,6 +53,11 @@ python3 -m streaming.local_host --duration 120
 # Type: revoke alpha  or quit to end it. Never save/share the credential output.
 ```
 
+On a disposable Linux lab, pass `--sessions 3` or `--sessions 4` to start
+more owned sessions. The local console prints the available approval and
+revocation commands. The [Phase 5 report](../../docs/phase-5/report.md) records
+the concurrent loopback evidence and its client scope.
+
 The normal GUI requests consecutive bounded media segments until disconnect,
 revocation or grant expiry; the evidence replay intentionally uses two bounded
 rounds to verify reconnect and the real confirmation/cancel/revoke flow.

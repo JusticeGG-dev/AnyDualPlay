@@ -1,0 +1,23 @@
+{
+  "source_revision": "cb61d9de1fe5f5026377a54e708ea42e63a8aced",
+  "result": "unverified-upstream-replay",
+  "wolf": {
+    "render_devices": [],
+    "uinput_present": true,
+    "uhid_present": true,
+    "runtime_started": false
+  },
+  "sunshine": {
+    "version_command_ok": false
+  },
+  "moonlight": {
+    "version_command_ok": false
+  },
+  "pins": {
+    "sunshine": "v2026.914.233613",
+    "moonlight": "v6.2.0",
+    "wolf": "v2026.11"
+  },
+  "stage": "initialize-sunshine",
+  "error_type": "CalledProcessError"
+}

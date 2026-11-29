@@ -6,10 +6,11 @@ import hashlib
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from core.engine import SessionEngine, UnsupportedCapability
-from core.session_budget import AdmissionError, Budget
+from core.performance import Profile, apply_profile
+from core.session_budget import AdmissionError, Budget, ResourceUpdateUncertain
 from core.saves import SaveStore
 
 
@@ -102,6 +103,33 @@ class EngineTests(unittest.TestCase):
         self.assertFalse(self.engine.budgets.snapshot())
         with self.assertRaises(PermissionError):
             self.engine.frame(a)
+
+    def test_resize_recovery_holds_capacity_until_confirmed_cleanup(self):
+        backend = FakeBackend()
+        backend.capabilities |= {'resize'}
+        backend.resize = Mock()
+        engine = SessionEngine(backend, Budget(60, 640, 0))
+        self.addCleanup(engine.close)
+        target = engine.start('target')
+        peer = engine.start('peer')
+        original = engine.budgets.snapshot()[target.session_id]
+        with self.assertRaises(PermissionError):
+            apply_profile(engine, target, Profile.EXPERIMENTAL)
+        backend.resize.assert_not_called()
+        new_budget = Budget(40, 192, 0)
+        backend.resize.side_effect = RuntimeError('host verified rollback')
+        with self.assertRaisesRegex(RuntimeError, 'verified rollback'):
+            engine.reconfigure(target, new_budget)
+        self.assertEqual(engine.budgets.snapshot()[target.session_id], original)
+        backend.resize.side_effect = ResourceUpdateUncertain('host state unknown')
+        with self.assertRaises(ResourceUpdateUncertain):
+            engine.reconfigure(target, new_budget)
+        self.assertEqual(engine.budgets.snapshot()[target.session_id], Budget(40, 256, 0))
+        with self.assertRaises(RuntimeError):
+            engine.send_key(target)
+        self.assertEqual(engine.send_key(peer), 1)
+        self.assertEqual(engine.reap(), [target.session_id])
+        self.assertNotIn(target.session_id, engine.budgets.snapshot())
 
     def test_virtual_peripheral_and_pcm_exclusivity_backpressure_and_reuse(self):
         a = self.engine.start('a')

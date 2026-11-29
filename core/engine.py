@@ -6,7 +6,7 @@ import secrets
 import threading
 from typing import Protocol
 
-from core.session_budget import Budget, SessionBudgets
+from core.session_budget import Budget, SessionBudgets, ResourceUpdateUncertain
 from core.routes import LocalRoutes
 
 
@@ -98,6 +98,28 @@ class SessionEngine:
             entry['frame_sequence'] += 1
             return {'session_id': access.session_id, 'sequence': entry['frame_sequence'],
                     'format': 'png', 'payload': payload}
+
+    def reconfigure(self, access, budget, *, cpu_weight=100, experimental=False):
+        if not isinstance(budget, Budget) or not budget.cpu_units or not budget.memory_mib:
+            raise ValueError('sessions require positive CPU and memory budgets')
+        if 'resize' not in self.backend.capabilities or budget.encoder_slots:
+            raise UnsupportedCapability('live resource changes are unavailable')
+        with self.lock:
+            self.authorize(access)
+            sid = access.session_id
+            previous = self.budgets.snapshot()[sid]
+            # Hold the maximum of the old and new reservations during mixed changes.
+            self.budgets.resize(sid, Budget(max(previous.cpu_units, budget.cpu_units),
+                                           max(previous.memory_mib, budget.memory_mib), 0))
+            try:
+                self.backend.resize(sid, budget, cpu_weight=cpu_weight, experimental=experimental)
+            except ResourceUpdateUncertain:
+                self.sessions[sid]['state'] = 'draining'
+                raise
+            except BaseException:
+                self.budgets.resize(sid, previous)
+                raise
+            self.budgets.resize(sid, budget)
 
     def _stop(self, sid):
         entry = self.sessions[sid]

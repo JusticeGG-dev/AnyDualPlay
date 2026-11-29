@@ -1,0 +1,116 @@
+{
+  "source_revision": "d554d89b5aa8d7e305c892c3043372323c6b4dac",
+  "kernel": "7.0.0-1018-aws",
+  "physical_validation": false,
+  "result": "failed",
+  "reserve": {
+    "cpu_percent_of_one_core": 20,
+    "memory_mib": 256
+  },
+  "pressure_deferrals": [
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 51.75
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 49.98
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 40.93
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 33.51
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 27.44
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 22.47
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 18.4
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 15.06
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 12.33
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 10.1
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 8.27
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 6.77
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 5.54
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 4.54
+      }
+    }
+  ],
+  "error_type": "SafetyPressure",
+  "cleanup": {
+    "engine_reservations_empty": true,
+    "host_reservations_empty": true,
+    "errors": []
+  }
+}

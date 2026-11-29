@@ -10,6 +10,7 @@ import sys
 import time
 
 from core.session_budget import Budget
+from platforms.linux.slots import SLOTS
 
 HERE = Path(__file__).resolve().parent
 
@@ -17,15 +18,16 @@ HERE = Path(__file__).resolve().parent
 def wait_for(predicate, timeout=5):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        if predicate():
-            return
+        result = predicate()
+        if result:
+            return result
         time.sleep(0.02)
     raise TimeoutError("condition was not met before deadline")
 
 
 class Session:
     def __init__(self, identity, budgets, directory, probe, backend="xvfb", parent_environment=None, screen_size=(320,200)):
-        if identity not in ("alpha", "beta"):
+        if identity not in SLOTS:
             raise ValueError("only owned test workloads are allowed")
         if backend not in ("xvfb", "xephyr"):
             raise ValueError("unsupported display backend")

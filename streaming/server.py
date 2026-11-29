@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Bounded loopback-only HTTPS lab adapter. Not an Internet-facing service."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from collections import OrderedDict
 import hashlib
 import json
 import secrets
@@ -16,18 +17,22 @@ class LabServer(ThreadingHTTPServer):
     request_queue_size = 8
     allow_reuse_address = False
 
-    def __init__(self, address, cert, key, grants, backend, audio, *, video_frames=10, fps=10, audio_every=1):
+    def __init__(self, address, cert, key, grants, backend, audio, *, video_frames=10, fps=10, audio_every=1, cache_capacity=2):
         if address[0] != '127.0.0.1':
             raise ValueError('only numeric IPv4 loopback is permitted')
         if type(video_frames) is not int or not 1 <= video_frames <= 120 or fps not in (10,30) or audio_every not in (1,3):
             raise ValueError('unsupported bounded lab stream profile')
+        if type(cache_capacity) is not int or not 1 <= cache_capacity <= 16:
+            raise ValueError('invalid JPEG cache capacity')
         self.video_frames, self.fps, self.audio_every = video_frames, fps, audio_every
         self.grants, self.backend, self.audio = grants, backend, audio
         self.instance = secrets.token_hex(16)
         self.slots = threading.BoundedSemaphore(8)
         self.closed = threading.Event()
         self.cache_enabled = True
-        self.jpeg_cache = {}
+        self.jpeg_cache = OrderedDict()
+        self.cache_lock = threading.Lock()
+        self.cache_capacity = cache_capacity
         self.cache_hits = 0
         self.encodes = 0
         self.tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
@@ -38,26 +43,20 @@ class LabServer(ThreadingHTTPServer):
     def image(self, access):
         png = self.grants.engine.frame(access)['payload']
         digest = hashlib.sha256(png).digest()
-        cached = self.jpeg_cache.get(access.session_id)
-        if self.cache_enabled and cached and cached[0] == digest:
-            self.cache_hits += 1
-            return cached[1]
+        with self.cache_lock:
+            cached = self.jpeg_cache.get(access.session_id)
+            if self.cache_enabled and cached and cached[0] == digest:
+                self.jpeg_cache.move_to_end(access.session_id)
+                self.cache_hits += 1
+                return cached[1]
         jpeg = encode_jpeg(png)
-        self.encodes += 1
-        # At most two locally owned sessions; cache never survives this server.
-        if len(self.jpeg_cache) >= 2 and access.session_id not in self.jpeg_cache:
-            self.jpeg_cache.clear()
-        self.jpeg_cache[access.session_id] = (digest,jpeg)
+        with self.cache_lock:
+            self.encodes += 1
+            self.jpeg_cache[access.session_id] = (digest, jpeg)
+            self.jpeg_cache.move_to_end(access.session_id)
+            if len(self.jpeg_cache) > self.cache_capacity:
+                self.jpeg_cache.popitem(last=False)
         return jpeg
-
-    def get_request(self):
-        sock, address = super().get_request()
-        sock.settimeout(5)
-        try:
-            return self.tls.wrap_socket(sock, server_side=True), address
-        except BaseException:
-            sock.close()
-            raise
 
     def process_request(self, request, client_address):
         if not self.slots.acquire(blocking=False):
@@ -71,7 +70,13 @@ class LabServer(ThreadingHTTPServer):
 
     def process_request_thread(self, request, client_address):
         try:
-            super().process_request_thread(request, client_address)
+            request.settimeout(5)
+            try:
+                tls_request = self.tls.wrap_socket(request, server_side=True)
+            except OSError:
+                self.shutdown_request(request)
+                return
+            super().process_request_thread(tls_request, client_address)
         finally:
             self.slots.release()
 
@@ -152,16 +157,15 @@ class Handler(BaseHTTPRequestHandler):
                 count = self.server.grants.key(token,epoch,data['sequence'])
                 return self.send(200, {'events':count})
             if not post and self.path in ('/frame','/audio'):
-                def produce(grant):
-                    if self.path == '/frame':
-                        return self.send(200,self.server.image(grant['access']),'image/jpeg')
-                    sid = grant['access'].session_id
-                    sink = self.server.backend.sessions[sid].identity
-                    return self.send(200,self.server.audio.capture(sink),'audio/pcm')
-                return self.server.grants.action(token,epoch,produce)
+                access = self.server.grants.action(token, epoch, lambda grant: grant['access'])
+                if self.path == '/frame':
+                    data, kind = self.server.image(access), 'image/jpeg'
+                else:
+                    sink = self.server.backend.sessions[access.session_id].identity
+                    data, kind = self.server.audio.capture(sink), 'audio/pcm'
+                return self.server.grants.action(token, epoch, lambda grant: self.send(200, data, kind))
             if not post and self.path in ('/stream','/avstream'):
-                # Validate before sending headers, then reauthorize every packet.
-                self.server.grants.action(token,epoch,lambda grant: None)
+                access = self.server.grants.action(token, epoch, lambda grant: grant['access'])
                 self.send_response(200)
                 self.send_header('Content-Type','multipart/x-mixed-replace; boundary=adp-frame')
                 self.send_header('Cache-Control','no-store')
@@ -170,12 +174,15 @@ class Handler(BaseHTTPRequestHandler):
                 for frame_index in range(self.server.video_frames):
                     if self.server.closed.is_set():
                         break
+                    jpeg = self.server.image(access)
+                    pcm = None
+                    if self.path == '/avstream' and frame_index % self.server.audio_every == 0:
+                        sink = self.server.backend.sessions[access.session_id].identity
+                        pcm = self.server.audio.capture(sink)
+
                     def packet(grant):
-                        jpeg = self.server.image(grant['access'])
                         self.wfile.write(b'--adp-frame\r\nContent-Type: image/jpeg\r\nContent-Length: ' + str(len(jpeg)).encode() + b'\r\n\r\n' + jpeg + b'\r\n')
-                        if self.path == '/avstream' and frame_index % self.server.audio_every == 0:
-                            sink = self.server.backend.sessions[grant['access'].session_id].identity
-                            pcm = self.server.audio.capture(sink)
+                        if pcm is not None:
                             self.wfile.write(b'--adp-frame\r\nContent-Type: audio/pcm\r\nContent-Length: ' + str(len(pcm)).encode() + b'\r\n\r\n' + pcm + b'\r\n')
                         self.wfile.flush()
                     self.server.grants.action(token,epoch,packet)

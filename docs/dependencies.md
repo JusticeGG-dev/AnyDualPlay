@@ -97,3 +97,19 @@ SDL2 is Zlib; optional build fallback is SDL2-2.30.12 official archive with veri
 SHA256 ac356ea55e8b9dd0b2d1fa27da40ef7e238267ccf9324704850d5d47375b48ea.
 CMake/Ninja are build tools only. No Moonlight GPL code is linked/copied; the
 [architecture decision](../research/phase-4-client-stack.md) preserves that boundary.
+
+## Phase 5 private multiplay and codec experiments
+
+XBill, XMahjongg, XGalaga and Freeciv run as external Ubuntu packages in the
+disposable lab. The [executed inventory and game catalog](phase-5/report.md)
+record the actual distro builds. Refer to [XMahjongg's package notices](https://sources.debian.org/src/xmahjongg/3.7-5/debian/copyright/)
+and [Freeciv's terms](https://github.com/freeciv/freeciv/blob/S3_1/COPYING) for
+those binaries. Project artifacts contain owned source and sanitized numeric
+observations. FFmpeg's externally installed libx264 encoder
+and AAC codec are used only for the local H.264 benchmark. Any product adoption
+requires a separate codec, packaging and patent review.
+
+The isolated upstream harness verifies SHA-256 digests for official Sunshine
+and Moonlight AppImages before extracting them on a disposable runner. Their
+original terms apply, and project source is not linked to these executables.
+No Wolf container, host device permissions or container daemon are provisioned.

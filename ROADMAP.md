@@ -9,7 +9,7 @@ physical/media Linux gate. The owner explicitly authorized Phase 2 on 2026-11-28
 M001 remains partial. Its physical/GPU/audio/controller/streaming evidence is
 mandatory for accepting the corresponding functionality and releasing v0.1.
 Phase 3 M017–M023 was explicitly authorized on 2026-11-29; see the
-[streaming report](docs/phase-3/report.md). Phase 4 M024–M032 is explicitly authorized; Phase 5 is not authorized. See the [Phase 2 implementation report](docs/phase-2/report.md)
+[streaming report](docs/phase-3/report.md). Phase 4 M024–M032 and Phase 5 M033–M038 have explicit owner authorization. See the [Phase 2 implementation report](docs/phase-2/report.md)
 and executable [feature/release gates](docs/phase-2/gates.json).
 
 ## M0 — Research and governance foundation
@@ -99,7 +99,7 @@ a new explicit owner authorization.
 Investigate Sunshine/Moonlight, FFmpeg, GStreamer/WebRTC and Wolf before choosing
 a production stack. [Reuse decision](research/phase-3-stack.md). A successful
 headless experiment does not accept physical playback, Internet compatibility or
-v0.1. Phase 4 has explicit owner authorization; no Phase 5 work is authorized.
+v0.1. The Phase 4 and Phase 5 sections record later authorizations.
 
 ## Phase 4 — M024–M032 (authorized, partial platform acceptance)
 
@@ -121,4 +121,19 @@ independent implementations. [Architecture decision](research/phase-4-client-sta
 
 No platform is accepted from a generic build or virtual controller. Physical
 media/controller/GPU and Internet requirements continue to block corresponding
-features and v0.1. Phase 5 requires another explicit owner decision.
+features and v0.1.
+
+## Phase 5 — M033–M038 (authorized, partial)
+
+[Scope](docs/phase-5/authorization.json) and [executed report](docs/phase-5/report.md).
+
+| Mission | Verification scope |
+| --- | --- |
+| M033 | Three and four X11 software sessions with independent input and loopback media |
+| M034 | Live CPU quota/weight and memory bounds on Linux; device encoding and GPU enforcement remain separate gates |
+| M035 | Versioned open-source game observations derived from actual trials |
+| M036 | Host pressure admission and bounded recovery; physical thermal/power qualification remains open |
+| M037 | Eco, Balanced, Performance and opt-in Experimental policy; bounded codec and upstream trials |
+| M038 | Loopback Freeciv multiplayer experiment across separate displays |
+
+The existing release gate remains in force. Phase 6 requires explicit owner authorization.

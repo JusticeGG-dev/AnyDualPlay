@@ -1,0 +1,282 @@
+{
+  "source_revision": "ffc0b2f2b85365be8f55189a9ccad47d971766bb",
+  "kernel": "7.0.0-1020-azure",
+  "physical_validation": false,
+  "result": "passed-owned-systemd-cgroup-v2",
+  "reserve": {
+    "cpu_percent_of_one_core": 20,
+    "memory_mib": 256
+  },
+  "pressure_deferrals": [
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 14.24
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 13.29
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 18.13
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 18.1
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 17.54
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 17.81
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 18.38
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 18.49
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 18.77
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 18.63
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 18.69
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 18.75
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 18.61
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 18.68
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 18.92
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 19.11
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 19.27
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 20.13
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 16.48
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 13.5
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 11.05
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 9.05
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 7.41
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 6.06
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 4.96
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 4.06
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 3.33
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 2.72
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 2.23
+      }
+    }
+  ],
+  "admission_telemetry": {
+    "cpu_thermal": [],
+    "host_full_avg10_percent": {
+      "memory": 0.0,
+      "io": 1.82
+    }
+  },
+  "four_distinct_cgroups": true,
+  "independent_inputs": true,
+  "frame_digests": [
+    "2b7b6a0bce533d659ffccfa70268e7e176cc2ed35137c8e2ab5bff47048d03c7",
+    "475682c76014a26c3255439b7fe565889002fcef7a596077fe59eb6cb13b7463",
+    "bad7bfae35f43f1858c3fb1525e89abe8d210ce8f04972ea8084cad0cd127fe7",
+    "8b44968f2bc585e882d418ff4d2660d9d468cff7b2d89a6b39654c0ea3b5fcbf"
+  ],
+  "safety_telemetry": {
+    "cpu_thermal": [],
+    "host_full_avg10_percent": {
+      "memory": 0.0,
+      "io": 1.22
+    }
+  },
+  "live_limits": {
+    "balanced": {
+      "cpu.max": "20000 100000",
+      "cpu.weight": "100",
+      "memory.current": "19615744",
+      "memory.high": "214745088",
+      "memory.max": "268435456",
+      "memory.swap.max": "0"
+    },
+    "performance_after_resize": {
+      "cpu.max": "40000 100000",
+      "cpu.weight": "200",
+      "memory.current": "19615744",
+      "memory.high": "268435456",
+      "memory.max": "335544320",
+      "memory.swap.max": "0"
+    },
+    "eco_after_resize": {
+      "cpu.max": "15000 100000",
+      "cpu.weight": "60",
+      "memory.current": "19619840",
+      "memory.high": "161058816",
+      "memory.max": "201326592",
+      "memory.swap.max": "0"
+    },
+    "balanced_after_resize": {
+      "cpu.max": "20000 100000",
+      "cpu.weight": "100",
+      "memory.current": "19705856",
+      "memory.high": "214745088",
+      "memory.max": "268435456",
+      "memory.swap.max": "0"
+    }
+  },
+  "experimental_without_opt_in_denied": true,
+  "experimental_without_sensors_denied": true,
+  "competing_capacity_request_denied": true,
+  "unsafe_memory_decrease_denied": true,
+  "configured_session_limit_enforced": true,
+  "replacement_starts_clean": true,
+  "cleanup": {
+    "engine_reservations_empty": true,
+    "host_reservations_empty": true,
+    "errors": []
+  }
+}

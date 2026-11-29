@@ -1,0 +1,16 @@
+{
+  "date": "2026-11-29",
+  "actor": "repository owner's explicit task instruction",
+  "phase_5_authorized": true,
+  "phase_6_authorized": false,
+  "missions": ["M033", "M034", "M035", "M036", "M037", "M038"],
+  "prior_gates": "All earlier acceptance gates remain mandatory, including the six unmet v0.1 criteria.",
+  "constraints": [
+    "0 EUR",
+    "no use of the owner's important Debian server",
+    "no heavy trials on the owner's Mac",
+    "no console modifications or hardware purchases",
+    "no public service exposure without sufficient security review",
+    "Experimental keeps all existing thermal, electrical and security protections"
+  ]
+}
