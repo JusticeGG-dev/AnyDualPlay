@@ -10,7 +10,7 @@ from platforms.linux.slots import SLOTS, session_slots
 
 def tone_frequency(sink):
     index = SLOTS.index(sink)
-    return (440, 880)[index] if index < 2 else 500 + 90 * index
+    return (440, 880, 680, 770)[index] if index < 4 else 960 + 80 * (index - 4)
 
 
 def ffmpeg(args, data=None, env=None):

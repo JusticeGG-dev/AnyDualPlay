@@ -12,6 +12,7 @@ import socket
 import ssl
 import subprocess
 import tempfile
+import time
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 
@@ -51,12 +52,12 @@ def runtime_diagnostic(output):
     return {'category': 'unclassified'}
 
 
-def record_versions(options, root, record):
+def record_versions(options, root, record, display_environment):
     for name, binary in (('sunshine', options.sunshine), ('moonlight', options.moonlight)):
         home = root / f'{name}-version-home'
         home.mkdir()
-        env = {'PATH': os.defpath, 'HOME': str(home), 'XDG_CONFIG_HOME': str(home / '.config'),
-               'QT_QPA_PLATFORM': 'offscreen', 'APPDIR': str(binary.parent)}
+        env = {**display_environment, 'HOME': str(home), 'XDG_CONFIG_HOME': str(home / '.config'),
+               'QT_QPA_PLATFORM': 'xcb', 'QT_QUICK_BACKEND': 'software', 'APPDIR': str(binary.parent)}
         process = subprocess.run([str(binary), '--version'], env=env, capture_output=True,
                                  text=True, timeout=10)
         result = {'version_command_ok': process.returncode == 0, 'exit_code': process.returncode}
@@ -77,6 +78,7 @@ def replay(options, root, record):
         for session in (host, client):
             stack.callback(session.stop)
             session.start()
+        record_versions(options, root, record, client.env)
         audio = PrivateAudio(root / 'audio')
         stack.callback(audio.close)
         audio.start()
@@ -142,13 +144,27 @@ def replay(options, root, record):
         candidate = wait_for(pending_client, timeout=15)
         if not api('/api/pin', {'pairing_id': candidate['id'], 'pin': pin, 'name': 'Owned Moonlight'})['status']:
             raise RuntimeError('Sunshine did not confirm Moonlight pairing')
-        if pair.wait(timeout=10):
+        record['sunshine']['moonlight_pairing_acknowledged'] = True
+        record['stage'] = 'close-moonlight-pairing-dialog'
+        deadline = time.monotonic() + 10
+        while pair.poll() is None:
+            windows = subprocess.run(['xdotool', 'search', '--onlyvisible', '--pid', str(pair.pid)],
+                                     env=client_env, capture_output=True, text=True, timeout=3)
+            if windows.returncode == 0:
+                window = windows.stdout.splitlines()[-1]
+                subprocess.run(['xdotool', 'windowfocus', window, 'key', 'Escape'],
+                               env=client_env, capture_output=True, timeout=3, check=True)
+            if time.monotonic() >= deadline:
+                raise TimeoutError('Moonlight pairing dialog did not close')
+            time.sleep(0.25)
+        if pair.returncode:
             raise RuntimeError('Moonlight did not confirm pairing')
         record['moonlight']['paired'] = True
         record['stage'] = 'observe-software-h264-playback'
         stream = begin(stack, [str(options.moonlight), 'stream', '127.0.0.1', 'Owned Desktop',
                               '--resolution', '640x480', '--fps', '24', '--video-codec', 'H.264',
-                              '--video-decoder', 'software'], client_env, root / 'moonlight.log')
+                              '--video-decoder', 'software', '--display-mode', 'fullscreen'],
+                       client_env, root / 'moonlight.log')
         screenshot = root / 'client.ppm'
 
         def decoded_color():
@@ -175,9 +191,7 @@ def run(options):
                        'uhid_present': Path('/dev/uhid').exists(), 'runtime_started': False}}
     try:
         with tempfile.TemporaryDirectory(prefix='adp-upstream-') as directory:
-            root = Path(directory)
-            record_versions(options, root, record)
-            replay(options, root, record)
+            replay(options, Path(directory), record)
     except (OSError, RuntimeError, TimeoutError, ValueError, subprocess.SubprocessError) as exc:
         record.update(result='unverified-upstream-replay', error_type=type(exc).__name__)
         if isinstance(exc, RuntimeError):

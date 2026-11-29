@@ -7,13 +7,16 @@ from unittest.mock import patch
 
 from core.session_budget import AdmissionError
 from platforms.linux.host.safety import SafetyPressure, check_headroom
-from platforms.linux.slots import session_slots
+from platforms.linux.slots import MAX_LAB_SESSIONS, session_slots
+from streaming.media import tone_frequency
 
 
 class Phase5PolicyTests(unittest.TestCase):
     def test_slot_names_expand_without_aliases_or_unbounded_capacity(self):
         self.assertEqual(session_slots(2), ('alpha', 'beta'))
         self.assertEqual(len(set(session_slots(4))), 4)
+        frequencies = sorted(map(tone_frequency, session_slots(MAX_LAB_SESSIONS)))
+        self.assertTrue(all(right - left >= 70 for left, right in zip(frequencies, frequencies[1:])))
         for invalid in (0, 17, True, '4'):
             with self.assertRaises(ValueError):
                 session_slots(invalid)
