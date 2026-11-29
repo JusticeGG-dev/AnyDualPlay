@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Compare pacing and exercise two concurrent TLS sessions on disposable Linux."""
+"""Compare media scheduling and exercise two concurrent TLS sessions on disposable Linux."""
 import argparse
 from array import array
 from concurrent.futures import ThreadPoolExecutor
@@ -148,6 +148,7 @@ def exercise(root, probe, viewport, seconds, *, fixed_delay=False):
     require(not engine.budgets.snapshot() and not backend.sessions, 'session reservations or workloads leaked')
     require(all(child.poll() is not None for child in audio.children), 'private audio process leaked')
     return {'resolution': list(viewport), 'pacing': 'fixed-delay' if fixed_delay else 'deadline',
+            'video_waits_for_audio': fixed_delay,
             'input_to_changed_decode_ms': timings, 'sessions': observations,
             'clean_shutdown': True, 'interruption_recovered': True, 'peer_survived_revocation': True}
 

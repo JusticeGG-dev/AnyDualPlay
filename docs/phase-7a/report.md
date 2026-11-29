@@ -48,9 +48,10 @@ describe placement across two lab processes on a single runner.
   protocol explicitly and sets a codec pixel ceiling. The Qt client queues
   rapid input in session order and releases detached SDL controller handles.
   CI sends two consecutive key events in each connection epoch.
-- Frame pacing subtracts processing time from its deadlines. The
-  `streaming.linux_soak` replay compares fixed-delay and deadline pacing at
-  the same resolution and observes two continuous TLS sessions at 640×400.
+- Frame pacing subtracts processing time from its deadlines and sends video
+  before a pending PCM chunk can delay it. The `streaming.linux_soak` replay
+  compares the reference and revised scheduling at the same resolution and
+  observes two continuous TLS sessions at 640×400.
   It verifies distinct pixels, different PCM, expected frames/chunks for
   every segment, interrupted media recovery, epoch rotation, revocation
   and peer continuity. CI retains the exact revision and software versions.

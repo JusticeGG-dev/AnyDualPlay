@@ -10,4 +10,3 @@ def make_certificate(root):
         '-keyout',str(key),'-out',str(cert)],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=15)
     key.chmod(0o600)
     return cert,key
-
