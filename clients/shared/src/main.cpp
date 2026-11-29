@@ -75,7 +75,7 @@ int main(int argc,char **argv) {
             audit.metrics["host_revocation_acknowledged"] = true;
             audit.metrics["input_off_after_revoke"] = !window.sdk.authorized();
             QFile output(evidence + ".json");
-            const auto bytes = QJsonDocumentaudit.metrics.toJson();
+            const auto bytes = QJsonDocument(audit.metrics).toJson();
             if (!output.open(QIODevice::WriteOnly) || output.write(bytes) != bytes.size() || !output.flush()) {
                 app.exit(3);
                 return;
