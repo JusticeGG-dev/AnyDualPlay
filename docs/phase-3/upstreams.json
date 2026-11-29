@@ -1,0 +1,94 @@
+[
+  {
+    "full_name": "SunshineStream/Sunshine",
+    "html_url": "https://github.com/SunshineStream/Sunshine",
+    "default_branch": "master",
+    "archived": false,
+    "pushed_at": "2026-11-28T12:10:55Z",
+    "license": {
+      "key": "gpl-3.0",
+      "name": "GNU General Public License v3.0",
+      "spdx_id": "GPL-3.0",
+      "url": "https://api.github.com/licenses/gpl-3.0",
+      "node_id": "MDc6TGljZW5zZTk="
+    },
+    "release": {
+      "tag_name": "v2026.914.233613",
+      "published_at": "2026-09-15T01:17:17Z",
+      "html_url": "https://github.com/SunshineStream/Sunshine/releases/tag/v2026.914.233613"
+    },
+    "reviewed_head": "738edb646494753fed1a4e4155389ae8e6e11fba"
+  },
+  {
+    "full_name": "moonlight-stream/moonlight-qt",
+    "html_url": "https://github.com/moonlight-stream/moonlight-qt",
+    "default_branch": "master",
+    "archived": false,
+    "pushed_at": "2026-11-27T18:26:33Z",
+    "license": {
+      "key": "gpl-3.0",
+      "name": "GNU General Public License v3.0",
+      "spdx_id": "GPL-3.0",
+      "url": "https://api.github.com/licenses/gpl-3.0",
+      "node_id": "MDc6TGljZW5zZTk="
+    },
+    "release": {
+      "tag_name": "v6.2.0",
+      "published_at": "2026-10-04T00:44:48Z",
+      "html_url": "https://github.com/moonlight-stream/moonlight-qt/releases/tag/v6.2.0"
+    },
+    "reviewed_head": "a85f933ed0bcdefd47e70719a3b8d2f98b840897"
+  },
+  {
+    "full_name": "FFmpeg/FFmpeg",
+    "html_url": "https://github.com/FFmpeg/FFmpeg",
+    "default_branch": "master",
+    "archived": false,
+    "pushed_at": "2026-11-28T21:59:09Z",
+    "license": {
+      "key": "other",
+      "name": "Other",
+      "spdx_id": "NOASSERTION",
+      "url": null,
+      "node_id": "MDc6TGljZW5zZTA="
+    },
+    "release": null,
+    "reviewed_head": "fd87ea0c4c26f2fa6d178c2c9654440a135019ac"
+  },
+  {
+    "full_name": "GStreamer/gstreamer",
+    "html_url": "https://github.com/GStreamer/gstreamer",
+    "default_branch": "main",
+    "archived": false,
+    "pushed_at": "2026-11-28T15:47:03Z",
+    "license": {
+      "key": "other",
+      "name": "Other",
+      "spdx_id": "NOASSERTION",
+      "url": null,
+      "node_id": "MDc6TGljZW5zZTA="
+    },
+    "release": null,
+    "reviewed_head": "e79e90e867aa13f5d5187811cce32057e4391342"
+  },
+  {
+    "full_name": "games-on-whales/wolf",
+    "html_url": "https://github.com/games-on-whales/wolf",
+    "default_branch": "beta",
+    "archived": false,
+    "pushed_at": "2026-11-28T19:58:36Z",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    },
+    "release": {
+      "tag_name": "v2026.11",
+      "published_at": "2026-11-01T20:04:14Z",
+      "html_url": "https://github.com/games-on-whales/wolf/releases/tag/v2026.11"
+    },
+    "reviewed_head": "10f286b394fe94cfa5442652ac5c39df44260482"
+  }
+]

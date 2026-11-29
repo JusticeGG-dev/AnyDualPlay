@@ -31,14 +31,15 @@ model at all. Any unsupported path must be documented as such.
   interfaces. No PS5 hardware integration or runtime result is claimed.
 - Phase-1 brand assets and [remote-app design previews](design/prototype/README.md)
   are design artifacts. The [client identity/session contract](docs/client-session-contract.md)
-  is proposed; no real remote authentication, encoder, encrypted transport,
-  decoder client or audiovisual gameplay path is implemented.
+  remains a proposed production contract. The [Phase 3 lab](docs/phase-3/report.md)
+  adds actual loopback TLS pairing, software video/audio and a headless client;
+  it does not establish Internet or physical audiovisual gameplay support.
 - The seven original research PDFs remain unavailable. The
   [documentation reconstruction](docs/phase-1/m005-documentation.md) is newly
   authored from available sources and is never presented as recovered research.
   The owner authorized Phase 2 M007–M016; see the [implementation report](docs/phase-2/report.md).
   M001 remains partial, and physical/media evidence gates corresponding features and v0.1.
-  Phase 3 requires new approval.
+  The owner authorized [Phase 3 M017–M023](docs/phase-3/authorization.json). Phase 4 requires new approval.
 
 ## Start here
 

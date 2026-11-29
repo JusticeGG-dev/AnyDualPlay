@@ -1,0 +1,151 @@
+# SPDX-License-Identifier: Apache-2.0
+"""External FFmpeg codecs and private PulseAudio sinks; no hardware claim."""
+import os
+from pathlib import Path
+import subprocess
+import threading
+import time
+
+
+def ffmpeg(args, data=None, env=None):
+    result = subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-max_alloc', '16777216', '-threads', '1',
+                             *args], input=data, stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, timeout=8, env=env, check=True)
+    if len(result.stdout) > 1024 * 1024:
+        raise ValueError('media output exceeded lab bound')
+    return result.stdout
+
+
+def encode_jpeg(png):
+    return ffmpeg(['-f','image2pipe','-i','pipe:0','-frames:v','1','-threads','1',
+                   '-c:v','mjpeg','-q:v','5','-f','image2pipe','pipe:1'], png)
+
+
+def validate_jpeg_viewport(data):
+    """Bound encoded size and SOF dimensions before starting a native decoder.
+
+    This reads JPEG segment metadata only; FFmpeg still performs all decoding.
+    Only the owned 320x200 lab viewport is accepted. No arbitrary media support.
+    """
+    if not isinstance(data, bytes) or not 4 <= len(data) <= 262144 or data[:2] != b'\xff\xd8':
+        raise ValueError('invalid or oversized JPEG envelope')
+    offset = 2
+    dimensions = False
+    sof = {0xc0,0xc1,0xc2,0xc3,0xc5,0xc6,0xc7,0xc9,0xca,0xcb,0xcd,0xce,0xcf}
+    while offset < len(data):
+        if data[offset] != 0xff:
+            raise ValueError('invalid JPEG segment')
+        while offset < len(data) and data[offset] == 0xff:
+            offset += 1
+        if offset >= len(data):break
+        marker = data[offset];offset += 1
+        if marker in (0xd8,0xd9,0x00) or 0xd0 <= marker <= 0xd7:
+            raise ValueError('JPEG dimensions missing before image data')
+        if offset + 2 > len(data):break
+        length = int.from_bytes(data[offset:offset+2],'big')
+        if length < 2 or offset + length > len(data):break
+        if marker == 0xda:
+            if dimensions and length >= 6:
+                return
+            raise ValueError('JPEG dimensions missing before scan')
+        if marker in sof:
+            if dimensions:
+                raise ValueError('duplicate JPEG frame header')
+            if length < 8 or data[offset+2] != 8:
+                raise ValueError('unsupported JPEG precision')
+            height = int.from_bytes(data[offset+3:offset+5],'big')
+            width = int.from_bytes(data[offset+5:offset+7],'big')
+            components = data[offset+7]
+            if components not in (1,3) or length != 8 + 3 * components:
+                raise ValueError('invalid JPEG component metadata')
+            if (width,height) != (320,200):
+                raise ValueError('JPEG dimensions exceed owned viewport')
+            dimensions = True
+        offset += length
+    raise ValueError('truncated JPEG metadata')
+
+
+def decode_jpeg(jpeg):
+    validate_jpeg_viewport(jpeg)
+    raw = ffmpeg(['-f','image2pipe','-i','pipe:0','-frames:v','1','-threads','1',
+                  '-pix_fmt','rgb24','-f','rawvideo','pipe:1'], jpeg)
+    if len(raw) != 320 * 200 * 3:
+        raise ValueError('decoded image dimensions do not match owned viewport')
+    return raw
+
+
+class PrivateAudio:
+    def __init__(self, directory):
+        self.directory = Path(directory)
+        self.directory.mkdir(mode=0o700)
+        self.socket = self.directory / 'native'
+        self.env = {'PATH': os.defpath, 'HOME': str(self.directory.resolve()),
+                    'XDG_RUNTIME_DIR': str(self.directory.resolve()),
+                    'PULSE_SERVER': 'unix:' + str(self.socket.resolve()), 'LANG': 'C'}
+        self.children = []
+        self.condition = threading.Condition()
+        self.latest = {}
+        self.consumed = {'alpha':0,'beta':0}
+        self.readers = []
+        self.stopping = False
+
+    def start(self):
+        self.children.append(subprocess.Popen(['pulseaudio', '--daemonize=no', '--exit-idle-time=-1',
+            '--use-pid-file=no', '-n', '--load=module-native-protocol-unix socket=' + str(self.socket.resolve()) + ' auth-anonymous=1',
+            '--load=module-null-sink sink_name=alpha rate=48000 channels=1',
+            '--load=module-null-sink sink_name=beta rate=48000 channels=1'],
+            env=self.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+        from platforms.linux.poc.session import wait_for
+        wait_for(lambda: self.socket.exists(), timeout=5)
+        for sink, frequency in (('alpha',440),('beta',880)):
+            env = {**self.env, 'PULSE_SINK':sink}
+            self.children.append(subprocess.Popen(['ffmpeg','-hide_banner','-loglevel','error',
+                '-re','-f','lavfi','-i',f'sine=frequency={frequency}:sample_rate=48000',
+                '-ac','1','-f','pulse',sink], env=env,
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+
+        for sink in ('alpha','beta'):
+            child = subprocess.Popen(['ffmpeg','-hide_banner','-loglevel','error',
+                '-f','pulse','-fragment_size','9600','-i',sink+'.monitor',
+                '-ac','1','-ar','48000','-f','s16le','pipe:1'],env=self.env,
+                stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
+            self.children.append(child)
+            reader=threading.Thread(target=self._read,args=(sink,child))
+            self.readers.append(reader);reader.start()
+        with self.condition:
+            if not self.condition.wait_for(lambda:len(self.latest)==2,timeout=5):
+                raise TimeoutError('private audio capture did not start')
+
+    def _read(self,sink,child):
+        sequence=0
+        while not self.stopping:
+            data=child.stdout.read(9600)  # 100ms mono PCM, bounded single latest chunk.
+            if len(data)!=9600:break
+            sequence+=1
+            with self.condition:
+                self.latest[sink]=(sequence,data)
+                self.condition.notify_all()
+
+    def capture(self, sink):
+        if sink not in ('alpha','beta'):
+            raise ValueError('unknown private sink')
+        with self.condition:
+            if not self.condition.wait_for(lambda:sink in self.latest and self.latest[sink][0]>self.consumed[sink],timeout=3):
+                raise TimeoutError('no fresh private audio chunk')
+            sequence,data=self.latest[sink]
+            self.consumed[sink]=sequence
+            return data
+
+    def close(self):
+        self.stopping=True
+        for child in reversed(self.children):
+            if child.poll() is None:
+                child.terminate()
+            try:
+                child.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                child.kill();child.wait(timeout=3)
+            if child.stdout is not None:child.stdout.close()
+        for reader in self.readers:
+            reader.join(timeout=3)
+            if reader.is_alive():raise RuntimeError('private audio reader failed to stop')

@@ -12,7 +12,11 @@ class ReleaseGateTests(unittest.TestCase):
 
     def test_release_preserves_every_pending_m001_physical_and_media_gate(self):
         self.assertEqual(self.ledger['m001_status'], 'partial')
-        self.assertIs(self.ledger['phase_3_authorized'], False)
+        self.assertIs(self.ledger['phase_3_authorized'], True)
+        authorization=json.loads((Path('docs/phase-2') / self.ledger['authorization_record']).read_text())
+        self.assertIs(authorization['phase_3_authorized'], True)
+        self.assertIs(authorization['phase_4_authorized'], False)
+        self.assertEqual(authorization['missions'], [f'M{n:03}' for n in range(17,24)])
         self.assertEqual(set(self.ledger['features']['v0.1']), set(self.ledger['criteria']))
         for feature in self.ledger['features']:
             self.assertFalse(evaluate(self.ledger, feature)['accepted'])

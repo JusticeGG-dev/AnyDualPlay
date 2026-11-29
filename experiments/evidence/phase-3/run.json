@@ -1,0 +1,29 @@
+{
+  "review_date": "2026-11-29",
+  "source_revision": "3d862b028dd98a217df8f07ffd51a9e0f8628338",
+  "run": "https://github.com/JusticeGG-dev/AnyDualPlay/actions/runs/46205438270",
+  "result": "all-five-jobs-success",
+  "host_tests": {
+    "discovered": 53,
+    "passed": 53,
+    "skipped": 0
+  },
+  "normal_linux_tests": {
+    "discovered": 53,
+    "passed": 48,
+    "skipped": 5
+  },
+  "foundation_tests": {
+    "discovered": 53,
+    "passed": 43,
+    "skipped": 10
+  },
+  "design_scenarios_passed": 13,
+  "namespace_protocol": "unshare --net, lo only; tc netem delay 25ms after baseline; media runs non-root",
+  "physical_validation": false,
+  "internet_validation": false,
+  "game_scope": "both processes/rendering headless; game screenshots and assets excluded",
+  "before_optimization_run": "https://github.com/JusticeGG-dev/AnyDualPlay/actions/runs/46205165797",
+  "before_optimization_source": "a64272a1a77dd1ec8925403855e1ac7df4853f49",
+  "comparison_limit": "before/after persistent audio are different CI runners; exploratory. Per-run still-frame cache comparison uses same runner."
+}

@@ -7,7 +7,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: foundation-${{ github.workflow }}-${{ github.ref }}
+  # Keep immutable revisions independent of delayed cancellation of older jobs.
+  group: foundation-${{ github.workflow }}-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   foundation:
@@ -71,7 +72,7 @@ jobs:
   linux-host-poc:
     # Root execution is explicit and restricted to our reviewed experiment branch.
     # Never run these host-control tests automatically on pull-request code.
-    if: github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/mission/002-linux-host-enforcement' || github.ref == 'refs/heads/mission/001-b-vm-validation' || github.ref == 'refs/heads/phase-2/session-engine')
+    if: github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/mission/002-linux-host-enforcement' || github.ref == 'refs/heads/mission/001-b-vm-validation' || github.ref == 'refs/heads/phase-2/session-engine' || github.ref == 'refs/heads/phase-3/loopback-streaming')
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
@@ -106,5 +107,63 @@ jobs:
         with:
           name: linux-host-enforcement-evidence
           path: work/linux-host-evidence/
+          retention-days: 14
+          if-no-files-found: error
+  streaming-loopback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Check out reviewed experiment source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install experiment-only distro media and game tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y ffmpeg pulseaudio pulseaudio-utils xvfb xauth libx11-dev libxtst-dev xbill xgalaga
+      - name: Execute real non-root loopback experiment
+        run: |
+          mkdir -p work/streaming-inventory
+          dpkg-query -W > work/streaming-inventory/packages.txt
+          ffmpeg -version > work/streaming-inventory/ffmpeg-build.txt
+          for p in ffmpeg pulseaudio xbill xgalaga; do
+            cat /usr/share/doc/$p/copyright >> work/streaming-inventory/copyrights.txt
+          done
+          python3 -m streaming.experiment --output work/phase3-loopback --source-revision "$(git rev-parse HEAD)"
+      - name: Preserve only sanitized evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase3-loopback-evidence
+          path: |
+            work/phase3-loopback/result.json
+            work/phase3-loopback/*.jpg
+            work/streaming-inventory/
+          retention-days: 14
+          if-no-files-found: error
+  streaming-isolated-network:
+    # Explicit dispatch only: namespace/tc setup is privileged; media runs as runner.
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/phase-3/loopback-streaming'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Check out reviewed experiment source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install isolated network trial tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y ffmpeg pulseaudio pulseaudio-utils xvfb xauth libx11-dev libxtst-dev iproute2 util-linux
+      - name: Compare same-runner baseline and kernel-delayed loopback
+        run: sh tools/phase3_network_trial.sh
+      - name: Retain only owned sanitized network-trial records
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase3-isolated-network-evidence
+          path: |
+            work/phase3-isolated-baseline/result.json
+            work/phase3-isolated-delay/result.json
           retention-days: 14
           if-no-files-found: error

@@ -32,3 +32,12 @@ Mission 002 calls Ubuntu's external systemd service manager for disposable-host
 tests. Its LGPL-2.1-or-later core and component-specific notices remain applicable;
 no systemd code is linked, copied or redistributed here. Exact tested systemd and
 runtime package revisions are retained with the Mission 002 evidence inventory.
+
+Phase 3 calls external distro FFmpeg and PulseAudio tools. The executed FFmpeg
+build enables GPL components; its original license/build/component obligations
+remain applicable. PulseAudio and its modules retain their own LGPL/component
+notices. External XBill/XGalaga games retain GPL-2.0-or-later and their bundled
+component licenses. No tool binary, source, game asset or game image is redistributed
+here. Exact versions/build flags and full artifact notices are referenced in
+`docs/dependencies.md` and `docs/phase-3/report.md`. No production stack approval
+or codec/patent clearance is implied; Apache-2.0 covers only owned project code.

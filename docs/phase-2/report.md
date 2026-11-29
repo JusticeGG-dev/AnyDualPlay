@@ -1,3 +1,7 @@
+> Historical Phase 2 delivery snapshot. PR #25 was subsequently reviewed and merged
+> with successful main CI. The owner explicitly authorized Phase 3 while retaining
+> every pending criterion; see the [current streaming report](../phase-3/report.md).
+
 # Phase 2 M007–M016 — functional Linux subset and remaining gates
 
 2026-11-28. Research / pre-alpha. PR #25. **Phase 2 is partial; no v0.1 release or
