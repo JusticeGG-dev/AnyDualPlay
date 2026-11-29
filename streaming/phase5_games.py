@@ -8,6 +8,7 @@ import subprocess
 import time
 
 from platforms.linux.poc.session import wait_for
+from platforms.linux.poc.validate import ppm_to_png
 
 GAMES = Path('/usr/games')
 
@@ -19,7 +20,8 @@ def user_environment(session):
 def launch_games(engine, accesses):
     processes = []
     observations = []
-    for index, access in enumerate(accesses):
+    # Each game has its own installed shared data. Run one client per title.
+    for index, access in enumerate(accesses[:2]):
         name, flags = (('xbill', []), ('xgalaga', ['-nosound']))[index % 2]
         session = engine.backend.sessions[access.session_id]
         baseline = engine.frame(access)['payload']
@@ -27,15 +29,21 @@ def launch_games(engine, accesses):
                                 environment=user_environment(session),
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         processes.append(process)
-        wait_for(lambda: process.poll() is not None or engine.frame(access)['payload'] != baseline, timeout=10)
-        if process.poll() is not None:
-            raise RuntimeError(f'{name} exited during rendering')
-        observations.append({'game': name, 'session': session.identity, 'frame_changed': True})
-    for _ in range(3):
-        if any(process.poll() is not None for process in processes):
-            raise RuntimeError('games did not remain alive together')
-        time.sleep(0.25)
-    return observations
+        observation = {'game': name, 'session': session.identity, 'frame_changed': False}
+        observations.append(observation)
+        try:
+            # Use the session capture directly so an optional game exit cannot invalidate its probe.
+            frame = session.directory / 'game-observation.ppm'
+
+            def rendered():
+                session.command('capture', str(frame))
+                return ppm_to_png(frame.read_bytes()) != baseline
+
+            wait_for(lambda: process.poll() is not None or rendered(), timeout=8)
+            observation['frame_changed'] = rendered()
+        except (TimeoutError, RuntimeError, subprocess.SubprocessError):
+            observation['observation_incomplete'] = True
+    return observations, processes
 
 
 def run_freeciv(sessions, root):

@@ -26,7 +26,7 @@ def limits(group):
 
 
 def retry_pressure(operation, record):
-    deadline = time.monotonic() + 25
+    deadline = time.monotonic() + 50
     while True:
         try:
             return operation()

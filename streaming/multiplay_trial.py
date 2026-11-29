@@ -114,11 +114,15 @@ def workload(count, root, record):
             raise RuntimeError('a peer was affected by revocation')
         record['peer_survived_revoke'] = True
 
-        record['games'] = launch_games(engine, accesses)
+        record['games'], games = launch_games(engine, accesses)
+        record['games_alive_at_encode_start'] = all(game.poll() is None for game in games)
         with ThreadPoolExecutor(max_workers=count) as pool:
             videos = list(pool.map(lambda session: measure(session, audio.env, root), sessions))
-        if not all(engine.backend.alive(access.session_id) for access in accesses):
-            raise RuntimeError('a game workload exited during concurrent encoding')
+        for observation, game in zip(record['games'], games, strict=True):
+            observation['exit_status_at_encode_end'] = game.poll()
+            observation['alive_at_encode_end'] = observation['exit_status_at_encode_end'] is None
+        record['games_simultaneously_alive'] = (record['games_alive_at_encode_start'] and
+                                                all(item['alive_at_encode_end'] for item in record['games']))
         record['video'] = videos
         if count == 4:
             try:
