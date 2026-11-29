@@ -167,3 +167,36 @@ jobs:
             work/phase3-isolated-delay/result.json
           retention-days: 14
           if-no-files-found: error
+  native-client-linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install reviewed native client and lab dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y cmake ninja-build qt6-base-dev qt6-multimedia-dev libsdl2-dev ffmpeg pulseaudio pulseaudio-utils xvfb xauth libx11-dev libxtst-dev
+      - name: Build shared SDK and desktop TV client
+        run: |
+          cmake -S clients/shared -B work/native-build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build work/native-build --parallel 2
+          ctest --test-dir work/native-build --output-on-failure
+          QT_QPA_PLATFORM=offscreen work/native-build/anydualplay --tv --self-test
+          cmake --install work/native-build --prefix work/native-package
+      - name: Exercise real GUI video audio input and virtual controller navigation
+        run: |
+          python3 -m streaming.native_client_trial --binary work/native-build/anydualplay --output work/phase4-native --source-revision "$(git rev-parse HEAD)"
+          dpkg-query -W > work/phase4-native/packages.txt
+      - name: Preserve owned GUI and runtime evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase4-native-client-evidence
+          path: |
+            work/phase4-native/
+            work/native-build/Testing/Temporary/LastTest.log
+          retention-days: 14
+          if-no-files-found: error

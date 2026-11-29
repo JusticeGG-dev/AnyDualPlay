@@ -16,9 +16,12 @@ class LabServer(ThreadingHTTPServer):
     request_queue_size = 8
     allow_reuse_address = False
 
-    def __init__(self, address, cert, key, grants, backend, audio):
+    def __init__(self, address, cert, key, grants, backend, audio, *, video_frames=10, fps=10, audio_every=1):
         if address[0] != '127.0.0.1':
             raise ValueError('only numeric IPv4 loopback is permitted')
+        if type(video_frames) is not int or not 1 <= video_frames <= 120 or fps not in (10,30) or audio_every not in (1,3):
+            raise ValueError('unsupported bounded lab stream profile')
+        self.video_frames, self.fps, self.audio_every = video_frames, fps, audio_every
         self.grants, self.backend, self.audio = grants, backend, audio
         self.instance = secrets.token_hex(16)
         self.slots = threading.BoundedSemaphore(8)
@@ -138,6 +141,10 @@ class Handler(BaseHTTPRequestHandler):
                 if self.body():
                     raise ValueError('connect takes no selectors')
                 return self.send(200, self.server.grants.connect(token))
+            if post and self.path == '/revoke':
+                if self.body():raise ValueError('revoke takes no selectors')
+                self.server.grants.action(token,epoch,lambda grant:self.server.grants.revoke(grant['access'].session_id))
+                return self.send(200, {'revoked':True})
             if post and self.path == '/input':
                 data = self.body()
                 if set(data) != {'sequence'}:
@@ -160,19 +167,19 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header('Cache-Control','no-store')
                 self.end_headers()
                 streaming = True
-                for _ in range(10):
+                for frame_index in range(self.server.video_frames):
                     if self.server.closed.is_set():
                         break
                     def packet(grant):
                         jpeg = self.server.image(grant['access'])
                         self.wfile.write(b'--adp-frame\r\nContent-Type: image/jpeg\r\nContent-Length: ' + str(len(jpeg)).encode() + b'\r\n\r\n' + jpeg + b'\r\n')
-                        if self.path == '/avstream':
+                        if self.path == '/avstream' and frame_index % self.server.audio_every == 0:
                             sink = self.server.backend.sessions[grant['access'].session_id].identity
                             pcm = self.server.audio.capture(sink)
                             self.wfile.write(b'--adp-frame\r\nContent-Type: audio/pcm\r\nContent-Length: ' + str(len(pcm)).encode() + b'\r\n\r\n' + pcm + b'\r\n')
                         self.wfile.flush()
                     self.server.grants.action(token,epoch,packet)
-                    time.sleep(.1)
+                    time.sleep(1/self.server.fps)
                 self.wfile.write(b'--adp-frame--\r\n')
                 return
             self.send(404, {'error':'unsupported endpoint'})

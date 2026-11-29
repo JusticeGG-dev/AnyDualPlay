@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Exercise the compiled Qt client against real two-session media on disposable CI."""
+import argparse,array,hashlib,json,os,platform,shutil,subprocess,tempfile,threading,time
+from pathlib import Path
+from core.engine import SessionEngine
+from core.session_budget import Budget,SessionBudgets
+from platforms.linux.poc.session import Session
+from streaming.auth import Grants
+from streaming.backend import LocalX11Backend
+from streaming.experiment import make_certificate
+from streaming.media import PrivateAudio
+from streaming.server import LabServer
+
+
+def run(binary,output,revision):
+    if platform.system()!='Linux' or os.geteuid()==0:raise RuntimeError('non-root disposable Linux only')
+    output=Path(output);output.mkdir(parents=True,exist_ok=False)
+    record={'source_revision':revision,'result':'incomplete','physical_validation':False,'clients':[]}
+    engine=audio=server=display=thread=None
+    with tempfile.TemporaryDirectory(prefix='adp-native-') as directory:
+        root=Path(directory);root.chmod(0o700)
+        try:
+            probe=root/'probe';subprocess.run(['cc','-O2','platforms/linux/poc/probe.c','-o',str(probe),'-lX11','-lXtst'],check=True,timeout=30)
+            backend=LocalX11Backend(root,probe);engine=SessionEngine(backend,Budget(2,1280,0))
+            accesses=[engine.start(owner,Budget(1,640,0)) for owner in ('native-a','native-b')]
+            display=Session('alpha',SessionBudgets(Budget(1,640,0)),root/'ui',probe,screen_size=(1280,800));display.start()
+            audio=PrivateAudio(root/'audio');audio.start()
+            subprocess.run(['pactl','load-module','module-null-sink','sink_name=client','rate=48000','channels=1'],env=audio.env,check=True,stdout=subprocess.DEVNULL,timeout=5)
+            subprocess.run(['pactl','set-default-sink','client'],env=audio.env,check=True,timeout=5)
+            cert,key=make_certificate(root);grants=Grants(engine)
+            server=LabServer(('127.0.0.1',0),cert,key,grants,backend,audio,video_frames=30,fps=30,audio_every=3)
+            thread=threading.Thread(target=server.serve_forever);thread.start()
+            for index,mode in enumerate(('desktop','tv')):
+                peer=accesses[1-index];peer_before=hashlib.sha256(engine.frame(peer)['payload']).hexdigest()
+                config={'url':'https://127.0.0.1:'+str(server.server_address[1]),'certificate':str(cert),
+                        'code':grants.approve(accesses[index]),'evidence':str((output/mode).resolve())}
+                env={**os.environ,**display.env,**audio.env,'PULSE_SINK':'client','QT_QPA_PLATFORM':'xcb'}
+                monitor=subprocess.Popen(['ffmpeg','-hide_banner','-loglevel','error','-f','pulse','-fragment_size','9600',
+                    '-i','client.monitor','-t','3','-ac','1','-ar','48000','-f','s16le','pipe:1'],env=audio.env,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
+                try:
+                    result=subprocess.run([str(Path(binary).resolve()),'--config-stdin',*(['--tv'] if mode=='tv' else [])],
+                        input=json.dumps(config),text=True,capture_output=True,env=env,timeout=25)
+                    pcm,_=monitor.communicate(timeout=10)
+                finally:
+                    if monitor.poll() is None:monitor.kill();monitor.wait(timeout=3)
+                if result.returncode:raise RuntimeError('Qt client failed: '+str(result.returncode)+' '+result.stderr[-1800:])
+                metrics=json.loads((output/(mode+'.json')).read_text())
+                assert metrics['video_frames']==30 and metrics['audio_chunks']==10 and metrics['input_acknowledgments']>=1
+                assert metrics['queued_audio_bytes']>0 and metrics['sdl_virtual_controller_navigation']
+                samples=array.array('h',pcm);frequencies=[]
+                for offset in range(0,len(samples)-4800,4800):
+                    chunk=samples[offset:offset+4800]
+                    if sum(x*x for x in chunk)/4800>10000:
+                        frequencies.append(sum(chunk[i-1]<=0<chunk[i] for i in range(1,len(chunk)))*10)
+                assert any(abs(f-(440 if index==0 else 880))<35 for f in frequencies),frequencies
+                assert hashlib.sha256(engine.frame(peer)['payload']).hexdigest()==peer_before
+                metrics.update(mode=mode,client_sink_tone_verified=True,observed_tone_windows_hz=frequencies,peer_unchanged=True)
+                record['clients'].append(metrics);grants.revoke(accesses[index].session_id)
+            record['result']='passed-native-Qt-Linux-lab-only'
+        except BaseException as exc:
+            record.update(result='failed',error_type=type(exc).__name__);raise
+        finally:
+            errors=[]
+            if server:server.closed.set();server.shutdown();server.server_close();thread.join(timeout=10)
+            for target in (audio,display,engine):
+                if target:
+                    try:target.close() if hasattr(target,'close') else target.stop()
+                    except Exception as exc:errors.append(type(exc).__name__)
+            record['cleanup_errors']=errors;record['reservations_empty']=not engine or not engine.budgets.snapshot()
+            if errors:record['result']='failed-cleanup'
+            (output/'result.json').write_text(json.dumps(record,indent=2)+'\n')
+    return record
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--binary',required=True);p.add_argument('--output',required=True);p.add_argument('--source-revision',required=True);a=p.parse_args();print(json.dumps({'result':run(a.binary,a.output,a.source_revision)['result']}))

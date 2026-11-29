@@ -84,3 +84,16 @@ package advisories require a fresh review before production exposure.
 Sunshine, Moonlight, GStreamer/WebRTC and Wolf were investigated before selecting
 this thin lab adapter; [decision and immutable source observations](../research/phase-3-stack.md).
 Apache-2.0 still covers only owned source. No GPL dependency is relicensed here.
+
+## Phase 4 shared native client experiment
+
+Qt 6 Core/Network/Gui/Widgets/Multimedia/Test and SDL2 are external experiment tools
+and dynamically linked libraries; exact distro/build versions and component
+notices must be retained. Qt modules used here require LGPLv3/GPL/commercial terms;
+our source remains Apache-2.0 and no Qt binary/source is committed. Redistribution
+requires the applicable notices, library replacement/relinking rights and all
+third-party terms; no production bundle or store licensing approval is implied.
+SDL2 is Zlib; optional build fallback is SDL2-2.30.12 official archive with verified
+SHA256 ac356ea55e8b9dd0b2d1fa27da40ef7e238267ccf9324704850d5d47375b48ea.
+CMake/Ninja are build tools only. No Moonlight GPL code is linked/copied; the
+[architecture decision](../research/phase-4-client-stack.md) preserves that boundary.
