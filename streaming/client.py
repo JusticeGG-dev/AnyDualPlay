@@ -125,7 +125,7 @@ class Client:
         self.sequence += 1
         status,data = self.request('/input',{'sequence':self.sequence})
         if status != 200:
-            raise PermissionError('input denied')
+            raise PermissionError(f'input denied (HTTP {status})')
         return json.loads(data)['events']
 
 

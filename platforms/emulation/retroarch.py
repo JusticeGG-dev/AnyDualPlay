@@ -76,18 +76,21 @@ class GameBoyBackend(LocalX11Backend):
 
         try:
             self.window = wait_for(visible_window, timeout=10)
-            subprocess.run([str(XDOTOOL), 'windowfocus', self.window], env=session.env, check=True,
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3)
+            self.focus(session, self.window)
             # A mapped window can precede guest execution. Wait for the guest's own
             # audio before publishing a pairable health endpoint.
             wait_for(lambda: any(self.audio.capture(session.identity)), timeout=6)
         except TimeoutError as exc:
             raise RuntimeError(f'emulator did not reach guest audio readiness: {diagnostic()}') from exc
 
+    @staticmethod
+    def focus(session, window):
+        subprocess.run([str(XDOTOOL), 'windowfocus', window], env=session.env, check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3)
+
     def input(self, sid):
         session = self.sessions[sid]
-        subprocess.run([str(XDOTOOL), 'windowfocus', self.window, 'keydown', 'space',
-                        'sleep', '0.12', 'keyup', 'space'], env=session.env, check=True,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3)
+        self.focus(session, self.window)
+        session.command('key-hold')
         self.inputs += 1
         return self.inputs

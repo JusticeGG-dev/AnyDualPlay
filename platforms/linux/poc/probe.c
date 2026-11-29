@@ -39,11 +39,15 @@ int main(int argc, char **argv) {
                 XSync(d, False);
             }
         }
-    } else if (argc == 2 && !strcmp(argv[1], "key")) {
+    } else if (argc == 2 && (!strcmp(argv[1], "key") || !strcmp(argv[1], "key-hold"))) {
         int a, b, c, v;
         if (!XTestQueryExtension(d, &a, &b, &c, &v)) return 3;
         KeyCode key = XKeysymToKeycode(d, XK_space);
         XTestFakeKeyEvent(d, key, True, CurrentTime);
+        if (!strcmp(argv[1], "key-hold")) {
+            XSync(d, False);
+            usleep(120000); /* Let a frame-polled guest observe the button down. */
+        }
         XTestFakeKeyEvent(d, key, False, CurrentTime);
         XSync(d, False);
     } else if (argc == 3 && !strcmp(argv[1], "capture")) {

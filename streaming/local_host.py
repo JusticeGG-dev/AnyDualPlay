@@ -74,8 +74,8 @@ if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--duration', type=int, default=120)
     parser.add_argument('--sessions', type=int, default=2)
-    parser.add_argument('--workload', type=Workload, default=Workload.LINUX_PROBE,
-                        choices=(Workload.LINUX_PROBE, *CORES))
+    parser.add_argument('--workload', default=Workload.LINUX_PROBE.value,
+                        choices=[mode.value for mode in (Workload.LINUX_PROBE, *CORES)])
     parser.add_argument('--variant', type=int, choices=(0, 1), default=0)
     options = parser.parse_args()
-    serve(options.duration, options.sessions, workload=options.workload, variant=options.variant)
+    serve(options.duration, options.sessions, workload=Workload(options.workload), variant=options.variant)
