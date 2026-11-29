@@ -81,7 +81,7 @@ def decode_jpeg(jpeg):
 
 
 class PrivateAudio:
-    def __init__(self, directory, *, max_sessions=2):
+    def __init__(self, directory, *, max_sessions=2, generate_tones=True):
         self.identities = session_slots(max_sessions)
         self.directory = Path(directory)
         self.directory.mkdir(mode=0o700)
@@ -90,6 +90,7 @@ class PrivateAudio:
                     'XDG_RUNTIME_DIR': str(self.directory.resolve()),
                     'PULSE_SERVER': 'unix:' + str(self.socket.resolve()), 'LANG': 'C'}
         self.children = []
+        self.generate_tones = generate_tones
         self.condition = threading.Condition()
         self.latest = {}
         self.consumed = dict.fromkeys(self.identities, 0)
@@ -104,7 +105,7 @@ class PrivateAudio:
             env=self.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
         from platforms.linux.poc.session import wait_for
         wait_for(lambda: self.socket.exists(), timeout=5)
-        for sink in self.identities:
+        for sink in self.identities if self.generate_tones else ():
             frequency = tone_frequency(sink)
             env = {**self.env, 'PULSE_SINK':sink}
             self.children.append(subprocess.Popen(['ffmpeg','-hide_banner','-loglevel','error',

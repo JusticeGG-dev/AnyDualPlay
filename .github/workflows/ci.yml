@@ -280,6 +280,28 @@ jobs:
           path: work/phase5-upstream/result.json
           retention-days: 14
           if-no-files-found: error
+  emulator-hybrid-loopback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install distro emulator and disposable display packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y retroarch libretro-mgba libretro-gambatte xdotool xvfb xauth pulseaudio ffmpeg libx11-dev libxtst-dev
+      - name: Replay owned emulated programs on separate loopback hosts
+        run: python3 -m streaming.phase6_trial --output work/phase6-emulators --source-revision "$(git rev-parse HEAD)"
+      - name: Retain sanitized emulator and hybrid observations
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase6-emulator-hybrid
+          path: work/phase6-emulators/result.json
+          retention-days: 14
+          if-no-files-found: error
   native-client-desktop-builds:
     strategy:
       fail-fast: false
