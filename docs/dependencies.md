@@ -87,7 +87,7 @@ Apache-2.0 still covers only owned source. No GPL dependency is relicensed here.
 
 ## Phase 4 shared native client experiment
 
-Qt 6 Core/Network/Gui/Widgets/Multimedia/Test and SDL2 are external experiment tools
+Qt 6 Core/Network/Gui/Widgets/Test and SDL2 are external experiment tools
 and dynamically linked libraries; exact distro/build versions and component
 notices must be retained. Qt modules used here require LGPLv3/GPL/commercial terms;
 our source remains Apache-2.0 and no Qt binary/source is committed. Redistribution

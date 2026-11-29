@@ -178,13 +178,13 @@ jobs:
       - name: Install reviewed native client and lab dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y cmake ninja-build qt6-base-dev qt6-multimedia-dev libsdl2-dev ffmpeg pulseaudio pulseaudio-utils xvfb xauth libx11-dev libxtst-dev
+          sudo apt-get install --no-install-recommends -y cmake ninja-build qt6-base-dev libsdl2-dev ffmpeg pulseaudio pulseaudio-utils xvfb xauth libx11-dev libxtst-dev
       - name: Build shared SDK and desktop TV client
         run: |
           cmake -S clients/shared -B work/native-build -G Ninja -DCMAKE_BUILD_TYPE=Release
           cmake --build work/native-build --parallel 2
           ctest --test-dir work/native-build --output-on-failure
-          QT_QPA_PLATFORM=offscreen work/native-build/anydualplay --tv --self-test
+          QT_QPA_PLATFORM=offscreen SDL_AUDIODRIVER=dummy work/native-build/anydualplay --tv --self-test
           cmake --install work/native-build --prefix work/native-package
           cmake -S clients/shared/tests/consumer -B work/sdk-consumer -G Ninja -DCMAKE_PREFIX_PATH="$PWD/work/native-package"
           cmake --build work/sdk-consumer --parallel 2
@@ -220,13 +220,13 @@ jobs:
         run: |
           python3 -m venv work/qt-installer
           work/qt-installer/bin/python -m pip install aqtinstall==3.3.0
-          work/qt-installer/bin/python -m aqt install-qt mac desktop 6.8.3 clang_64 -m qtmultimedia -O Qt
+          work/qt-installer/bin/python -m aqt install-qt mac desktop 6.8.3 clang_64 -O Qt
       - name: Install pinned Qt build tools on Windows runner
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           python -m pip install aqtinstall==3.3.0
-          python -m aqt install-qt windows desktop 6.8.3 win64_msvc2022_64 -m qtmultimedia -O Qt
+          python -m aqt install-qt windows desktop 6.8.3 win64_msvc2022_64 -O Qt
       - name: Compile and run real SDK and UI smoke on macOS runner
         if: runner.os == 'macOS'
         run: |
@@ -234,7 +234,7 @@ jobs:
           cmake -S clients/shared -B work/native-matrix -DCMAKE_PREFIX_PATH="$PWD/Qt/6.8.3/macos" -DCMAKE_BUILD_TYPE=Release
           cmake --build work/native-matrix --parallel 2
           ctest --test-dir work/native-matrix --output-on-failure
-          QT_QPA_PLATFORM=offscreen work/native-matrix/anydualplay --tv --self-test > work/native-smoke.json
+          QT_QPA_PLATFORM=offscreen SDL_AUDIODRIVER=dummy work/native-matrix/anydualplay --tv --self-test > work/native-smoke.json
       - name: Compile and run real SDK and UI smoke on Windows runner
         if: runner.os == 'Windows'
         shell: pwsh
@@ -247,6 +247,7 @@ jobs:
           ctest --test-dir work/native-matrix -C Release --output-on-failure
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $env:QT_QPA_PLATFORM='offscreen'
+          $env:SDL_AUDIODRIVER='dummy'
           work/native-matrix/Release/anydualplay.exe --tv --self-test > work/native-smoke.json
           exit $LASTEXITCODE
       - name: Retain compiled platform smoke evidence

@@ -34,7 +34,7 @@ def run(binary,output,revision):
                 peer=accesses[1-index];peer_before=hashlib.sha256(engine.frame(peer)['payload']).hexdigest()
                 config={'url':'https://127.0.0.1:'+str(server.server_address[1]),'certificate':str(cert),
                         'code':grants.approve(accesses[index]),'audio_output':'ADP'+mode,'evidence':str((output/mode).resolve())}
-                env={**os.environ,**display.env,**audio.env,'PULSE_SINK':'adp'+mode,'QT_QPA_PLATFORM':'xcb'}
+                env={**os.environ,**display.env,**audio.env,'PULSE_SINK':'adp'+mode,'QT_QPA_PLATFORM':'xcb','SDL_AUDIODRIVER':'pulseaudio'}
                 monitor=subprocess.Popen(['ffmpeg','-hide_banner','-loglevel','error','-f','pulse','-fragment_size','9600',
                     '-i','adp'+mode+'.monitor','-t','3','-ac','1','-ar','48000','-f','s16le','pipe:1'],env=audio.env,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
                 try:

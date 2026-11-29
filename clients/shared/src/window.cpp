@@ -11,7 +11,6 @@
 #include <QElapsedTimer>
 #include <QThread>
 #include <QIcon>
-#include <QMediaDevices>
 #include <QMessageBox>
 
 Window::Window(bool tv) {
@@ -31,7 +30,7 @@ Window::Window(bool tv) {
     connect(browse,&QPushButton::clicked,this,[this]{auto path=QFileDialog::getOpenFileName(this,"Choose trusted host certificate",{},"Certificates (*.pem *.crt)");if(!path.isEmpty())certificate->setText(path);});
     audioOutput=new QComboBox;audioOutput->setAccessibleName("Audio output");
     audioOutput->addItem("System default",QString());
-    for(const auto &device:QMediaDevices::audioOutputs())audioOutput->addItem(device.description(),device.description());
+    for(int i=0;i<SDL_GetNumAudioDevices(0);++i){QString name=QString::fromUtf8(SDL_GetAudioDeviceName(i,0));audioOutput->addItem(name,name);}
     layout->addWidget(audioOutput);
     connect(audioOutput,&QComboBox::currentIndexChanged,this,[this]{sdk.setAudioOutput(audioOutput->currentData().toString());});
     screen=new QLabel("Pair to receive this session's live video. Input is off.");screen->setObjectName("screen");screen->setAlignment(Qt::AlignCenter);screen->setMinimumSize(480,240);layout->addWidget(screen,1);

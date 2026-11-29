@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "anydualplay/sdk.h"
-#include <QAudioDevice>
-#include <QAudioFormat>
-#include <QMediaDevices>
+#define SDL_MAIN_HANDLED
+#include <SDL.h>
 #include <QBuffer>
 #include <QImageReader>
 #include <QJsonDocument>
@@ -60,8 +59,8 @@ bool validEndpoint(const QUrl &u) {
     return u.isValid() && u.scheme()=="https" && u.host()=="127.0.0.1" && u.port()>0 &&
         (u.path().isEmpty()||u.path()=="/") && !u.hasQuery() && !u.hasFragment() && u.userInfo().isEmpty();
 }
-Client::Client(QObject *parent):QObject(parent) { network.setProxy(QNetworkProxy::NoProxy);audioTimer.setInterval(10);connect(&audioTimer,&QTimer::timeout,this,&Client::pumpAudio);audioTimer.start(); }
-Client::~Client() { disconnectLocal(); }
+Client::Client(QObject *parent):QObject(parent) { network.setProxy(QNetworkProxy::NoProxy);SDL_SetMainReady();SDL_InitSubSystem(SDL_INIT_AUDIO); }
+Client::~Client() { disconnectLocal();SDL_QuitSubSystem(SDL_INIT_AUDIO); }
 bool Client::configure(const QUrl &endpoint,const QByteArray &certificate) {
     if(!token.isEmpty()||stream||!validEndpoint(endpoint)) return false;
     const auto certs=QSslCertificate::fromData(certificate);
@@ -127,30 +126,16 @@ void Client::consume(const Part &part) {
     }
     if(part.type!="audio/pcm"||part.data.size()%2||part.data.size()>19200) invalid();
     chunks++;pcmBytes+=part.data.size();
-    if(!audio) {
-        QAudioFormat format;format.setSampleRate(48000);format.setChannelCount(1);format.setSampleFormat(QAudioFormat::Int16);
-        auto device=QMediaDevices::defaultAudioOutput();
-        if(!audioPreference.isEmpty()) {
-            device=QAudioDevice();
-            for(const auto &candidate:QMediaDevices::audioOutputs()) if(candidate.description()==audioPreference){device=candidate;break;}
-        }
-        if(device.isNull()||!device.isFormatSupported(format)) { emit stateChanged("Video active — audio output unavailable");return; }
-        audio=new QAudioSink(device,format,this);audio->setBufferSize(19200);audioOut=audio->start();
+    if(!audioDevice) {
+        SDL_AudioSpec wanted{},obtained{};wanted.freq=48000;wanted.format=AUDIO_S16LSB;wanted.channels=1;wanted.samples=1024;
+        const auto name=audioPreference.toUtf8();
+        audioDevice=SDL_OpenAudioDevice(name.isEmpty()?nullptr:name.constData(),0,&wanted,&obtained,0);
+        if(!audioDevice) {emit stateChanged("Video active — selected audio output unavailable");return;}
     }
-    if(pendingAudio.size()+part.data.size()>38400) {
-        int remove=pendingAudio.size()+part.data.size()-38400;
-        remove=(remove+1)&~1;pendingAudio.remove(0,remove);droppedBytes+=remove;
-    }
-    pendingAudio+=part.data;pumpAudio();
-}
-void Client::pumpAudio() {
-    if(!audioOut||!audio||pendingAudio.isEmpty())return;
-    auto available=qMin<qint64>(pendingAudio.size(),audio->bytesFree());
-    available&=~qint64(1);
-    if(available<=0)return;
-    auto wrote=audioOut->write(pendingAudio.constData(),available);
-    if(wrote>0){playedBytes+=wrote;pendingAudio.remove(0,wrote);}
-
+    const auto queued=SDL_GetQueuedAudioSize(audioDevice);
+    if(queued+quint32(part.data.size())>38400) {droppedBytes+=queued;SDL_ClearQueuedAudio(audioDevice);}
+    if(SDL_QueueAudio(audioDevice,part.data.constData(),part.data.size())<0) invalid();
+    playedBytes+=part.data.size();SDL_PauseAudioDevice(audioDevice,0);
 }
 void Client::startStream() {
     if(!authorized()||stream) return;
@@ -175,8 +160,8 @@ void Client::forget() { disconnectLocal();token.clear(); }
 void Client::disconnectLocal() {
     generation++;
     if(stream) {auto reply=stream;stream=nullptr;reply->abort();reply->deleteLater();}
-    if(audio) {audio->stop();delete audio;audio=nullptr;audioOut=nullptr;}
-    pendingAudio.clear();epoch=0;emit stateChanged("Disconnected — input off");
+    if(audioDevice) {SDL_CloseAudioDevice(audioDevice);audioDevice=0;}
+    epoch=0;emit stateChanged("Disconnected — input off");
 }
 void Client::revoke() {
     if(!authorized()) {fail("Connect before ending host access.");return;}
@@ -187,7 +172,7 @@ QJsonObject Client::metrics() const {
     return {{"video_frames",frames},{"audio_chunks",chunks},{"received_pcm_bytes",double(pcmBytes)},
             {"queued_audio_bytes",double(playedBytes)},{"dropped_audio_bytes",double(droppedBytes)},
             {"input_acknowledgments",acknowledgments},{"first_decoded_frame_ms",firstFrameMs},{"stream_duration_ms",durationMs},{"observed_video_fps",durationMs>0?frames*1000/durationMs:0},
-            {"audio_processed_us",audio?double(audio->processedUSecs()):0},
-            {"audio_error",audio?int(audio->error()):-1},{"audio_state",audio?int(audio->state()):-1},{"audio_bytes_free",audio?double(audio->bytesFree()):0},{"pending_audio_bytes",pendingAudio.size()},{"physical_playback_validated",false}};
+            {"audio_backend","SDL2"},{"audio_processed_us",audioDevice?double(qMax<qint64>(0,playedBytes-SDL_GetQueuedAudioSize(audioDevice)))*1e6/96000:0},
+            {"pending_audio_bytes",audioDevice?double(SDL_GetQueuedAudioSize(audioDevice)):0},{"physical_playback_validated",false}};
 }
 }

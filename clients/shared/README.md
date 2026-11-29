@@ -11,7 +11,7 @@ Physical controllers/TV devices are not validated by an SDL virtual device test.
 
 ```sh
 sudo apt-get update
-sudo apt-get install --no-install-recommends -y cmake ninja-build qt6-base-dev qt6-multimedia-dev libsdl2-dev
+sudo apt-get install --no-install-recommends -y cmake ninja-build qt6-base-dev libsdl2-dev
 cmake -S clients/shared -B work/native-build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build work/native-build --parallel 2
 ctest --test-dir work/native-build --output-on-failure

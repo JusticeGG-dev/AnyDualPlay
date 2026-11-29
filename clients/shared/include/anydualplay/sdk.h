@@ -6,7 +6,6 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QSslConfiguration>
-#include <QAudioSink>
 #include <QElapsedTimer>
 #include <QTimer>
 #include <QJsonObject>
@@ -61,11 +60,7 @@ private:
     QNetworkReply *stream=nullptr;
     Multipart parser;
     QString audioPreference;
-    QAudioSink *audio=nullptr;
-    QIODevice *audioOut=nullptr;
-    QTimer audioTimer;
-    QByteArray pendingAudio;
-    void pumpAudio();
+    quint32 audioDevice=0;
     QElapsedTimer clock;
     int frames=0, chunks=0, acknowledgments=0;
     qint64 pcmBytes=0, playedBytes=0, droppedBytes=0;
