@@ -14,7 +14,7 @@ import time
 
 from core.engine import SessionEngine
 from core.session_budget import AdmissionError, Budget
-from platforms.linux.host.gpu import render_devices
+from platforms.linux.host.gpu import render_devices, validate_vaapi_h264
 from streaming.auth import Grants
 from streaming.backend import LocalX11Backend
 from streaming.client import Client
@@ -152,7 +152,7 @@ def workload(count, root, record):
             raise RuntimeError('owned loopback cleanup unresolved')
 
 
-def run(output, revision):
+def run(output, revision, *, render_device=None):
     if platform.system() != 'Linux' or os.geteuid() == 0:
         raise RuntimeError('requires non-root disposable Linux')
     output.mkdir(parents=True, exist_ok=False)
@@ -162,9 +162,12 @@ def run(output, revision):
     try:
         record['ffmpeg'] = subprocess.check_output(['ffmpeg', '-version'], text=True, timeout=5).splitlines()[0]
         record['packages'] = subprocess.check_output(
-            ['dpkg-query', '-W', '-f=${Package}=${Version}\n', 'xbill', 'xgalaga',
+            ['dpkg-query', '-W', '-f=${Package}=${Version}\n', 'xbill', 'xmahjongg',
              'freeciv-client-gtk3', 'freeciv-server'], text=True, timeout=5,
         ).splitlines()
+        if render_device is not None:
+            record['hardware_validation'] = validate_vaapi_h264(render_device)
+            record['hardware_encoding_tested'] = True
         for count in (3, 4):
             trial = {'sessions': count}
             record['trials'].append(trial)
@@ -182,5 +185,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--source-revision', required=True)
+    parser.add_argument('--render-device', help='explicit authorized DRM node for a bounded VA-API probe')
     options = parser.parse_args()
-    run(options.output, options.source_revision)
+    run(options.output, options.source_revision, render_device=options.render_device)

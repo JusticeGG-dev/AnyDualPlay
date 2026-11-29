@@ -218,7 +218,7 @@ jobs:
       - name: Install reviewed private lab dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y ffmpeg pulseaudio xvfb xauth libx11-dev libxtst-dev xbill xgalaga freeciv-client-gtk3 freeciv-server iproute2
+          sudo apt-get install --no-install-recommends -y ffmpeg pulseaudio xvfb xauth libx11-dev libxtst-dev xbill xmahjongg freeciv-client-gtk3 freeciv-server iproute2
       - name: Measure real three and four session runs
         run: python3 -m streaming.multiplay_trial --output work/phase5-multiplay --source-revision "$(git rev-parse HEAD)"
       - name: Retain sanitized measurements

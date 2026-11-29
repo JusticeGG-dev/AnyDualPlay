@@ -14,7 +14,9 @@ GAMES = Path('/usr/games')
 
 
 def user_environment(session):
-    return {**session.env, 'HOME': str(session.directory), 'SDL_AUDIODRIVER': 'dummy'}
+    return {**session.env, 'HOME': str(session.directory), 'SDL_AUDIODRIVER': 'dummy',
+            'GDK_BACKEND': 'x11', 'GSETTINGS_BACKEND': 'memory', 'NO_AT_BRIDGE': '1',
+            'LP_NUM_THREADS': '1'}
 
 
 def launch_games(engine, accesses):
@@ -22,10 +24,10 @@ def launch_games(engine, accesses):
     observations = []
     # Each game has its own installed shared data. Run one client per title.
     for index, access in enumerate(accesses[:2]):
-        name, flags = (('xbill', []), ('xgalaga', ['-nosound']))[index % 2]
+        name = ('xbill', 'xmahjongg')[index]
         session = engine.backend.sessions[access.session_id]
         baseline = engine.frame(access)['payload']
-        process = session.spawn([str(GAMES / name), *flags], memory=256, cwd=session.directory,
+        process = session.spawn([str(GAMES / name)], memory=256, cwd=session.directory,
                                 environment=user_environment(session),
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         processes.append(process)
@@ -75,23 +77,33 @@ def run_freeciv(sessions, root):
             if binary is None:
                 raise RuntimeError('Freeciv GTK client is unavailable')
             players = ('adp_one', 'adp_two')
-            clients = [
-                session.spawn(
-                    [str(binary), '--autoconnect', '--server', '127.0.0.1', '--port', str(port),
-                     '--Announce', 'none', '--name', player],
-                    memory=512, cwd=session.directory, environment=user_environment(session),
-                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                )
-                for player, session in zip(players, sessions, strict=True)
-            ]
+            clients = []
+            for player, session in zip(players, sessions, strict=True):
+                client_log = session.directory / 'freeciv-client.log'
+                with client_log.open('wb') as details:
+                    client = session.spawn(
+                        [str(binary), '--autoconnect', '--server', '127.0.0.1', '--port', str(port),
+                         '--Announce', 'none', '--name', player],
+                        memory=1024, cwd=session.directory, environment=user_environment(session),
+                        stdout=details, stderr=details,
+                    )
+                clients.append((client, client_log))
 
             def command(text):
                 server.stdin.write(text + '\n')
                 server.stdin.flush()
 
             def connections_established():
-                if any(client.poll() is not None for client in clients):
-                    raise RuntimeError('a Freeciv client exited before joining')
+                for client, log in clients:
+                    if client.poll() is None:
+                        continue
+                    contents = log.read_text(errors='replace').lower()[:4096]
+                    categories = {'unknown option': 'command line', 'cannot open display': 'X11',
+                                  'cannot allocate memory': 'memory', 'failed to allocate': 'memory',
+                                  'could not open tileset': 'tileset', 'error while loading': 'dependency',
+                                  'invalid announce': 'announcement'}
+                    category = next((kind for key, kind in categories.items() if key in contents), 'unknown')
+                    raise RuntimeError(f'Freeciv client exited with {client.returncode} before joining ({category})')
                 command('list connections')
                 data = log_path.read_text(errors='replace')[-16_384:]
                 return all(re.search(rf'{player}[^\n]*command access level', data) for player in players)
@@ -103,7 +115,7 @@ def run_freeciv(sessions, root):
                 time.sleep(0.25)
             command('start')
             wait_for(lambda: 'Starting game.' in log_path.read_text(errors='replace'), timeout=10)
-            if any(client.poll() is not None for client in clients):
+            if any(client.poll() is not None for client, _ in clients):
                 raise RuntimeError('a Freeciv client exited during the match transition')
             return {'game': 'Freeciv', 'sessions': [session.identity for session in sessions],
                     'listener': '127.0.0.1', 'established_players': 2, 'match_started': True}

@@ -18,7 +18,7 @@ def measure(session, audio_env, directory):
         '-thread_queue_size', '16', '-f', 'x11grab', '-framerate', '24', '-video_size', '640x480',
         '-i', session.env['DISPLAY'], '-thread_queue_size', '16', '-f', 'pulse', '-fragment_size', '9600',
         '-i', f'{session.identity}.monitor', '-map', '0:v:0', '-map', '1:a:0',
-        '-t', '2', '-fs', '2097152', '-c:v', 'libx264', '-preset', 'ultrafast',
+        '-t', '5', '-fs', '2097152', '-c:v', 'libx264', '-preset', 'ultrafast',
         '-tune', 'zerolatency', '-threads:v', '1', '-pix_fmt', 'yuv420p',
         '-c:a', 'aac', '-b:a', '64k', '-threads:a', '1', str(output),
         env={**audio_env, **session.env},
@@ -38,7 +38,7 @@ def measure(session, audio_env, directory):
                     '-map', '0:v:0', '-threads', '1', '-f', 'framemd5', '-')
     decode_elapsed = time.monotonic() - start
     frame_digests = [line.rsplit(b',', 1)[-1] for line in raw.splitlines() if not line.startswith(b'#')]
-    if len(frame_digests) < 24 or len(frame_digests) != len(video_pts) or len(audio_pts) < 40:
+    if len(frame_digests) < 100 or len(frame_digests) != len(video_pts) or len(audio_pts) < 180:
         raise RuntimeError('insufficient decoded video or audio timestamps')
     pcm = media_run('ffmpeg', '-hide_banner', '-loglevel', 'error', '-threads', '1', '-i', str(output),
                     '-map', '0:a:0', '-ac', '1', '-ar', '48000', '-f', 's16le', '-')
