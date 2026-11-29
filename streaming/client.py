@@ -11,13 +11,14 @@ import sys
 import time
 from urllib.parse import urlsplit
 
-from streaming.media import decode_jpeg
+from streaming.media import LAB_VIEWPORTS, decode_jpeg
 
 
 class Client:
     def __init__(self, url, certificate):
         parsed = urlsplit(url)
-        if parsed.scheme != 'https' or parsed.hostname != '127.0.0.1' or parsed.path not in ('','/') or parsed.query or parsed.username or parsed.password:
+        if (parsed.scheme != 'https' or parsed.hostname != '127.0.0.1' or not parsed.port
+                or parsed.path not in ('', '/') or '?' in url or '#' in url or parsed.username is not None):
             raise ValueError('client supports only explicit loopback HTTPS seeds')
         self.host, self.port = parsed.hostname, parsed.port
         self.context = ssl.create_default_context(cafile=str(certificate))
@@ -57,6 +58,7 @@ class Client:
         frames = chunks = payload_bytes = audio_bytes = 0
         first = None
         frequencies = []
+        decoded_sizes = set()
         try:
             connection.request('GET','/avstream',headers={'Authorization':'Bearer '+self.token,
                                'X-Connection-Epoch':str(self.epoch)})
@@ -65,7 +67,10 @@ class Client:
                 raise PermissionError('stream denied')
             while True:
                 boundary = response.readline(256)
-                if boundary == b'--adp-frame--\r\n':break
+                if boundary == b'--adp-frame--\r\n':
+                    if response.read(1) or not frames or not chunks:
+                        raise ValueError('invalid stream termination')
+                    break
                 if boundary != b'--adp-frame\r\n':
                     raise ValueError('invalid stream boundary')
                 kind = response.readline(256).strip()
@@ -80,9 +85,12 @@ class Client:
                     raise ValueError('truncated media part')
                 payload_bytes += size
                 if kind == b'Content-Type: image/jpeg':
-                    decode_jpeg(data);frames += 1
+                    decoded_sizes.add(len(decode_jpeg(data)))
+                    frames += 1
                     if first is None:first = (time.monotonic_ns()-start)/1e6
                 elif kind == b'Content-Type: audio/pcm':
+                    if len(data) % 2 or len(data) > 19200:
+                        raise ValueError('invalid bounded PCM part')
                     samples = array.array('h',data)
                     if sys.byteorder != 'little':samples.byteswap()
                     if len(samples) < 4000:raise ValueError('audio chunk too short')
@@ -95,7 +103,8 @@ class Client:
                     'audio_frequency_median_hz':statistics.median(frequencies),
                     'payload_bytes':payload_bytes,'elapsed_seconds':elapsed,
                     'observed_video_fps':frames/elapsed,'payload_bits_per_second':payload_bytes*8/elapsed,
-                    'first_decoded_frame_ms':first,'physical_playback':False}
+                    'first_decoded_frame_ms':first,'physical_playback':False,
+                    'video_resolutions': [[w, h] for w, h in LAB_VIEWPORTS if w*h*3 in decoded_sizes]}
         finally:
             connection.close()
 

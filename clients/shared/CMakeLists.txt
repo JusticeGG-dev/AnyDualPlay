@@ -34,3 +34,11 @@ install(FILES include/anydualplay/sdk.h DESTINATION include/anydualplay)
 install(FILES cmake/AnyDualPlayClientConfig.cmake DESTINATION lib/cmake/AnyDualPlayClient)
 install(EXPORT AnyDualPlayClientTargets NAMESPACE AnyDualPlay:: DESTINATION lib/cmake/AnyDualPlayClient)
 install(FILES ../../LICENSE ../../THIRD_PARTY_NOTICES.md DESTINATION share/anydualplay)
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  install(PROGRAMS ../../tools/anydualplay-lab-host DESTINATION bin)
+  install(DIRECTORY ../../core ../../streaming ../../platforms
+    DESTINATION share/anydualplay/lab
+    FILES_MATCHING PATTERN "*.py" PATTERN "probe.c"
+    PATTERN "__pycache__" EXCLUDE)
+endif()

@@ -53,8 +53,11 @@ QImage decodeImage(const QByteArray &data) {
     QBuffer source; source.setData(data);source.open(QIODevice::ReadOnly);
     QImageReader reader(&source,"JPEG");
     QImageReader::setAllocationLimit(16);
-    if(reader.size()!=QSize(320,200)) invalid();
-    auto image=reader.read();if(image.isNull()||image.size()!=QSize(320,200)) invalid();return image;
+    const auto size = reader.size();
+    if (size != QSize(320, 200) && size != QSize(640, 400)) invalid();
+    auto image = reader.read();
+    if (image.isNull() || image.size() != size) invalid();
+    return image;
 }
 bool validEndpoint(const QUrl &u) {
     return u.isValid() && u.scheme()=="https" && u.host()=="127.0.0.1" && u.port()>0 &&

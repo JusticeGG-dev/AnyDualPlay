@@ -13,10 +13,13 @@ int main(int argc, char **argv) {
     Display *d = XOpenDisplay(NULL);
     if (!d) return 2;
     Window root = DefaultRootWindow(d);
+    const int scale = DisplayWidth(d, DefaultScreen(d)) == 640 &&
+                      DisplayHeight(d, DefaultScreen(d)) == 400 ? 2 : 1;
+    const int width = 320 * scale, height = 200 * scale;
     if (argc == 3 && !strcmp(argv[1], "app")) {
         int count = 0;
         unsigned long color = !strcmp(argv[2], "alpha") ? 0xcc2244 : 0x2255cc;
-        Window w = XCreateSimpleWindow(d, root, 0, 0, 320, 200, 0, 0, color);
+        Window w = XCreateSimpleWindow(d, root, 0, 0, width, height, 0, 0, color);
         XStoreName(d, w, argv[2]);
         XSelectInput(d, w, ExposureMask | KeyPressMask);
         XMapWindow(d, w);
@@ -32,7 +35,7 @@ int main(int argc, char **argv) {
             }
             if (e.type == Expose || e.type == KeyPress) {
                 XSetForeground(d, gc, color);
-                XFillRectangle(d, w, gc, 0, 0, 320, 200);
+                XFillRectangle(d, w, gc, 0, 0, width, height);
                 XSetForeground(d, gc, 0xffffff);
                 XDrawString(d, w, gc, 20, 40, argv[2], strlen(argv[2]));
                 XFillRectangle(d, w, gc, 20, 70, 5 + count * 3, 25);
@@ -51,14 +54,14 @@ int main(int argc, char **argv) {
         XTestFakeKeyEvent(d, key, False, CurrentTime);
         XSync(d, False);
     } else if (argc == 3 && !strcmp(argv[1], "capture")) {
-        XImage *im = XGetImage(d, root, 0, 0, 320, 200, AllPlanes, ZPixmap);
+        XImage *im = XGetImage(d, root, 0, 0, width, height, AllPlanes, ZPixmap);
         if (!im) return 4;
         FILE *f = fopen(argv[2], "wb");
         if (!f) return 5;
-        fprintf(f, "P6\n320 200\n255\n");
+        fprintf(f, "P6\n%d %d\n255\n", width, height);
         /* CI uses a 24-bit TrueColor Xvfb visual; reject other masks. */
         if (im->red_mask != 0xff0000 || im->green_mask != 0xff00 || im->blue_mask != 0xff) return 6;
-        for (int y = 0; y < 200; y++) for (int x = 0; x < 320; x++) {
+        for (int y = 0; y < height; y++) for (int x = 0; x < width; x++) {
             unsigned long p = XGetPixel(im, x, y);
             fputc((p >> 16) & 255, f); fputc((p >> 8) & 255, f); fputc(p & 255, f);
         }
