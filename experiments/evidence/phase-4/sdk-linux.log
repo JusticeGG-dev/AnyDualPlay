@@ -1,0 +1,29 @@
+Start testing: Nov 29 01:47 UTC
+----------------------------------------------------------
+1/1 Testing: client_sdk
+1/1 Test: client_sdk
+Command: "/home/runner/work/AnyDualPlay/AnyDualPlay/work/native-build/sdk_tests"
+Directory: /home/runner/work/AnyDualPlay/AnyDualPlay/work/native-build
+"client_sdk" start time: Nov 29 01:47 UTC
+Output:
+----------------------------------------------------------
+********* Start testing of SDKTests *********
+Config: Using QtTest library 6.4.2, Qt 6.4.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 13.2.0), ubuntu 24.04
+PASS   : SDKTests::initTestCase()
+PASS   : SDKTests::endpointScope()
+PASS   : SDKTests::grantHeaderSyntax()
+PASS   : SDKTests::incrementalPackets()
+PASS   : SDKTests::malformedLengthRejected()
+PASS   : SDKTests::nativeDecoderBounds()
+PASS   : SDKTests::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 10ms
+********* Finished testing of SDKTests *********
+<end of output>
+Test time =   0.05 sec
+----------------------------------------------------------
+Test Passed.
+"client_sdk" end time: Nov 29 01:47 UTC
+"client_sdk" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Nov 29 01:47 UTC

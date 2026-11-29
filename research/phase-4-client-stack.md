@@ -13,8 +13,8 @@ This is a bounded implementation decision, not universal compatibility approval.
 | Tauri | Rust + platform WebView; Apache/MIT components, per-component review needed | Small UI shell candidate. [Runtime WebView versions differ](https://v2.tauri.app/reference/webview-versions/); device-specific media/gamepad behavior remains. It does not remove the native codec/TV problem. |
 | SDL2-only C++ | Zlib; [official input API](https://wiki.libsdl.org/SDL2/SDL_JoystickAttachVirtual) | Strong rendering/input path; selected for controller events, while Qt supplies existing UI/audio/network/image libraries rather than building forms/accessibility ourselves. |
 
-[Immutable repository observations](../docs/phase-4/upstreams.json) show recent
-activity/unarchived repositories; they do not certify advisories or performance.
+[Immutable repository observations](../docs/phase-4/upstreams.json) record exact activity dates and archival state. Activity varies by project,
+particularly community TV ports; it does not certify advisories or performance.
 Current online Qt documentation may describe a newer release than the executed
 Ubuntu Qt; actual installed versions are authoritative for API/runtime evidence.
 [Qt supported platforms](https://doc.qt.io/qt-6/supported-platforms.html) and
@@ -60,3 +60,21 @@ cannot be advertised as a TV package. Apple TV/tvOS also needs a distinct verifi
 port and signing path. No paid store account, developer license or hardware is
 purchased. The TV mode is a real common UI/input path to test on Linux, not a claim
 of installation on any TV OS. Existing M001/feature/v0.1 gates remain mandatory.
+
+## Existing mobile/TV clients worth integrating before writing more shells
+
+[Moonlight Android](https://github.com/moonlight-stream/moonlight-android) and
+[Moonlight iOS/tvOS](https://github.com/moonlight-stream/moonlight-ios) already
+provide device-specific GameStream clients. Community
+[LG webOS](https://github.com/mariotaku/moonlight-tv) and
+[Samsung Tizen](https://github.com/OneLiberty/moonlight-chrome-tizen) ports also exist.
+Their reviewed repository metadata is GPL v3 family; each runtime/store/device and
+full dependency scope needs verification. Tizen's observed push date is older than
+the other reviewed TV port, so do not infer equal maintenance or security coverage.
+None was installed or advertised as AnyDualPlay support in this experiment.
+
+These are concrete reuse candidates for a later real Wolf/Sunshine host adapter,
+not an excuse to invent nine lab clients or reimplement native hardware decoders.
+A combined GPL client distribution is a distinct licensing choice; our current
+Apache-owned SDK does not relabel their code. Actual GameStream/session/permission
+translation, device testing and distribution obligations remain open decisions.

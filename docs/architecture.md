@@ -88,7 +88,7 @@ Phase 1 can establish source-backed research, reviewed UI/brand/community design
 reconstructed documentation and bounded host evidence. It does not turn a mockup
 or a protocol requirement into production behavior. The owner has authorized
 Phases 2 and 3 while retaining partial prior work and mandatory feature/v0.1
-gates. Phase 4 requires a new explicit authorization.
+gates. Phase 4 has explicit owner authorization; Phase 5 requires a new decision.
 
 Transport candidates (WebRTC, QUIC/TLS and WSS), codecs, client toolkits, pairing
 cryptography, persistent identity storage, telemetry consent, accelerator/device
@@ -96,3 +96,13 @@ access and public-service operations remain decisions requiring evidence and
 [dependency/license review](dependencies.md). The client contract compares primary
 standards without approving a production stack. Broader measured network latency,
 A/V sync, mobile/TV platform support and physical two-user operation remain open.
+
+## Shared native client increment
+
+The [C++/Qt/SDL client](../clients/shared/README.md) reuses one SDK across the
+desktop and TV shell. Qt handles standard TLS/networking, metadata-bounded image
+decode and widgets; SDL supplies audio/controller APIs. The live Linux replay
+uses actual session images, private audio playback/monitor captures and authorized
+input/reconnect/revoke. Builds/UI smoke on other desktops are narrower evidence
+than actual client hardware or Linux-host media tests. Earlier feature/release
+gates and same-UID lab isolation limitations remain; no public transport is added.

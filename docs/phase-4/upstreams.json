@@ -62,5 +62,37 @@
     "pushed_at": "2026-11-28T22:23:39Z",
     "archived": false,
     "license": "Apache-2.0"
+  },
+  {
+    "repository": "moonlight-stream/moonlight-android",
+    "url": "https://github.com/moonlight-stream/moonlight-android",
+    "head": "b48494cb96bff23d8886c4775cc4f39a1075495d",
+    "pushed_at": "2026-10-17T13:51:27Z",
+    "archived": false,
+    "license": "GPL-3.0"
+  },
+  {
+    "repository": "moonlight-stream/moonlight-ios",
+    "url": "https://github.com/moonlight-stream/moonlight-ios",
+    "head": "02dc9780496eeeac6d01c8bbdccb8b6fe71ef28a",
+    "pushed_at": "2026-09-26T21:07:13Z",
+    "archived": false,
+    "license": "GPL-3.0"
+  },
+  {
+    "repository": "mariotaku/moonlight-tv",
+    "url": "https://github.com/mariotaku/moonlight-tv",
+    "head": "358227275e8aa6cc9dc31b309f329451ef2ebbf3",
+    "pushed_at": "2026-11-21T13:29:41Z",
+    "archived": false,
+    "license": "GPL-3.0"
+  },
+  {
+    "repository": "OneLiberty/moonlight-chrome-tizen",
+    "url": "https://github.com/OneLiberty/moonlight-chrome-tizen",
+    "head": "0119eaece01a1ae4a510da805b59d3d101f1b0ca",
+    "pushed_at": "2026-02-15T17:17:45Z",
+    "archived": false,
+    "license": "GPL-3.0"
   }
 ]

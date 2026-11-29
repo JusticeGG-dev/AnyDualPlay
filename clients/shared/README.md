@@ -24,7 +24,7 @@ work/native-package/bin/anydualplay --tv
 Qt/SDL runtime dependencies must remain installed. This installs an experimental
 binary and reusable SDK locally; it is not a signed universal installer or store
 package. Windows/macOS build/smoke commands and exact dependency versions are in
-CI. macOS tests run on GitHub's Intel runner, not the owner's Mac or every Mac CPU.
+CI. macOS build/UI smoke runs on GitHub Intel and Apple Silicon runners, not the owner's Mac. Actual media on Mac devices remains unvalidated.
 Optional SDL2 source fallback is pinned by archive SHA256, not a floating branch.
 
 Configure a loopback HTTPS host address, choose its trusted certificate supplied
