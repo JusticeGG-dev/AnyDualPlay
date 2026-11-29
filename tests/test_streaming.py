@@ -6,7 +6,7 @@ import ssl
 import tempfile
 import threading
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from core.engine import Access
 from streaming.auth import Grants
@@ -96,3 +96,22 @@ class HTTPSPermissionTests(unittest.TestCase):
             finally:
                 server.shutdown();server.server_close();thread.join(timeout=5)
             self.assertFalse(thread.is_alive())
+
+
+class DecoderBoundsTests(unittest.TestCase):
+    def test_untrusted_dimensions_and_envelope_rejected_before_native_decoder(self):
+        from streaming.media import decode_jpeg
+        for data in (b'', b'x'*262145, bytes.fromhex('ffd8ffc0001108ffffffff03011100021100031100'),
+                     bytes.fromhex('ffd8ffda0008'), bytes.fromhex('ffd8ffe10000'),
+                     bytes.fromhex('ffd8ffc000ff0800c80140')):
+            with self.subTest(data_length=len(data)), patch('streaming.media.ffmpeg') as codec:
+                with self.assertRaises(ValueError):decode_jpeg(data)
+                codec.assert_not_called()
+
+    def test_fixed_metadata_only_admits_expected_raw_output_size(self):
+        from streaming.media import decode_jpeg
+        metadata=bytes.fromhex('ffd8ffc000110800c8014003011100021100031100')
+        with patch('streaming.media.ffmpeg',return_value=bytes(320*200*3)):
+            self.assertEqual(len(decode_jpeg(metadata)),320*200*3)
+        with patch('streaming.media.ffmpeg',return_value=b'wrong'):
+            with self.assertRaises(ValueError):decode_jpeg(metadata)

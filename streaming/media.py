@@ -8,7 +8,7 @@ import time
 
 
 def ffmpeg(args, data=None, env=None):
-    result = subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-threads', '1',
+    result = subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-max_alloc', '16777216', '-threads', '1',
                              *args], input=data, stdout=subprocess.PIPE,
                             stderr=subprocess.PIPE, timeout=8, env=env, check=True)
     if len(result.stdout) > 1024 * 1024:
@@ -21,7 +21,42 @@ def encode_jpeg(png):
                    '-c:v','mjpeg','-q:v','5','-f','image2pipe','pipe:1'], png)
 
 
+def validate_jpeg_viewport(data):
+    """Bound encoded size and SOF dimensions before starting a native decoder.
+
+    This reads JPEG segment metadata only; FFmpeg still performs all decoding.
+    Only the owned 320x200 lab viewport is accepted. No arbitrary media support.
+    """
+    if not isinstance(data, bytes) or not 4 <= len(data) <= 262144 or data[:2] != b'\xff\xd8':
+        raise ValueError('invalid or oversized JPEG envelope')
+    offset = 2
+    sof = {0xc0,0xc1,0xc2,0xc3,0xc5,0xc6,0xc7,0xc9,0xca,0xcb,0xcd,0xce,0xcf}
+    while offset < len(data):
+        if data[offset] != 0xff:
+            raise ValueError('invalid JPEG segment')
+        while offset < len(data) and data[offset] == 0xff:
+            offset += 1
+        if offset >= len(data):break
+        marker = data[offset];offset += 1
+        if marker in (0xd8,0xd9,0xda,0x00) or 0xd0 <= marker <= 0xd7:
+            raise ValueError('JPEG dimensions missing before image data')
+        if offset + 2 > len(data):break
+        length = int.from_bytes(data[offset:offset+2],'big')
+        if length < 2 or offset + length > len(data):break
+        if marker in sof:
+            if length < 8 or data[offset+2] != 8:
+                raise ValueError('unsupported JPEG precision')
+            height = int.from_bytes(data[offset+3:offset+5],'big')
+            width = int.from_bytes(data[offset+5:offset+7],'big')
+            if (width,height) != (320,200):
+                raise ValueError('JPEG dimensions exceed owned viewport')
+            return
+        offset += length
+    raise ValueError('truncated JPEG metadata')
+
+
 def decode_jpeg(jpeg):
+    validate_jpeg_viewport(jpeg)
     raw = ffmpeg(['-f','image2pipe','-i','pipe:0','-frames:v','1','-threads','1',
                   '-pix_fmt','rgb24','-f','rawvideo','pipe:1'], jpeg)
     if len(raw) != 320 * 200 * 3:
