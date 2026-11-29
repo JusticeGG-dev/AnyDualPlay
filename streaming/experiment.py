@@ -34,6 +34,8 @@ def make_certificate(root):
 
 
 def run(output, revision, games=True):
+    if not __debug__:
+        raise RuntimeError('the evidence command requires enabled assertions')
     if platform.system() != 'Linux' or os.geteuid() == 0:
         raise RuntimeError('use a non-root disposable Linux user; not the private server')
     for tool in ('ffmpeg','pulseaudio','openssl','cc','Xvfb','xauth'):

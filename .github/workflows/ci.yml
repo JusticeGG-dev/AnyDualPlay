@@ -191,8 +191,9 @@ jobs:
           work/sdk-consumer/sdk_consumer
       - name: Exercise real GUI video audio input and virtual controller navigation
         run: |
-          python3 -m tools.check_local_host
           mkdir -p work/phase4-native
+          python3 -m tools.check_local_host --host work/native-package/bin/anydualplay-lab-host \
+            > work/phase4-native/installed-host.json
           revision=$(git rev-parse HEAD)
           for round in 1 2 3; do
             python3 -m streaming.native_client_trial --binary work/native-build/anydualplay \
@@ -202,6 +203,10 @@ jobs:
           for p in qt6-base-dev libsdl2-dev cmake ninja-build; do
             cat /usr/share/doc/$p/copyright >> work/phase4-native/dependency-copyrights.txt
           done
+      - name: Remove the disposable package prefix
+        run: |
+          cmake -E rm -rf work/native-package
+          test ! -e work/native-package
       - name: Preserve owned GUI and runtime evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

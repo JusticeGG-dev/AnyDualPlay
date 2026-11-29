@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Compare pacing and exercise two concurrent TLS sessions on disposable Linux."""
 import argparse
+from array import array
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 import hashlib
@@ -11,6 +12,7 @@ from pathlib import Path
 import platform
 import statistics
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -40,8 +42,17 @@ def verify_segment(client, viewport, frequency):
     require(observation['video_resolutions'] == [list(viewport)], 'wrong decoded resolution')
     require(observation['video_frames'] == 30 and observation['audio_chunks'] == 10,
             'incomplete video or audio segment')
-    require(abs(observation['audio_frequency_median_hz'] - frequency) < 35, 'wrong session audio')
+    observed = observation['audio_frequency_median_hz']
+    require(abs(observed - frequency) < 35, f'wrong session audio: expected {frequency} Hz, observed {observed} Hz')
     return observation
+
+
+def audible_tone(audio, sink, expected):
+    samples = array('h', audio.capture(sink))
+    if sys.byteorder != 'little':
+        samples.byteswap()
+    crossings = sum(a <= 0 < b for a, b in zip(samples, samples[1:]))
+    return abs(crossings * 48000 / len(samples) - expected) < 35
 
 
 def interrupt(client):
@@ -86,6 +97,9 @@ def exercise(root, probe, viewport, seconds, *, fixed_delay=False):
         cleanup.callback(engine.close)
         accesses = [engine.start(owner, budget) for owner in ('soak-a', 'soak-b')]
         audio.start()
+        # PulseAudio can publish silent monitor buffers before its tone sources start.
+        for sink, frequency in zip(backend.identities, (440, 880), strict=True):
+            wait_for(lambda: audible_tone(audio, sink, frequency), timeout=6)
         cert, key = make_certificate(root)
         grants = Grants(engine)
         server = LabServer(('127.0.0.1', 0), cert, key, grants, backend, audio,

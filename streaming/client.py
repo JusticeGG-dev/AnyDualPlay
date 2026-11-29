@@ -139,6 +139,8 @@ class Client:
 
 
 def exercise(config):
+    if not __debug__:
+        raise RuntimeError('the evidence command requires enabled assertions')
     client = Client(config['url'],config['certificate'])
     status, discovery = client.request('/info',authenticated=False)
     assert status == 200 and json.loads(discovery)['protocol'] == 'adp-loopback-lab-1'
