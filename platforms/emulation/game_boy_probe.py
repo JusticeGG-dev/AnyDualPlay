@@ -10,6 +10,9 @@ def build_rom(variant):
     rom = bytearray(32768)
     # Entry point skips the cartridge header. The emulators run without a boot ROM.
     rom[0x100:0x104] = bytes.fromhex('00 c3 50 01')
+    # Match the four-byte format signature used in mGBA's GBSynthesizeROM.
+    # The rest of the logo field is empty and the probe uses no boot firmware.
+    rom[0x104:0x108] = bytes.fromhex('ce ed 66 66')
     rom[0x134:0x140] = b'ADP ROUTE ' + bytes((ord('0') + variant, 0))
     rom[0x14d] = (-sum(rom[0x134:0x14d]) - 25) & 0xff
     program = bytes.fromhex(
