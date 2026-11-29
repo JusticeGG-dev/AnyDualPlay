@@ -238,6 +238,7 @@ def run(options):
         print(json.dumps({'result': record['result'], 'stage': record.get('stage'), 'error_type': type(exc).__name__}))
     finally:
         (output / 'result.json').write_text(json.dumps(record, indent=2) + '\n')
+    return record['result'] == 'passed-private-sunshine-moonlight'
 
 
 if __name__ == '__main__':
@@ -246,4 +247,4 @@ if __name__ == '__main__':
     parser.add_argument('--moonlight', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--source-revision', required=True)
-    run(parser.parse_args())
+    raise SystemExit(0 if run(parser.parse_args()) else 1)

@@ -32,6 +32,8 @@ The trials refuse unsupported execution contexts. The root controller starts
 only the repository's owned X11 workloads. Its service scopes retain
 `DynamicUser`, `PrivateDevices`, `NoNewPrivileges`, process-count limits and
 automatic teardown. The loopback service is a lab transport.
+The systemd and upstream commands write a sanitized result and exit nonzero
+when admission remains blocked or the expected playback is unverified.
 
 ## M033 — Independent sessions
 

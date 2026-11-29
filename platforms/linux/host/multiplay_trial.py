@@ -160,6 +160,7 @@ def run(output, revision):
         (output / 'result.json').write_text(json.dumps(record, indent=2) + '\n')
         if errors:
             raise RuntimeError('owned cgroup cleanup unresolved')
+    return record['result'] == 'passed-owned-systemd-cgroup-v2'
 
 
 if __name__ == '__main__':
@@ -167,4 +168,4 @@ if __name__ == '__main__':
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--source-revision', required=True)
     options = parser.parse_args()
-    run(options.output, options.source_revision)
+    raise SystemExit(0 if run(options.output, options.source_revision) else 1)
