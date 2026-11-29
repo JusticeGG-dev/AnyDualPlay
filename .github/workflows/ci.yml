@@ -191,6 +191,7 @@ jobs:
           work/sdk-consumer/sdk_consumer
       - name: Exercise real GUI video audio input and virtual controller navigation
         run: |
+          python3 -m tools.check_local_host
           python3 -m streaming.native_client_trial --binary work/native-build/anydualplay --output work/phase4-native --source-revision "$(git rev-parse HEAD)"
           dpkg-query -W > work/phase4-native/packages.txt
       - name: Preserve owned GUI and runtime evidence

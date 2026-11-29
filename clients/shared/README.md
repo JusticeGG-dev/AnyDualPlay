@@ -43,6 +43,20 @@ the Phase 3 protocol), use a new evidence directory on disposable Linux:
 python3 -m streaming.native_client_trial --binary work/native-build/anydualplay --output work/native-new --source-revision "$(git rev-parse HEAD)"
 ```
 
+To use the app interactively on an authorized Linux desktop, run the bounded
+host in another terminal (same media tools; no public service):
+
+```sh
+python3 -m streaming.local_host --duration 120
+# Type: approve alpha  (or approve beta)
+# Copy the printed URL/certificate and one-use code into the native app.
+# Type: revoke alpha  or quit to end it. Never save/share the credential output.
+```
+
+The normal GUI requests consecutive bounded media segments until disconnect,
+revocation or grant expiry; the evidence replay intentionally uses two bounded
+rounds to verify reconnect and the real confirmation/cancel/revoke flow.
+
 The replay creates its own private host displays, separate GUI display and private
 PulseAudio daemon/sinks. Native clients render host video, play received PCM into
 separate outputs, send input and exercise reconnect/revoke. Monitor captures verify

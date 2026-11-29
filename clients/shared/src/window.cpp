@@ -49,11 +49,11 @@ Window::Window(bool tv) {
         if(QMessageBox::question(this,"End access?","Remove this device permission on the host? The other session stays active.",QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)==QMessageBox::Yes)sdk.revoke();
     });
     connect(&sdk,&adp::Client::connected,this,[this]{inputButton->setEnabled(true);disconnectButton->setEnabled(true);revokeButton->setEnabled(true);reconnectButton->setEnabled(true);pairButton->setEnabled(false);sdk.startStream();});
-    connect(&sdk,&adp::Client::frameReady,this,[this](QImage image){screen->setPixmap(QPixmap::fromImage(image).scaled(screen->size(),Qt::KeepAspectRatio,Qt::FastTransformation));counters->setText(QString("Live frames: %1 · PCM chunks: %2").arg(sdk.metrics()["video_frames"].toInt()).arg(sdk.metrics()["audio_chunks"].toInt()));});
+    connect(&sdk,&adp::Client::frameReady,this,[this](QImage image){screen->setPixmap(QPixmap::fromImage(image).scaled(screen->size(),Qt::KeepAspectRatio,Qt::FastTransformation));counters->setText(QString("Received frames: %1 · PCM chunks: %2").arg(sdk.metrics()["video_frames"].toInt()).arg(sdk.metrics()["audio_chunks"].toInt()));});
     connect(&sdk,&adp::Client::stateChanged,this,[this](QString text){status->setText(text);if(!sdk.authorized()){inputButton->setEnabled(false);disconnectButton->setEnabled(false);revokeButton->setEnabled(false);}});
     connect(&sdk,&adp::Client::failed,this,[this](QString text){status->setText(text);pairButton->setEnabled(true);});
     connect(&sdk,&adp::Client::revoked,this,[this]{status->setText("Host access ended — pair again to return");pairButton->setEnabled(true);reconnectButton->setEnabled(false);});
-    connect(&sdk,&adp::Client::streamEnded,this,[this]{status->setText("Bounded lab stream finished — reconnect to request another");});
+    connect(&sdk,&adp::Client::streamEnded,this,[this]{if(continuous && sdk.authorized()){status->setText("Live session — receiving the next bounded segment");QTimer::singleShot(0,&sdk,&adp::Client::startStream);}else status->setText("Bounded lab stream finished — reconnect to request another");});
     SDL_SetMainReady();
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS,"1");
     if(SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER)==0) {

@@ -20,8 +20,10 @@ public:
     QPushButton *pairButton,*inputButton,*disconnectButton,*reconnectButton,*revokeButton;
     QLabel *screen,*status,*counters;
     void configure(QJsonObject config);
+    void setContinuous(bool value){continuous=value;}
     bool virtualControllerTest();
 private:
+    bool continuous=true;
     QTimer controllerTimer;
     QList<SDL_GameController*> controllers;
     QList<QPushButton*> controls;

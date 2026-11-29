@@ -22,7 +22,7 @@ int main(int argc,char **argv) {
         QFile input;input.open(stdin,QIODevice::ReadOnly);auto bytes=input.read(65537);
         QJsonParseError error;auto doc=QJsonDocument::fromJson(bytes,&error);
         if(bytes.size()>65536||error.error!=QJsonParseError::NoError||!doc.isObject())return 2;
-        auto config=doc.object();window.configure(config);
+        auto config=doc.object();window.setContinuous(false);window.configure(config);
         auto evidence=config["evidence"].toString();
         QObject::connect(&window.sdk,&adp::Client::connected,&window,[&]{QTimer::singleShot(150,&window.sdk,&adp::Client::sendSpace);});
         auto audit=std::make_shared<QJsonObject>();auto round=std::make_shared<int>(0);
