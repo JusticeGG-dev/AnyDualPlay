@@ -1,0 +1,14 @@
+{
+  "date": "2026-11-29",
+  "phase_6_authorized": true,
+  "phase_7_authorized": false,
+  "missions": ["M039", "M040", "M041", "M042", "M043", "M044"],
+  "constraints": [
+    "0 EUR; no hardware purchases or paid services",
+    "no use of the owner's important Debian host or heavy workloads on the owner's Mac",
+    "no console, firmware or hardware modifications",
+    "no network, DRM or platform security circumvention",
+    "no proprietary firmware, private keys or unauthorized content",
+    "all earlier acceptance and v0.1 gates remain in force"
+  ]
+}

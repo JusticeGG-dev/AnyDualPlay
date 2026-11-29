@@ -136,4 +136,14 @@ features and v0.1.
 | M037 | Eco, Balanced, Performance and opt-in Experimental policy; bounded codec and upstream trials |
 | M038 | Loopback Freeciv multiplayer experiment across separate displays |
 
-The existing release gate remains in force. Phase 6 requires explicit owner authorization.
+The existing release gate remains in force.
+
+## Phase 6 — M039–M044 (authorized, partial)
+
+[Authorization](docs/phase-6/authorization.json), [results](docs/phase-6/report.md),
+and [console viability matrix](research/phase-6-console-feasibility.md).
+M039 is a desktop PS4 guest prototype and native feasibility track. M040–M042
+keep the PS5, Xbox One and Series native routes blocked on supported platform
+interfaces and physical evidence. M043–M044 cover owned software emulation and
+private placement across explicitly approved lab hosts. Phase 7 requires new
+owner authorization.

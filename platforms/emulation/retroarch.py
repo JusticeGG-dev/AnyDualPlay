@@ -39,7 +39,8 @@ class GameBoyBackend(LocalX11Backend):
         config.write_text(
             'video_driver = "sdl2"\nvideo_fullscreen = "true"\nvideo_threaded = "false"\n'
             'video_font_enable = "false"\nvideo_smooth = "false"\n'
-            'video_gpu_screenshot = "false"\naudio_driver = "pulse"\n'
+            'video_gpu_screenshot = "false"\naudio_driver = "pulse"\naudio_enable = "true"\n'
+            'pause_nonactive = "false"\n'
             'input_driver = "sdl2"\ninput_player1_a = "space"\nmenu_driver = "rgui"\n'
             'input_enable_hotkey = "nul"\ninput_menu_toggle = "nul"\n'
             'config_save_on_exit = "false"\ncheevos_enable = "false"\n'
@@ -57,19 +58,30 @@ class GameBoyBackend(LocalX11Backend):
                                     environment=env, stdin=subprocess.DEVNULL,
                                     stdout=log, stderr=subprocess.STDOUT)
 
+        def diagnostic():
+            with log_path.open('rb') as log:
+                output = log.read(8192).decode(errors='replace')
+            categories = ('[ERROR]', '[Audio]', '[SDL2]', '[Content]', 'Game Boy')
+            retained = [line.replace(str(session.directory), '<private-lab>')
+                        for line in output.splitlines() if any(key in line for key in categories)]
+            return ' | '.join(retained[-10:])
+
         def visible_window():
             if process.poll() is not None:
-                with log_path.open('rb') as log:
-                    output = log.read(8192).decode(errors='replace')
-                errors = [line.replace(str(session.directory), '<private-lab>')
-                          for line in output.splitlines() if '[ERROR]' in line]
-                raise RuntimeError(f'emulator exited before creating its window ({process.returncode}): '
-                                   + ' | '.join(errors[-5:]))
+                raise RuntimeError(f'emulator exit {process.returncode}: {diagnostic()}')
             windows = subprocess.run([str(XDOTOOL), 'search', '--onlyvisible', '--pid', str(process.pid)],
                                      env=session.env, capture_output=True, text=True, timeout=2)
             return windows.stdout.splitlines()[-1] if windows.returncode == 0 and windows.stdout else None
 
-        self.window = wait_for(visible_window, timeout=10)
+        try:
+            self.window = wait_for(visible_window, timeout=10)
+            subprocess.run([str(XDOTOOL), 'windowfocus', self.window], env=session.env, check=True,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3)
+            # A mapped window can precede guest execution. Wait for the guest's own
+            # audio before publishing a pairable health endpoint.
+            wait_for(lambda: any(self.audio.capture(session.identity)), timeout=6)
+        except TimeoutError as exc:
+            raise RuntimeError(f'emulator did not reach guest audio readiness: {diagnostic()}') from exc
 
     def input(self, sid):
         session = self.sessions[sid]
