@@ -7,7 +7,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: foundation-${{ github.workflow }}-${{ github.ref }}
+  # Keep immutable revisions independent of delayed cancellation of older jobs.
+  group: foundation-${{ github.workflow }}-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   foundation:
