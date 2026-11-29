@@ -5,10 +5,12 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, contextmanager
 import hashlib
 import json
+import os
 from pathlib import Path
 import select
 import subprocess
 import sys
+import tempfile
 
 from core.engine import UnsupportedCapability
 from core.hybrid import HostSlot, HybridCoordinator, Workload
@@ -57,7 +59,25 @@ def digest(client):
     return hashlib.sha256(client.frame()[0]).hexdigest()
 
 
-def exercise(record):
+def check_native_client(record, binary, pairing):
+    with tempfile.TemporaryDirectory(prefix='adp-emulator-sdk-') as directory:
+        audit = Path(directory) / 'client'
+        config = {**pairing.client_settings(), 'evidence': str(audit)}
+        subprocess.run([str(binary.resolve()), '--config-stdin'], input=json.dumps(config),
+                       text=True, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                       env={**os.environ, 'QT_QPA_PLATFORM': 'offscreen', 'SDL_AUDIODRIVER': 'dummy'},
+                       timeout=22)
+        metrics = json.loads(audit.with_suffix('.json').read_text())
+        assert metrics['video_frames'] == 30 and metrics['audio_chunks'] == 10
+        assert metrics['reconnected_input_acknowledgments'] >= 2
+        assert metrics['host_revocation_acknowledged']
+        record['native_sdk'] = {key: metrics[key] for key in
+                                ('video_frames', 'audio_chunks', 'queued_audio_bytes',
+                                 'dropped_audio_bytes', 'reconnected_input_acknowledgments',
+                                 'host_revocation_acknowledged')}
+
+
+def exercise(record, native_binary):
     targets = (Workload.GAME_BOY_MGBA, Workload.GAME_BOY_GAMBATTE)
     coordinator = HybridCoordinator()
     with ExitStack() as resources:
@@ -107,17 +127,23 @@ def exercise(record):
         sessions[1].revoke()
         assert clients[1].request('/frame')[0] == 401
         record['targeted_revocation_verified'] = True
+        if native_binary is not None:
+            process, info = hosts[0]
+            slot = HostSlot('host-1', info['url'], Path(info['certificate']), targets[0], 'owner-1')
+            coordinator.approve_slot(slot, approval(process))
+            pairing = coordinator.claim('owner-1', targets[0], required={'software-video', 'software-pcm'})
+            check_native_client(record, native_binary, pairing)
     record['clean_host_exit'] = True
 
 
-def run(output, revision):
+def run(output, revision, native_binary=None):
     output.mkdir(parents=True, exist_ok=False)
-    record = {'source_revision': revision, 'physical_hosts': 1, 'physical_consoles': 0, 'result': 'failed'}
+    record = {'source_revision': revision, 'runner_instances': 1, 'physical_consoles': 0, 'result': 'failed'}
     try:
         packages = ('retroarch', 'libretro-mgba', 'libretro-gambatte', 'xvfb', 'pulseaudio', 'ffmpeg')
         record['packages'] = subprocess.check_output(
             ['dpkg-query', '-W', '-f=${Package}=${Version}\n', *packages], text=True, timeout=5).splitlines()
-        exercise(record)
+        exercise(record, native_binary)
         record['result'] = 'passed-emulator-hosts-loopback'
     except Exception as exc:
         record['error_type'] = type(exc).__name__
@@ -130,5 +156,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--source-revision', required=True)
+    parser.add_argument('--native-binary', type=Path)
     args = parser.parse_args()
-    run(args.output, args.source_revision)
+    run(args.output, args.source_revision, args.native_binary)

@@ -291,9 +291,15 @@ jobs:
       - name: Install distro emulator and disposable display packages
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y retroarch libretro-mgba libretro-gambatte xdotool xvfb xauth pulseaudio ffmpeg libx11-dev libxtst-dev
+          sudo apt-get install --no-install-recommends -y retroarch libretro-mgba libretro-gambatte xdotool xvfb xauth pulseaudio ffmpeg libx11-dev libxtst-dev cmake ninja-build qt6-base-dev libsdl2-dev
+      - name: Build the existing shared native SDK and client
+        run: |
+          cmake -S clients/shared -B work/phase6-native -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build work/phase6-native --parallel 2
       - name: Replay owned emulated programs on separate loopback hosts
-        run: python3 -m streaming.phase6_trial --output work/phase6-emulators --source-revision "$(git rev-parse HEAD)"
+        run: |
+          python3 -m streaming.phase6_trial --output work/phase6-emulators \
+            --source-revision "$(git rev-parse HEAD)" --native-binary work/phase6-native/anydualplay
       - name: Retain sanitized emulator and hybrid observations
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
