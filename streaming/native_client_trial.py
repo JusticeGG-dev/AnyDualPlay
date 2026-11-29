@@ -52,10 +52,10 @@ def run(binary,output,revision,resolution=LAB_VIEWPORTS[0]):
                 assert (metrics['video_width'], metrics['video_height']) == resolution
                 assert metrics['widget_rendered'] and metrics['tv_mode'] == (mode == 'tv')
                 assert metrics['video_frames']==30 and metrics['audio_chunks']==10 and metrics['input_acknowledgments']>=1
-                assert metrics['input_acknowledgments'] == 1
+                assert metrics['input_acknowledgments'] == 2
                 assert metrics['cancel_preserved_access']
                 assert metrics['host_revocation_acknowledged'] and metrics['input_off_after_disconnect'] and metrics['input_off_after_revoke']
-                assert metrics['reconnected_input_acknowledgments'] == 2
+                assert metrics['reconnected_input_acknowledgments'] == 4
                 assert not any(grant['access'].session_id==accesses[index].session_id for grant in grants.tokens.values())
                 assert metrics['dropped_audio_bytes']==0
                 assert metrics['queued_audio_bytes']>0 and metrics['sdl_virtual_controller_navigation']

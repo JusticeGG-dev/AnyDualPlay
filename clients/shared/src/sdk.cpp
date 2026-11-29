@@ -134,12 +134,26 @@ void Client::reconnect() {
     });
 }
 void Client::sendSpace() {
-    if(!authorized()) { fail("Input is off. Pair and connect first.");return; }
-    post("/input",{{"sequence",++sequence}},[this](QJsonObject value) {
+    if (!authorized()) { fail("Input is off. Pair and connect first.");return; }
+    if (queuedInputs >= 32) {
+        emit stateChanged("Input queue is full. Wait for the host to catch up.");
+        return;
+    }
+    queuedInputs++;
+    flushInput();
+}
+void Client::flushInput() {
+    if (!authorized() || inputPending || !queuedInputs) return;
+    inputPending = true;
+    queuedInputs--;
+    post("/input", {{"sequence", ++sequence}}, [this](QJsonObject value) {
         const int count = value.value("events").toInt();
         if (count < 1) { fail("Host did not acknowledge routed input.");return; }
+        inputPending = false;
         acknowledgments++;
+        const auto inputGeneration = generation;
         emit inputAcknowledged(count);
+        if (generation == inputGeneration) flushInput();
     });
 }
 void Client::consume(const Part &part) {
@@ -208,6 +222,8 @@ void Client::startStream() {
 void Client::forget() { disconnectLocal();token.clear(); }
 void Client::disconnectLocal() {
     generation++;
+    queuedInputs = 0;
+    inputPending = false;
     if(stream) {auto reply=stream;stream=nullptr;reply->abort();reply->deleteLater();}
     if(audioDevice) {SDL_CloseAudioDevice(audioDevice);audioDevice=0;}
     epoch=0;emit stateChanged("Disconnected — input off");

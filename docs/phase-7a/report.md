@@ -45,7 +45,9 @@ describe placement across two lab processes on a single runner.
 - The allowlisted 640×400 software profile captures the larger Xvfb viewport
   and retains the 320×200 default. Both decoders enforce allowlisted
   dimensions and payload limits. The Python path fixes MJPEG and the pipe
-  protocol explicitly and sets a codec pixel ceiling.
+  protocol explicitly and sets a codec pixel ceiling. The Qt client queues
+  rapid input in session order and releases detached SDL controller handles.
+  CI sends two consecutive key events in each connection epoch.
 - Frame pacing subtracts processing time from its deadlines. The
   `streaming.linux_soak` replay compares fixed-delay and deadline pacing at
   the same resolution and observes two continuous TLS sessions at 640×400.

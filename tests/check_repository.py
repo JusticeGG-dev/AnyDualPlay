@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Check required foundation files and relative Markdown link destinations."""
+import hashlib
 from pathlib import Path
 import re
 from urllib.parse import unquote, urlsplit
@@ -34,6 +35,13 @@ def main():
             dest = (path.parent / unquote(parsed.path)).resolve()
             if not dest.is_relative_to(ROOT) or not dest.exists():
                 errors.append(f"Broken relative link in {path.relative_to(ROOT)}: {target}")
+    for manifest in (ROOT / 'experiments/evidence').glob('*/SHA256SUMS'):
+        for entry in manifest.read_text().splitlines():
+            expected, relative = entry.split(maxsplit=1)
+            evidence = (manifest.parent / relative).resolve()
+            if (not evidence.is_relative_to(manifest.parent) or not evidence.is_file()
+                    or hashlib.sha256(evidence.read_bytes()).hexdigest() != expected):
+                errors.append(f'Invalid evidence checksum: {manifest.relative_to(ROOT)} ({relative})')
     matrix = ROOT / 'docs/phase-7a/acceptance-matrix.md'
     if matrix.is_file():
         missions = re.findall(r'^\| (M[0-9]{3}) — ', matrix.read_text(), re.MULTILINE)
