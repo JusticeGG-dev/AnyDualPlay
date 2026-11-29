@@ -26,7 +26,7 @@ def run(binary,output,revision):
             display=Session('alpha',SessionBudgets(Budget(1,640,0)),root/'ui',probe,screen_size=(1280,800));display.start()
             audio=PrivateAudio(root/'audio');audio.start()
             for name in ('desktop','tv'):
-                subprocess.run(['pactl','load-module','module-null-sink','sink_name=adp'+name,'rate=48000','channels=1','sink_properties=device.description=ADP'+name],env=audio.env,check=True,stdout=subprocess.DEVNULL,timeout=5)
+                subprocess.run(['pactl','load-module','module-null-sink','sink_name=adp'+name,'rate=48000','channels=1','norewinds=1','sink_properties=device.description=ADP'+name],env=audio.env,check=True,stdout=subprocess.DEVNULL,timeout=5)
             cert,key=make_certificate(root);grants=Grants(engine)
             server=LabServer(('127.0.0.1',0),cert,key,grants,backend,audio,video_frames=30,fps=30,audio_every=3)
             thread=threading.Thread(target=server.serve_forever);thread.start()
@@ -50,6 +50,7 @@ def run(binary,output,revision):
                 assert metrics['host_revocation_acknowledged'] and metrics['input_off_after_disconnect'] and metrics['input_off_after_revoke']
                 assert metrics['reconnected_input_acknowledgments']>=2
                 assert not any(grant['access'].session_id==accesses[index].session_id for grant in grants.tokens.values())
+                assert metrics['dropped_audio_bytes']==0
                 assert metrics['queued_audio_bytes']>0 and metrics['sdl_virtual_controller_navigation']
                 samples=array.array('h',pcm);windows=[]
                 for offset in range(0,len(samples)-4800,4800):

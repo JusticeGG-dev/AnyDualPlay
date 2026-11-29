@@ -92,8 +92,8 @@ class PrivateAudio:
     def start(self):
         self.children.append(subprocess.Popen(['pulseaudio', '--daemonize=no', '--exit-idle-time=-1',
             '--use-pid-file=no', '-n', '--load=module-native-protocol-unix socket=' + str(self.socket.resolve()) + ' auth-anonymous=1',
-            '--load=module-null-sink sink_name=alpha rate=48000 channels=1',
-            '--load=module-null-sink sink_name=beta rate=48000 channels=1'],
+            '--load=module-null-sink sink_name=alpha rate=48000 channels=1 norewinds=1',
+            '--load=module-null-sink sink_name=beta rate=48000 channels=1 norewinds=1'],
             env=self.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
         from platforms.linux.poc.session import wait_for
         wait_for(lambda: self.socket.exists(), timeout=5)
