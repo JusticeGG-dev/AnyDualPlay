@@ -81,7 +81,7 @@ def saves_and_recovery(host, accesses, record):
     host.engine.reap()
     require(not previous_group.exists(), 'crashed graphics cgroup still exists')
     require(not interrupted['certificate'].exists(), 'crashed worker kept its runtime')
-    fresh = host.start(first.owner)
+    fresh = retry_pressure(lambda: host.start(first.owner), record, timeout=90)
     require(fresh.session_id != first.session_id, 'replacement reused session identity')
     require(host.restore_game(fresh, '0') == states[0], 'Freeciv did not recover the first owner and turn')
     replacement = connect(host, fresh)
@@ -100,7 +100,7 @@ def saves_and_recovery(host, accesses, record):
 
 def exercise(record, save_directory, count, duration):
     with open_host(save_directory, count) as host:
-        accesses = [retry_pressure(lambda i=i: host.start(f'owner-{i+1}'), record) for i in range(count)]
+        accesses = [retry_pressure(lambda i=i: host.start(f'owner-{i+1}'), record, timeout=90) for i in range(count)]
         slots = [host.route(access) for access in accesses]
         kernel = [observe_kernel(host, slot) for slot in slots]
         require(len({item['dynamic_uid'] for item in kernel}) == count, 'service users are shared')
@@ -122,6 +122,7 @@ def exercise(record, save_directory, count, duration):
             kernel[index] = observe_kernel(host, slots[index], {'persistent_encoder': pid})
         record['kernel_with_encoder'] = kernel
         originals = [frame_digest(client) for client in clients]
+        require(len(set(originals)) == count, 'graphical session frames were not distinct')
         for index, client in enumerate(clients):
             require(client.key() == 1, 'virtual input was not routed')
             wait_for(lambda: frame_digest(client) != originals[index], timeout=5)

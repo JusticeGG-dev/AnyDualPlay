@@ -11,7 +11,7 @@ from platforms.linux.host.integrated import IntegratedHost
 
 class IntegratedSaveTests(unittest.TestCase):
     def test_save_requires_native_sections_player_and_complete_compression(self):
-        snapshot = gzip.compress(b'[savefile]\n[game]\nturn=2\n[map]\n[player0]\nname="adp_alice"\n')
+        snapshot = gzip.compress(b'[savefile]\n[game]\nturn=2\n[map]\n[player0]\nname="Adp_alice"\n')
         self.assertEqual(inspect_save(snapshot), {'turn': 2, 'owned_players': ['adp_alice']})
         for invalid in (snapshot[:-4], snapshot + snapshot, gzip.compress(b'[savefile]\nturn=2\n')):
             with self.subTest(invalid=invalid), self.assertRaises(RuntimeError):

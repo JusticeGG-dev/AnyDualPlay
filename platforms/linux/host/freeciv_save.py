@@ -25,8 +25,8 @@ def inspect_save(blob):
         line = line.strip()
         if line.startswith('['):
             player_section = bool(re.fullmatch(r'\[player\d+\]', line))
-        if player_section and (match := re.fullmatch(r'name\s*=\s*"(adp_[a-z0-9_]+)"', line)):
-            players.append(match[1])
+        if player_section and (match := re.fullmatch(r'name\s*=\s*"(adp_[a-z0-9_]+)"', line, re.IGNORECASE | re.ASCII)):
+            players.append(match[1].casefold())
     if not players:
         sections = len(re.findall(r'^\[player\d+\]', text, re.M))
         raise RuntimeError(f'no owned player found in native Freeciv save ({sections} player sections)')
