@@ -1,0 +1,632 @@
+{
+  "source_revision": "7c4f34624689b9d7c48d971296669b2525198f47",
+  "result": "passed-integrated-software-host",
+  "sessions": 4,
+  "physical_validation": false,
+  "network_scope": "IPv4 loopback",
+  "packages": [
+    "ffmpeg=7:6.1.1-3ubuntu5",
+    "freeciv-server=3.1.0+ds-1build5",
+    "pulseaudio=1:16.1+dfsg1-2ubuntu10.1",
+    "systemd=255.4-1ubuntu8.19",
+    "xvfb=2:21.1.12-1ubuntu1.9"
+  ],
+  "pressure_deferrals": [
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 40.15
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 41.57
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 34.04
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 27.87
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 22.82
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 18.69
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 15.3
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 12.53
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 10.26
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 8.4
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 6.87
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 5.63
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 4.61
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 3.77
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 3.09
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 2.53
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 2.07
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 5.19
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 4.25
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 3.48
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 2.84
+      }
+    },
+    {
+      "cpu_thermal": [],
+      "host_full_avg10_percent": {
+        "memory": 0.0,
+        "io": 2.33
+      }
+    }
+  ],
+  "kernel_before_load": [
+    {
+      "dynamic_uid": 64903,
+      "roles_in_cgroup": [
+        "application",
+        "audio_capture",
+        "audio_generator",
+        "audio_server",
+        "display",
+        "persistent_encoder",
+        "worker"
+      ],
+      "cpu_quota_us": 65000,
+      "cpu_period_us": 100000,
+      "memory_max_bytes": 671088640,
+      "memory_peak_bytes": 63328256,
+      "cpu_stat": {
+        "usage_usec": 835850,
+        "user_usec": 621330,
+        "system_usec": 214519,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 195,
+        "nr_throttled": 1,
+        "throttled_usec": 31435,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      }
+    },
+    {
+      "dynamic_uid": 64079,
+      "roles_in_cgroup": [
+        "application",
+        "audio_capture",
+        "audio_generator",
+        "audio_server",
+        "display",
+        "persistent_encoder",
+        "worker"
+      ],
+      "cpu_quota_us": 65000,
+      "cpu_period_us": 100000,
+      "memory_max_bytes": 671088640,
+      "memory_peak_bytes": 54951936,
+      "cpu_stat": {
+        "usage_usec": 533385,
+        "user_usec": 418668,
+        "system_usec": 114717,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 68,
+        "nr_throttled": 5,
+        "throttled_usec": 171866,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      }
+    },
+    {
+      "dynamic_uid": 65216,
+      "roles_in_cgroup": [
+        "application",
+        "audio_capture",
+        "audio_generator",
+        "audio_server",
+        "display",
+        "persistent_encoder",
+        "worker"
+      ],
+      "cpu_quota_us": 65000,
+      "cpu_period_us": 100000,
+      "memory_max_bytes": 671088640,
+      "memory_peak_bytes": 53620736,
+      "cpu_stat": {
+        "usage_usec": 395749,
+        "user_usec": 312644,
+        "system_usec": 83105,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 47,
+        "nr_throttled": 2,
+        "throttled_usec": 83113,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      }
+    },
+    {
+      "dynamic_uid": 65479,
+      "roles_in_cgroup": [
+        "application",
+        "audio_capture",
+        "audio_generator",
+        "audio_server",
+        "display",
+        "persistent_encoder",
+        "worker"
+      ],
+      "cpu_quota_us": 65000,
+      "cpu_period_us": 100000,
+      "memory_max_bytes": 671088640,
+      "memory_peak_bytes": 54939648,
+      "cpu_stat": {
+        "usage_usec": 497430,
+        "user_usec": 421363,
+        "system_usec": 76066,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 27,
+        "nr_throttled": 5,
+        "throttled_usec": 183248,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      }
+    }
+  ],
+  "peer_os_access_denied": true,
+  "kernel_with_encoder": [
+    {
+      "dynamic_uid": 64903,
+      "roles_in_cgroup": [
+        "application",
+        "audio_capture",
+        "audio_generator",
+        "audio_server",
+        "display",
+        "persistent_encoder",
+        "worker"
+      ],
+      "cpu_quota_us": 65000,
+      "cpu_period_us": 100000,
+      "memory_max_bytes": 671088640,
+      "memory_peak_bytes": 63328256,
+      "cpu_stat": {
+        "usage_usec": 835850,
+        "user_usec": 621330,
+        "system_usec": 214519,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 195,
+        "nr_throttled": 1,
+        "throttled_usec": 31435,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      }
+    },
+    {
+      "dynamic_uid": 64079,
+      "roles_in_cgroup": [
+        "application",
+        "audio_capture",
+        "audio_generator",
+        "audio_server",
+        "display",
+        "persistent_encoder",
+        "worker"
+      ],
+      "cpu_quota_us": 65000,
+      "cpu_period_us": 100000,
+      "memory_max_bytes": 671088640,
+      "memory_peak_bytes": 54951936,
+      "cpu_stat": {
+        "usage_usec": 533385,
+        "user_usec": 418668,
+        "system_usec": 114717,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 68,
+        "nr_throttled": 5,
+        "throttled_usec": 171866,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      }
+    },
+    {
+      "dynamic_uid": 65216,
+      "roles_in_cgroup": [
+        "application",
+        "audio_capture",
+        "audio_generator",
+        "audio_server",
+        "display",
+        "persistent_encoder",
+        "worker"
+      ],
+      "cpu_quota_us": 65000,
+      "cpu_period_us": 100000,
+      "memory_max_bytes": 671088640,
+      "memory_peak_bytes": 53620736,
+      "cpu_stat": {
+        "usage_usec": 395749,
+        "user_usec": 312644,
+        "system_usec": 83105,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 47,
+        "nr_throttled": 2,
+        "throttled_usec": 83113,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      }
+    },
+    {
+      "dynamic_uid": 65479,
+      "roles_in_cgroup": [
+        "application",
+        "audio_capture",
+        "audio_generator",
+        "audio_server",
+        "display",
+        "persistent_encoder",
+        "worker"
+      ],
+      "cpu_quota_us": 65000,
+      "cpu_period_us": 100000,
+      "memory_max_bytes": 671088640,
+      "memory_peak_bytes": 54939648,
+      "cpu_stat": {
+        "usage_usec": 497430,
+        "user_usec": 421363,
+        "system_usec": 76066,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 27,
+        "nr_throttled": 5,
+        "throttled_usec": 183248,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      }
+    }
+  ],
+  "concurrent_routes": [
+    {
+      "segments": 74,
+      "frames": 2220,
+      "audio_chunks": 740,
+      "seconds": 121.271105584,
+      "fps_median": 18.617829376976793,
+      "fps_min": 13.510856378425755,
+      "first_decoded_ms_median": 94.140653,
+      "first_decoded_ms_max": 131.807509
+    },
+    {
+      "segments": 74,
+      "frames": 2220,
+      "audio_chunks": 740,
+      "seconds": 121.09921864200001,
+      "fps_median": 18.748467402996333,
+      "fps_min": 13.364375028559948,
+      "first_decoded_ms_median": 95.242561,
+      "first_decoded_ms_max": 127.965569
+    },
+    {
+      "segments": 74,
+      "frames": 2220,
+      "audio_chunks": 740,
+      "seconds": 121.43379941399999,
+      "fps_median": 18.62411380503174,
+      "fps_min": 13.356463237171054,
+      "first_decoded_ms_median": 97.54149699999999,
+      "first_decoded_ms_max": 135.172791
+    },
+    {
+      "segments": 74,
+      "frames": 2220,
+      "audio_chunks": 740,
+      "seconds": 121.39711358100001,
+      "fps_median": 18.65549349329242,
+      "fps_min": 13.352105943285123,
+      "first_decoded_ms_median": 98.28621000000001,
+      "first_decoded_ms_max": 130.449223
+    }
+  ],
+  "persistent_local_media": [
+    {
+      "resolution": [
+        1280,
+        720
+      ],
+      "target_fps": 30,
+      "frames_decoded": 360,
+      "observed_fps": 29.999164368680535,
+      "max_video_gap_ms": 34.000000000000696,
+      "decoded_pcm_bytes": 1155072,
+      "distinct_frames": 7,
+      "encoded_bytes": 116422
+    },
+    {
+      "resolution": [
+        1280,
+        720
+      ],
+      "target_fps": 30,
+      "frames_decoded": 360,
+      "observed_fps": 29.999164368680535,
+      "max_video_gap_ms": 34.000000000000696,
+      "decoded_pcm_bytes": 1155072,
+      "distinct_frames": 7,
+      "encoded_bytes": 116802
+    },
+    {
+      "resolution": [
+        1280,
+        720
+      ],
+      "target_fps": 30,
+      "frames_decoded": 360,
+      "observed_fps": 29.999164368680535,
+      "max_video_gap_ms": 34.000000000000696,
+      "decoded_pcm_bytes": 1155072,
+      "distinct_frames": 7,
+      "encoded_bytes": 117804
+    },
+    {
+      "resolution": [
+        1280,
+        720
+      ],
+      "target_fps": 30,
+      "frames_decoded": 360,
+      "observed_fps": 29.999164368680535,
+      "max_video_gap_ms": 34.000000000000696,
+      "decoded_pcm_bytes": 1155072,
+      "distinct_frames": 7,
+      "encoded_bytes": 117594
+    }
+  ],
+  "kernel_after_load": [
+    {
+      "dynamic_uid": 64903,
+      "roles_in_cgroup": [
+        "application",
+        "audio_capture",
+        "audio_generator",
+        "audio_server",
+        "display",
+        "worker"
+      ],
+      "cpu_quota_us": 65000,
+      "cpu_period_us": 100000,
+      "memory_max_bytes": 671088640,
+      "memory_peak_bytes": 112144384,
+      "cpu_stat": {
+        "usage_usec": 16009294,
+        "user_usec": 11537850,
+        "system_usec": 4471444,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 1490,
+        "nr_throttled": 19,
+        "throttled_usec": 1369045,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      }
+    },
+    {
+      "dynamic_uid": 64079,
+      "roles_in_cgroup": [
+        "application",
+        "audio_capture",
+        "audio_generator",
+        "audio_server",
+        "display",
+        "worker"
+      ],
+      "cpu_quota_us": 65000,
+      "cpu_period_us": 100000,
+      "memory_max_bytes": 671088640,
+      "memory_peak_bytes": 104701952,
+      "cpu_stat": {
+        "usage_usec": 16071262,
+        "user_usec": 11521632,
+        "system_usec": 4549629,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 1363,
+        "nr_throttled": 22,
+        "throttled_usec": 1853216,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      }
+    },
+    {
+      "dynamic_uid": 65216,
+      "roles_in_cgroup": [
+        "application",
+        "audio_capture",
+        "audio_generator",
+        "audio_server",
+        "display",
+        "worker"
+      ],
+      "cpu_quota_us": 65000,
+      "cpu_period_us": 100000,
+      "memory_max_bytes": 671088640,
+      "memory_peak_bytes": 112070656,
+      "cpu_stat": {
+        "usage_usec": 15907305,
+        "user_usec": 11486737,
+        "system_usec": 4420568,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 1342,
+        "nr_throttled": 20,
+        "throttled_usec": 1578674,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      }
+    },
+    {
+      "dynamic_uid": 65479,
+      "roles_in_cgroup": [
+        "application",
+        "audio_capture",
+        "audio_generator",
+        "audio_server",
+        "display",
+        "worker"
+      ],
+      "cpu_quota_us": 65000,
+      "cpu_period_us": 100000,
+      "memory_max_bytes": 671088640,
+      "memory_peak_bytes": 104587264,
+      "cpu_stat": {
+        "usage_usec": 16029312,
+        "user_usec": 11601389,
+        "system_usec": 4427923,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 1321,
+        "nr_throttled": 22,
+        "throttled_usec": 1446608,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      }
+    }
+  ],
+  "targeted_revocation_peer_alive": true,
+  "game": {
+    "name": "Freeciv",
+    "native_save_sha256": [
+      "26d8e2e803a9943a73fa8127eee8c56ff676bb0b2f33071a9a3818f192a1f637",
+      "1d3677c10606f5cff495bf401373260db2cd23c97f02db641da4d531ccc61e04"
+    ],
+    "restored_game_states": [
+      {
+        "owned_players": [
+          "adp_owner1"
+        ],
+        "turn": 1
+      },
+      {
+        "owned_players": [
+          "adp_owner2"
+        ],
+        "turn": 1
+      }
+    ],
+    "forged_owner_denied": true,
+    "dead_session_denied": true,
+    "recovered_from_graphics_failure": true,
+    "fresh_pairing": true
+  },
+  "cleanup_confirmed": true
+}

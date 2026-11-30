@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import select
 import signal
+import ssl
 import stat
 import shutil
 import subprocess
@@ -23,6 +24,25 @@ from platforms.linux.host.backend import LinuxHostBackend
 from platforms.linux.host.controller import HostController, read_worker_record
 
 PROFILE = Budget(65, 640, 0)
+
+
+def read_public_certificate(path):
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, 'rb') as stream:
+        if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+            raise ValueError('expected a regular public certificate')
+        data = stream.read(8193)
+    if len(data) > 8192:
+        raise ValueError('public certificate exceeds the export bound')
+    pem = data.decode('ascii').strip()
+    if pem.count('-----BEGIN ') != 1 or pem.count('-----END ') != 1:
+        raise ValueError('expected one public certificate')
+    try:
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        context.load_verify_locations(cadata=pem)
+        return ssl.DER_cert_to_PEM_cert(ssl.PEM_cert_to_DER_cert(pem))
+    except ssl.SSLError as exc:
+        raise ValueError('worker certificate could not be exported') from exc
 
 
 class IntegratedHost:
@@ -131,7 +151,7 @@ def main():
     signal.signal(signal.SIGTERM, lambda _signal, _frame: stopped.set())
     with open_host(args.save_directory, args.sessions) as host:
         accesses = [host.start(f'owner-{index + 1}') for index in range(args.sessions)]
-        print('Commands: endpoint | approve | revoke | save | restore | restart, then a slot number. Quit with quit.',
+        print('Commands: endpoint | certificate | approve | revoke | save | restore | restart. Then give a slot number. Quit with quit.',
               flush=True)
         while not stopped.is_set():
             if not select.select([sys.stdin], [], [], .5)[0]:
@@ -146,8 +166,9 @@ def main():
                     raise ValueError('unknown operator slot')
                 access = accesses[index]
                 if verb == 'endpoint':
-                    info = host.endpoint(access)
-                    response = {'url': info['url'], 'certificate': str(info['certificate'])}
+                    response = {'url': host.endpoint(access)['url']}
+                elif verb == 'certificate':
+                    response = {'public_certificate_pem': read_public_certificate(host.endpoint(access)['certificate'])}
                 elif verb in ('approve', 'revoke'):
                     reply = host.command(access, verb)
                     response = {key: reply[key] for key in ('code', 'revoked') if key in reply}
@@ -162,7 +183,7 @@ def main():
                 else:
                     raise ValueError('unsupported operator command')
                 print(json.dumps(response), flush=True)
-            except (ValueError, RuntimeError, PermissionError, FileNotFoundError) as exc:
+            except (ValueError, RuntimeError, OSError) as exc:
                 print(json.dumps({'error': type(exc).__name__}), flush=True)
 
 

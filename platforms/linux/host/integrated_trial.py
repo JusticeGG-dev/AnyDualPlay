@@ -12,7 +12,7 @@ import threading
 import time
 
 from platforms.linux.host.controller import CGROOT, MIB, read_worker_record
-from platforms.linux.host.integrated import PROFILE, open_host
+from platforms.linux.host.integrated import PROFILE, open_host, read_public_certificate
 from platforms.linux.host.multiplay_trial import retry_pressure
 from platforms.linux.poc.session import wait_for
 from streaming.client import Client
@@ -52,7 +52,10 @@ def observe_kernel(host, slot, extra=()):
 
 def connect(host, access):
     endpoint = host.endpoint(access)
-    client = Client(endpoint['url'], endpoint['certificate'])
+    with tempfile.NamedTemporaryFile(mode='w') as public_copy:
+        public_copy.write(read_public_certificate(endpoint['certificate']))
+        public_copy.flush()
+        client = Client(endpoint['url'], public_copy.name)
     client.pair(host.command(access, 'approve')['code'])
     require(client.tls_version == 'TLSv1.3', 'integrated route did not negotiate TLS 1.3')
     return client

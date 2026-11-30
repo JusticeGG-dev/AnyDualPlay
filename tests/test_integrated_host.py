@@ -2,11 +2,14 @@
 """Save validation and commit ordering regressions without a privileged host."""
 import base64
 import gzip
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import Mock
 
 from platforms.linux.host.freeciv_save import inspect_save
-from platforms.linux.host.integrated import IntegratedHost
+from platforms.linux.host.integrated import IntegratedHost, read_public_certificate
+from streaming.tls import make_certificate
 
 
 class IntegratedSaveTests(unittest.TestCase):
@@ -25,3 +28,18 @@ class IntegratedSaveTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'checksum mismatch'):
             host.create_game_save(Mock(), '0', 'adp_alice')
         host.saves.write.assert_not_called()
+
+
+class CertificateExportTests(unittest.TestCase):
+    def test_export_accepts_public_certificate_and_rejects_symlink_or_extra_pem(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            cert, key = make_certificate(root)
+            self.assertEqual(read_public_certificate(cert), cert.read_text())
+            alias = root / 'alias.pem'
+            alias.symlink_to(key)
+            with self.assertRaises(OSError):
+                read_public_certificate(alias)
+            cert.write_bytes(cert.read_bytes() + key.read_bytes())
+            with self.assertRaises(ValueError):
+                read_public_certificate(cert)

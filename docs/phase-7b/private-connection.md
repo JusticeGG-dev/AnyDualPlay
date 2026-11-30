@@ -19,9 +19,9 @@ ssh -N -T -o ExitOnForwardFailure=yes -o StrictHostKeyChecking=yes \
 ```
 
 1. Start the [integrated lab](report.md) on an expendable Linux host.
-2. Read the worker endpoint with `endpoint SLOT`. Through the local
-   operator, stage a copy of the public certificate only, then transfer
-   it using the trusted channel. Compare its SHA-256 certificate fingerprint.
+2. Read the worker endpoint with `endpoint SLOT`. Export the single
+   public PEM certificate with `certificate SLOT` and transfer that value
+   using the trusted channel. Compare its SHA-256 certificate fingerprint.
 3. On the test client, enter the local forwarded URL in the existing Qt
    client and select that certificate. Pair using a fresh approval from
    `approve SLOT`. Pair the second authorized device with a different
