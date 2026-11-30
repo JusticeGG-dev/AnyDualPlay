@@ -13,9 +13,11 @@ import traceback
 from core.engine import SessionEngine
 from core.session_budget import Budget
 from platforms.linux.host.worker import atomic_write
+from platforms.linux.poc.session import wait_for
 from streaming.auth import Grants
 from streaming.backend import LocalX11Backend
-from streaming.media import PrivateAudio
+from streaming.linux_soak import audible_tone
+from streaming.media import PrivateAudio, tone_frequency
 from streaming.server import LabServer
 from streaming.tls import make_certificate
 
@@ -35,6 +37,7 @@ def run(identity, runtime, probe):
         access = engine.start(identity, budget)
         session = backend.sessions[access.session_id]
         audio.start()
+        wait_for(lambda: audible_tone(audio, identity, tone_frequency(identity)), timeout=8)
         cert, key = make_certificate(runtime)
         grants = Grants(engine)
         server = LabServer(('127.0.0.1', 0), cert, key, grants, backend, audio,
