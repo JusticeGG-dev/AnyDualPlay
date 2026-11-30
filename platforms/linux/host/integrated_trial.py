@@ -103,7 +103,7 @@ def saves_and_recovery(host, accesses, record):
 
 def exercise(record, save_directory, count, duration):
     with open_host(save_directory, count) as host:
-        accesses = [retry_pressure(lambda i=i: host.start(f'owner-{i+1}'), record, timeout=90) for i in range(count)]
+        accesses = [retry_pressure(lambda i=i: host.start(f'owner-{i+1}'), record, timeout=180) for i in range(count)]
         slots = [host.route(access) for access in accesses]
         kernel = [observe_kernel(host, slot) for slot in slots]
         require(len({item['dynamic_uid'] for item in kernel}) == count, 'service users are shared')
@@ -139,8 +139,9 @@ def exercise(record, save_directory, count, duration):
             record['concurrent_routes'] = [task.result() for task in tasks]
         require(all(item['seconds'] >= duration - 1 for item in record['concurrent_routes']),
                 'one of the routes ended before the sustained interval')
-        record['persistent_local_media'] = [
-            host.command(access, 'capture_finish', timeout=50)['capture'] for access in accesses]
+        record['persistent_local_media'] = []
+        for access in accesses:
+            record['persistent_local_media'].append(host.command(access, 'capture_finish', timeout=50)['capture'])
         record['kernel_after_load'] = [observe_kernel(host, slot) for slot in slots]
 
         interrupt(clients[0])

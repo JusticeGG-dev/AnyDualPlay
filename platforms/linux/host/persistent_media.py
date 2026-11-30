@@ -36,12 +36,15 @@ def finish(session, runtime):
         raise RuntimeError('persistent encoder produced an unexpected stream')
     times = [float(packet['pts_time']) for packet in probe['packets'] if packet['stream_index'] == video['index']]
     raw = media_run('ffmpeg', '-hide_banner', '-loglevel', 'error', '-threads', '1', '-i', str(output),
-                    '-map', '0:v:0', '-threads', '1', '-f', 'framemd5', '-')
+                    '-map', '0:v:0', '-threads', '1', '-fps_mode', 'passthrough', '-f', 'framemd5', '-')
     frames = [line.rsplit(b',', 1)[-1] for line in raw.splitlines() if not line.startswith(b'#')]
     pcm = media_run('ffmpeg', '-hide_banner', '-loglevel', 'error', '-threads', '1', '-i', str(output),
                     '-map', '0:a:0', '-ac', '1', '-ar', '48000', '-f', 's16le', '-')
-    if len(times) < 2 or len(frames) != len(times) or len(pcm) < 96000:
-        raise RuntimeError('persistent capture did not produce valid decoded media')
+    if len(times) < 2 or len(frames) != len(times) or len(pcm) < 96000 or times[-1] <= times[0]:
+        raise RuntimeError(
+            f'incomplete persistent media: {len(times)} video packets, {len(frames)} decoded frames, '
+            f'{len(pcm)} decoded PCM bytes'
+        )
     return {'resolution': [1280, 720], 'target_fps': 30, 'frames_decoded': len(frames),
             'observed_fps': (len(times) - 1) / (times[-1] - times[0]),
             'max_video_gap_ms': max(b - a for a, b in zip(times, times[1:])) * 1000,
