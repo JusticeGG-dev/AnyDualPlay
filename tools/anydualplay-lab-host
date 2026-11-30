@@ -1,0 +1,6 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+set -eu
+adp_runtime=$(CDPATH='' cd -- "$(dirname -- "$0")/../share/anydualplay/lab" && pwd)
+cd -- "$adp_runtime"
+exec python3 -EsB -m streaming.local_host "$@"

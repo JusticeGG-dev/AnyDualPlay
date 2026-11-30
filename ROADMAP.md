@@ -145,5 +145,12 @@ and [console viability matrix](research/phase-6-console-feasibility.md).
 M039 is a desktop PS4 guest prototype and native feasibility track. M040–M042
 keep the PS5, Xbox One and Series native routes blocked on supported platform
 interfaces and physical evidence. M043–M044 cover owned software emulation and
-private placement across explicitly approved lab hosts. Phase 7 requires new
-owner authorization.
+private placement across explicitly approved lab hosts.
+
+## Phase 7A — M045–M046 (authorized)
+
+[Authorization](docs/phase-7a/authorization.json), [consolidation report](docs/phase-7a/report.md),
+[acceptance matrix M001–M051](docs/phase-7a/acceptance-matrix.md), and
+[hardware collaborator protocol](docs/phase-7a/hardware-protocol.md).
+Prioritize the Linux lab and retain the six unmet v0.1 conditions.
+M047–M051 remain proposals subject to separate owner decisions.

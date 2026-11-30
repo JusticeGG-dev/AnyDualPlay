@@ -33,4 +33,20 @@ install(TARGETS anydualplay_client EXPORT AnyDualPlayClientTargets ARCHIVE DESTI
 install(FILES include/anydualplay/sdk.h DESTINATION include/anydualplay)
 install(FILES cmake/AnyDualPlayClientConfig.cmake DESTINATION lib/cmake/AnyDualPlayClient)
 install(EXPORT AnyDualPlayClientTargets NAMESPACE AnyDualPlay:: DESTINATION lib/cmake/AnyDualPlayClient)
-install(FILES ../../LICENSE ../../THIRD_PARTY_NOTICES.md DESTINATION share/anydualplay)
+install(FILES ../../LICENSE ../../NOTICE ../../THIRD_PARTY_NOTICES.md DESTINATION share/anydualplay)
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  install(PROGRAMS ../../tools/anydualplay-lab-host DESTINATION bin)
+  set(ADP_LAB_DEST share/anydualplay/lab)
+  install(FILES ../../core/__init__.py ../../core/engine.py ../../core/hybrid.py
+    ../../core/routes.py ../../core/session_budget.py DESTINATION ${ADP_LAB_DEST}/core)
+  install(FILES ../../streaming/__init__.py ../../streaming/auth.py ../../streaming/backend.py
+    ../../streaming/client.py ../../streaming/local_host.py ../../streaming/media.py
+    ../../streaming/server.py ../../streaming/tls.py DESTINATION ${ADP_LAB_DEST}/streaming)
+  install(FILES ../../platforms/linux/slots.py DESTINATION ${ADP_LAB_DEST}/platforms/linux)
+  install(FILES ../../platforms/linux/poc/limited_exec.py ../../platforms/linux/poc/probe.c
+    ../../platforms/linux/poc/session.py ../../platforms/linux/poc/validate.py
+    DESTINATION ${ADP_LAB_DEST}/platforms/linux/poc)
+  install(FILES ../../platforms/emulation/game_boy_probe.py ../../platforms/emulation/retroarch.py
+    DESTINATION ${ADP_LAB_DEST}/platforms/emulation)
+endif()

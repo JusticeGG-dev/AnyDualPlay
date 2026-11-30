@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "source_revision": null,
+  "test_date_utc": null,
+  "hardware_profile": null,
+  "host_and_client_versions": [],
+  "upstream_package_versions": [],
+  "topology_without_addresses": null,
+  "workloads_and_routes": [],
+  "recording_method_and_timebase": null,
+  "duration_seconds": null,
+  "concurrent_sessions": null,
+  "agreed_limits_and_stop_conditions": [],
+  "cases": [
+    {"criterion": "physical_interactive_routes", "result": "not-run", "observations": []},
+    {"criterion": "gpu_hardware_enforcement", "result": "not-run", "observations": []},
+    {"criterion": "physical_controller_ownership", "result": "not-run", "observations": []},
+    {"criterion": "physical_audio_and_sync", "result": "not-run", "observations": []},
+    {"criterion": "end_to_end_video_measurements", "result": "not-run", "observations": []},
+    {"criterion": "game_save_integration", "result": "not-run", "observations": []}
+  ],
+  "sanitized_evidence_checksums": [],
+  "failure_recovery_and_cleanup": [],
+  "privacy_review_completed": false
+}

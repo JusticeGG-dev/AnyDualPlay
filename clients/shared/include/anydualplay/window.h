@@ -28,6 +28,7 @@ private:
     QList<SDL_GameController*> controllers;
     QList<QPushButton*> controls;
     void navigate(int button);
+    void openController(int device);
     void pollControllers();
     void pair();
 };

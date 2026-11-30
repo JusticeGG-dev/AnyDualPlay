@@ -1,0 +1,123 @@
+{
+  "source_revision": "b6ee4d4d3cd3d006a496889115be8790919f29ce",
+  "result": "passed-software-loopback",
+  "physical_validation": false,
+  "cases": {
+    "baseline": {
+      "resolution": [
+        320,
+        200
+      ],
+      "pacing": "fixed-delay",
+      "input_to_changed_decode_ms": [
+        78.42851499999881,
+        78.24247199999945
+      ],
+      "sessions": [
+        {
+          "segments": 8,
+          "frames": 240,
+          "audio_chunks": 80,
+          "seconds": 10.101675427000004,
+          "fps_median": 23.719477229514446,
+          "fps_min": 23.693635268319813,
+          "first_decoded_ms_median": 78.97336,
+          "first_decoded_ms_max": 87.01294
+        },
+        {
+          "segments": 8,
+          "frames": 240,
+          "audio_chunks": 80,
+          "seconds": 10.101333456000006,
+          "fps_median": 23.729759285374012,
+          "fps_min": 23.69525408608939,
+          "first_decoded_ms_median": 79.0751735,
+          "first_decoded_ms_max": 87.451996
+        }
+      ],
+      "clean_shutdown": true,
+      "interruption_recovered": true,
+      "peer_survived_revocation": true
+    },
+    "paced": {
+      "resolution": [
+        320,
+        200
+      ],
+      "pacing": "deadline",
+      "input_to_changed_decode_ms": [
+        79.68629700000918,
+        78.9635090000047
+      ],
+      "sessions": [
+        {
+          "segments": 10,
+          "frames": 300,
+          "audio_chunks": 100,
+          "seconds": 10.445991511999992,
+          "fps_median": 28.7508087820914,
+          "fps_min": 28.313563359404068,
+          "first_decoded_ms_median": 76.7018975,
+          "first_decoded_ms_max": 85.82066
+        },
+        {
+          "segments": 10,
+          "frames": 300,
+          "audio_chunks": 100,
+          "seconds": 10.451250905999999,
+          "fps_median": 28.776951945840437,
+          "fps_min": 28.28455881784754,
+          "first_decoded_ms_median": 77.4088365,
+          "first_decoded_ms_max": 84.328674
+        }
+      ],
+      "clean_shutdown": true,
+      "interruption_recovered": true,
+      "peer_survived_revocation": true
+    },
+    "higher_resolution_soak": {
+      "resolution": [
+        640,
+        400
+      ],
+      "pacing": "deadline",
+      "input_to_changed_decode_ms": [
+        89.38982299999054,
+        85.43422799999689
+      ],
+      "sessions": [
+        {
+          "segments": 100,
+          "frames": 3000,
+          "audio_chunks": 1000,
+          "seconds": 120.333056266,
+          "fps_median": 24.889767966059303,
+          "fps_min": 23.707356299015526,
+          "first_decoded_ms_median": 80.84534500000001,
+          "first_decoded_ms_max": 96.448215
+        },
+        {
+          "segments": 100,
+          "frames": 3000,
+          "audio_chunks": 1000,
+          "seconds": 120.548814433,
+          "fps_median": 24.76626765777956,
+          "fps_min": 23.635074897377923,
+          "first_decoded_ms_median": 82.3415545,
+          "first_decoded_ms_max": 96.111168
+        }
+      ],
+      "clean_shutdown": true,
+      "interruption_recovered": true,
+      "peer_survived_revocation": true
+    }
+  },
+  "packages": [
+    "ffmpeg=7:6.1.1-3ubuntu5",
+    "libx11-6=2:1.8.7-1ubuntu0.1",
+    "libxtst6=2:1.2.3-1.1ubuntu0.1",
+    "pulseaudio=1:16.1+dfsg1-2ubuntu10.1",
+    "xvfb=2:21.1.12-1ubuntu1.9"
+  ],
+  "kernel": "7.0.0-1018-aws"
+}

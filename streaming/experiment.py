@@ -22,18 +22,12 @@ from streaming.backend import LocalX11Backend
 from streaming.client import Client
 from streaming.media import PrivateAudio, decode_jpeg
 from streaming.server import LabServer
-
-
-def make_certificate(root):
-    cert,key = root / 'cert.pem',root / 'key.pem'
-    subprocess.run(['openssl','req','-x509','-newkey','rsa:2048','-nodes','-days','1',
-        '-subj','/CN=AnyDualPlay loopback lab','-addext','subjectAltName=IP:127.0.0.1',
-        '-keyout',str(key),'-out',str(cert)],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=15)
-    key.chmod(0o600)
-    return cert,key
+from streaming.tls import make_certificate
 
 
 def run(output, revision, games=True):
+    if not __debug__:
+        raise RuntimeError('the evidence command requires enabled assertions')
     if platform.system() != 'Linux' or os.geteuid() == 0:
         raise RuntimeError('use a non-root disposable Linux user; not the private server')
     for tool in ('ffmpeg','pulseaudio','openssl','cc','Xvfb','xauth'):
