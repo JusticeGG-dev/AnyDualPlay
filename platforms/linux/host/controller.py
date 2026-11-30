@@ -71,11 +71,12 @@ class HostController:
     stops its allowlisted units before accepting work. Keep the token to recover;
     RuntimeMaxSec also bounds abandoned service lifetime to 120 seconds.
     """
-    def __init__(self, token, source, probe, *, max_sessions=2, safety_reserve=Budget(0, 0, 0)):
+    def __init__(self, token, source, probe, *, max_sessions=2, safety_reserve=Budget(0, 0, 0), media=False):
         validate_token(token)
         if os.geteuid() != 0 or not (CGROOT / 'cgroup.controllers').exists():
             raise RuntimeError('requires an authorized root/systemd/cgroup-v2 disposable host')
         self.token = token
+        self.media = media
         self.identities = session_slots(max_sessions)
         if not isinstance(safety_reserve, Budget) or safety_reserve.encoder_slots:
             raise ValueError('invalid software host safety reserve')
@@ -164,12 +165,18 @@ class HostController:
                     'RestrictAddressFamilies': 'AF_UNIX',
                     'StandardOutput': 'null', 'StandardError': 'null',
                 }
+                module = 'platforms.linux.host.worker'
+                if self.media:
+                    module = 'platforms.linux.host.media_worker'
+                    settings.update(RuntimeMaxSec='480s', TasksMax='96',
+                                    RestrictAddressFamilies='AF_UNIX AF_INET',
+                                    IPAddressDeny='any', IPAddressAllow='localhost')
                 for key, value in settings.items():
                     args += ['--property=' + key + '=' + value]
-                args += ['/usr/bin/python3', '-m', 'platforms.linux.host.worker', identity,
+                args += ['/usr/bin/python3', '-m', module, identity,
                          str(self.runtime(identity)), self.probe]
                 run(*args)
-                wait_for(lambda: (self.runtime(identity) / 'ready.json').exists(), timeout=10)
+                wait_for(lambda: (self.runtime(identity) / 'ready.json').exists(), timeout=25 if self.media else 10)
                 ready = read_worker_record(self.runtime(identity) / 'ready.json')
                 if not ready.get('ready'):
                     raise RuntimeError('workload initialization failed: ' + json.dumps(ready, sort_keys=True))
@@ -242,7 +249,7 @@ class HostController:
             self.budgets.resize(identity, budget)
             self.used_weights[identity] = cpu_weight
 
-    def command(self, identity, operation, **payload):
+    def command(self, identity, operation, *, timeout=10, **payload):
         with self.lock:
             if identity not in self.active:
                 raise RuntimeError('session is not running')
@@ -267,7 +274,8 @@ class HostController:
                 except FileNotFoundError:
                     return None
                 return response if response.get('id') == request_id else None
-            response = wait_for(reply_ready, timeout=10)
+            response = wait_for(reply_ready, timeout=timeout)
+            (runtime / 'response.json').unlink(missing_ok=True)
             if 'error' in response:
                 raise RuntimeError(response['error'])
             return response
