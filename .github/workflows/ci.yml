@@ -131,6 +131,7 @@ jobs:
           path: |
             work/maintained-media/*.txt
             work/maintained-media/packages.tsv
+            work/maintained-media/qt-smoke.json
             work/maintained-media/loopback/result.json
           if-no-files-found: error
           retention-days: 7
@@ -154,7 +155,7 @@ jobs:
       - name: Observe kernel limits and concurrent TLS, Freeciv and persistent media
         run: |
           sudo python3 -m platforms.linux.host.integrated_trial \
-            --sessions "${{ matrix.sessions }}" --seconds 60 \
+            --sessions "${{ matrix.sessions }}" --seconds 120 \
             --output work/integrated-host --source-revision "$(git rev-parse HEAD)"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
