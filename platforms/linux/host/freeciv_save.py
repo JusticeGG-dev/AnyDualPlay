@@ -22,12 +22,14 @@ def inspect_save(blob):
     players = []
     player_section = False
     for line in text.splitlines():
+        line = line.strip()
         if line.startswith('['):
             player_section = bool(re.fullmatch(r'\[player\d+\]', line))
-        if player_section and (match := re.fullmatch(r'name="(adp_\w+)"', line)):
+        if player_section and (match := re.fullmatch(r'name\s*=\s*"(adp_[a-z0-9_]+)"', line)):
             players.append(match[1])
     if not players:
-        raise RuntimeError('no owned player found in native Freeciv save')
+        sections = len(re.findall(r'^\[player\d+\]', text, re.M))
+        raise RuntimeError(f'no owned player found in native Freeciv save ({sections} player sections)')
     turn = re.search(r'^turn\s*=\s*(-?\d+)', text, re.M)
     if not turn:
         raise RuntimeError('no game turn found in native Freeciv save')
@@ -59,7 +61,8 @@ def game_command(root, data):
         if not re.fullmatch(r'adp_[a-z0-9_]{1,16}', player):
             raise ValueError('invalid owned Freeciv player')
         expected = None
-        setup = 'set aifill 2\nset minplayers 0\ncreate ' + player + '\nstart\n'
+        setup = ('set minplayers 0\nset autotoggle disabled\nset timeout 0\n'
+                 f'create {player}\nset aifill 2\naitoggle {player}\nstart\n')
     console = runtime / 'console.log'
     try:
         env = {'PATH': os.defpath, 'HOME': str(runtime), 'LANG': 'C'}
@@ -71,7 +74,7 @@ def game_command(root, data):
                 game.stdin.flush()
                 if expected is None:
                     wait_for(lambda: 'Starting game.' in console.read_text(errors='replace'), timeout=8)
-                game.stdin.write('set compresstype LIBZ\nset threadedsave false\nsave result\n')
+                game.stdin.write('set compresstype LIBZ\nset threaded_save disabled\nlist players\nsave result\n')
                 game.stdin.flush()
                 wait_for(current.is_file, timeout=8)
                 game.stdin.write('quit\n')
@@ -89,7 +92,11 @@ def game_command(root, data):
         if not 0 < current.stat().st_size <= MAX_SAVE:
             raise RuntimeError('Freeciv save exceeds the integrated host budget')
         payload = current.read_bytes()
-        state = inspect_save(payload)
+        try:
+            state = inspect_save(payload)
+        except RuntimeError as exc:
+            trace = console.read_text(errors='replace')[-2500:].replace(str(runtime), '<game-runtime>')
+            raise RuntimeError(f'{exc}. Owned console: {trace}') from exc
         if expected is not None and state != expected:
             raise RuntimeError('Freeciv restored different owned player or turn state')
         if expected is None and player not in state['owned_players']:

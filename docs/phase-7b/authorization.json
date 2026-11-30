@@ -1,0 +1,15 @@
+{
+  "approved_missions": {
+    "M047": "Integrated Linux host",
+    "M049": "Independent software and dependency work that requires no additional hardware"
+  },
+  "phase_7a_pr": 62,
+  "phase_7a_integration_commit": "6394f818bc86cfa5c4328f7c10b8522793b71561",
+  "external_physical_trials_authorized": false,
+  "release_authorized": false,
+  "constraints": [
+    "Keep all six v0.1 criteria and hardware blockers",
+    "No public service exposure",
+    "No expense, important owner Debian server, heavy owner Mac workload or console modification"
+  ]
+}

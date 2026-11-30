@@ -58,7 +58,7 @@ def connect(host, access):
     return client
 
 
-def saves_and_recovery(host, accesses, clients, record):
+def saves_and_recovery(host, accesses, record):
     first, peer = accesses[:2]
     digests, states = [], []
     for index, access in enumerate((first, peer)):
@@ -106,6 +106,14 @@ def exercise(record, save_directory, count, duration):
         require(len({item['dynamic_uid'] for item in kernel}) == count, 'service users are shared')
         record['kernel_before_load'] = kernel
         clients = [connect(host, access) for access in accesses]
+        for index, access in enumerate(accesses):
+            peer = host.controller.runtime(slots[(index + 1) % count])
+            other = read_worker_record(peer / 'ready.json')
+            permissions = host.command(access, 'peer_permissions', path=str(peer / 'cert.pem'),
+                                       pid=other['app_pid'])
+            require(permissions['peer_signal_denied'] and permissions['peer_runtime_denied'],
+                    'a separate service user reached a peer process or runtime')
+        record['peer_os_access_denied'] = True
 
         # Capture with one persistent FFmpeg process inside each active worker
         # while the live TLS route remains independently active.
@@ -137,7 +145,7 @@ def exercise(record, save_directory, count, duration):
                 'revoked media remained accessible')
         verify_segment(clients[1], (320, 200), 880)
         record['targeted_revocation_peer_alive'] = True
-        saves_and_recovery(host, accesses, clients, record)
+        saves_and_recovery(host, accesses, record)
         groups = [host.controller.cgroup(slot) for slot in slots]
         runtimes = [host.controller.runtime(slot) for slot in slots]
     require(not any(path.exists() for path in groups + runtimes), 'session resources survived teardown')
@@ -161,7 +169,14 @@ def main():
         record['packages'] = subprocess.check_output(
             ['dpkg-query', '-W', '-f=${Package}=${Version}\n', *packages], text=True, timeout=5).splitlines()
         with tempfile.TemporaryDirectory(prefix='adp-owned-saves-') as workspace:
-            exercise(record, Path(workspace) / 'saves', args.sessions, args.seconds)
+            saves = Path(workspace) / 'saves'
+            exercise(record, saves, args.sessions, args.seconds)
+            if args.sessions == 2:
+                with open_host(saves, args.sessions) as host:
+                    access = host.start('owner-1')
+                    require(host.restore_game(access, '0') == record['game']['restored_game_states'][0],
+                            'reopened supervisor did not restore the saved game')
+                record['game']['restored_after_supervisor_reopen'] = True
         record['result'] = 'passed-integrated-software-host'
     finally:
         (args.output / 'result.json').write_text(json.dumps(record, indent=2) + '\n')

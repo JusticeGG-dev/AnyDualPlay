@@ -81,6 +81,19 @@ def run(identity, runtime, probe):
                         engine.frame(access)
                         response['ppm_base64'] = base64.b64encode(
                             (session.directory / 'transport.ppm').read_bytes()).decode('ascii')
+                elif operation == 'peer_permissions':
+                    try:
+                        Path(data['path']).stat()
+                    except PermissionError:
+                        response['peer_runtime_denied'] = True
+                    else:
+                        response['peer_runtime_denied'] = False
+                    try:
+                        os.kill(int(data['pid']), 0)
+                    except PermissionError:
+                        response['peer_signal_denied'] = True
+                    else:
+                        response['peer_signal_denied'] = False
                 elif operation == 'crash_app':
                     session.app.kill()
                     response['crashed'] = True

@@ -3,14 +3,18 @@
 import argparse
 import base64
 from contextlib import contextmanager
+import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
-import secrets
+import select
+import signal
+import stat
 import shutil
 import subprocess
 import sys
-import tempfile
+import threading
 
 from core.engine import SessionEngine
 from core.session_budget import Budget
@@ -49,10 +53,10 @@ class IntegratedHost:
 
     def create_game_save(self, access, slot, player):
         data = self.command(access, 'game', player=player, timeout=35)
-        digest = self.saves.write(access, slot, base64.b64decode(data['save'], validate=True))
-        if digest != data['save_sha256']:
+        payload = base64.b64decode(data['save'], validate=True)
+        if hashlib.sha256(payload).hexdigest() != data['save_sha256']:
             raise RuntimeError('native save checksum mismatch')
-        return digest, data['game_state']
+        return self.saves.write(access, slot, payload), data['game_state']
 
     def restore_game(self, access, slot):
         payload = self.saves.read(access, slot)
@@ -64,19 +68,43 @@ class IntegratedHost:
 def open_host(save_directory, count):
     if os.geteuid() or not Path('/run/systemd/system').is_dir() or count not in (2, 4):
         raise RuntimeError('requires an authorized disposable Linux systemd host and two or four slots')
-    stage = Path(tempfile.mkdtemp(prefix='adp-integrated-', dir='/opt'))
-    stage.chmod(0o755)
+    save_directory = Path(save_directory)
+    save_directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    SaveStore._validate_directory(save_directory)
+    token = hashlib.sha256(os.fsencode(save_directory.resolve())).hexdigest()[:16]
+    lock_fd = os.open(save_directory / '.supervisor.lock', os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(lock_fd, 'rb') as lock:
+        if not stat.S_ISREG(os.fstat(lock.fileno()).st_mode):
+            raise RuntimeError('expected a regular operator lock file')
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        with stage_host(save_directory, count, token) as host:
+            yield host
+
+
+@contextmanager
+def stage_host(save_directory, count, token):
+    # A stable state-directory ID lets a new supervisor reconcile its own units
+    # after an interrupted supervisor without enumerating unrelated services.
+    stage = Path('/opt') / ('adp-integrated-' + token)
     source = Path(__file__).resolve().parents[3]
     controller = host = None
+    staged = False
     try:
+        probe = stage / 'probe'
+        controller = HostController(token, stage, probe, max_sessions=count,
+                                    safety_reserve=Budget(20, 256, 0), media=True)
+        if stage.exists() or stage.is_symlink():
+            info = stage.lstat()
+            if not stat.S_ISDIR(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022:
+                raise PermissionError('unexpected integrated staging path ownership')
+            shutil.rmtree(stage)
+        stage.mkdir(mode=0o755)
+        staged = True
         for directory in ('core', 'platforms', 'streaming'):
             shutil.copytree(source / directory, stage / directory,
                             ignore=shutil.ignore_patterns('__pycache__'))
-        probe = stage / 'probe'
         subprocess.run(['cc', '-Wall', '-Wextra', '-Werror', '-O2', str(stage / 'platforms/linux/poc/probe.c'),
                         '-o', str(probe), '-lX11', '-lXtst'], check=True, timeout=30)
-        controller = HostController(secrets.token_hex(8), stage, probe, max_sessions=count,
-                                    safety_reserve=Budget(20, 256, 0), media=True)
         host = IntegratedHost(controller, save_directory)
         yield host
     finally:
@@ -88,7 +116,8 @@ def open_host(save_directory, count):
                 controller.close()
                 if controller.budgets.snapshot():
                     raise RuntimeError('worker reservations remain')
-        shutil.rmtree(stage)
+        if staged:
+            shutil.rmtree(stage)
         if controller:
             shutil.rmtree(controller.state_dir)
 
@@ -98,12 +127,17 @@ def main():
     parser.add_argument('--save-directory', type=Path, required=True)
     parser.add_argument('--sessions', type=int, choices=(2, 4), default=2)
     args = parser.parse_args()
+    stopped = threading.Event()
+    signal.signal(signal.SIGTERM, lambda _signal, _frame: stopped.set())
     with open_host(args.save_directory, args.sessions) as host:
         accesses = [host.start(f'owner-{index + 1}') for index in range(args.sessions)]
         print('Commands: endpoint | approve | revoke | save | restore | restart, then a slot number. Quit with quit.',
               flush=True)
-        for line in sys.stdin:
-            if line.strip() == 'quit':
+        while not stopped.is_set():
+            if not select.select([sys.stdin], [], [], .5)[0]:
+                continue
+            line = sys.stdin.readline()
+            if not line or line.strip() == 'quit':
                 break
             try:
                 verb, value = line.split()
