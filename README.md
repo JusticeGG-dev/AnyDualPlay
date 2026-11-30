@@ -1,39 +1,75 @@
-![AnyDualPlay research identity](design/brand/logo-light.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="design/brand/logo-dark.svg">
+  <img src="design/brand/logo-light.svg" alt="AnyDualPlay">
+</picture>
 
 # AnyDualPlay
 
-**Research / pre-alpha. No working remote-play product or platform compatibility is claimed.**
+**Independent remote-play sessions, starting with Linux.**
 
-AnyDualPlay investigates independent interactive sessions from a host to TV, PC,
-Mac, and mobile clients. Linux is the first implementation target. PS5 feasibility
-research proceeds in parallel; PS4 and Xbox are research candidates only.
+An Apache-2.0 open-source research project from JusticeGG-dev.
 
-Independent sessions mean separate workloads, identities, input routes, media
-streams, and resource budgets. Mirroring one console output to several screens
-is not evidence of independent sessions. A console may not support the proposed
-model at all. Any unsupported path must be documented as such.
+**Status · Research / pre-alpha.** GitHub hosts the source and experimental
+evidence. There is no supported release. Native console hosting remains
+unavailable through the reviewed public interfaces.
 
-## Current evidence
+[How it works](#how-it-works) · [Technical evidence](#technical-evidence) ·
+[Contribution paths](community/contributor-paths.md) · [Roadmap](ROADMAP.md)
 
-- Two owned Linux X11 test workloads run on distinct virtual displays with
-  independently routed synthetic input and framebuffer output. The
-  [headless PoC report](experiments/mission-001-linux-poc.md) records the exact
-  experiment and limitations; this is real headless rendering, not physical
-  screen/controller or end-to-end remote-play validation.
-- A separate [Ubuntu systemd/cgroup-v2 experiment](experiments/mission-002-linux-host.md)
-  verifies distinct users, aggregate quotas, controlled contention/OOM, teardown
-  and supervisor-restart cleanup. Root and the owned test workloads are trusted;
-  it establishes neither a hostile-code boundary nor Debian/production support.
-- `core/session_budget.py` remains a thread-safe in-memory reference model.
-  Reservation bookkeeping and its unit tests are distinct from OS enforcement.
-- [PS5 public-interface research](research/ps5-feasibility.md) concludes a scoped
-  NO-GO for implementing two independent workloads through the reviewed public
-  interfaces. No PS5 hardware integration or runtime result is claimed.
-- Phase-1 brand assets and [remote-app design previews](design/prototype/README.md)
-  are design artifacts. The [client identity/session contract](docs/client-session-contract.md)
-  remains a proposed production contract. The [Phase 3 lab](docs/phase-3/report.md)
-  adds actual loopback TLS pairing, software video/audio and a headless client;
-  it does not establish Internet or physical audiovisual gameplay support.
+## The vision
+
+Run distinct interactive workloads on one host. Each session has its own
+identity, input route, picture, audio, and resource budget. The Linux work
+starts with owned, reproducible workloads. The next validation target is
+independent use on real devices with measured resource enforcement.
+
+## How it works
+
+The lab starts two controlled workloads and keeps their input and media paths
+separate. This diagram shows the logical routes in the Linux loopback lab.
+
+```mermaid
+flowchart LR
+    subgraph HOST["Linux host · private loopback lab"]
+        direction LR
+        A["Owned workload A"] --- AS["Session A · X11 + audio sink"]
+        B["Owned workload B"] --- BS["Session B · X11 + audio sink"]
+        AS <-->|"Session A grant"| TLS["Paired TLS transport"]
+        BS <-->|"Session B grant"| TLS
+    end
+    TLS <-->|"A · input / video / audio"| CA["Lab client A"]
+    TLS <-->|"B · input / video / audio"| CB["Lab client B"]
+```
+
+Each client sends input under its own grant and receives that session's media.
+The lab has observed separate virtual routes and targeted revocation. Physical
+controller assignment, playback, and network operation require separate tests.
+
+## Technical evidence
+
+| Area | Demonstrated in the recorded environment |
+| --- | --- |
+| Linux session routes | Two owned X11 workloads with independent virtual displays, synthetic input, framebuffer observation, and cleanup. [X11 proof of concept](experiments/mission-001-linux-poc.md) |
+| Linux resource enforcement | Distinct users, CPU and memory controls, contention and restart recovery on a disposable Ubuntu runner using systemd/cgroup v2. This was a separate experiment with trusted workloads. [Host experiment](experiments/mission-002-linux-host.md) |
+| Streaming and clients | TLS pairing, software MJPEG/PCM, and session-bound input over loopback. The Qt SDK and desktop/TV-layout client exercised Linux loopback; Windows and macOS have native CI builds and offscreen smoke evidence. [Streaming lab](docs/phase-3/report.md) · [Shared client](docs/phase-4/report.md) |
+| Multiple sessions | Three- and four-session Linux trials, plus a separate software H.264/AAC codec experiment. [Multiplay report](docs/phase-5/report.md) |
+| Emulation and placement | Owned Game Boy workloads streamed in Linux loopback. An owned desktop PS4 emulator guest exercised a CPU callback. The placement trial used multiple host processes on one runner. [Emulation and hybrid evidence](docs/phase-6/report.md) |
+
+### What remains open
+
+- The v0.1 gate requires physical interactive routes, GPU enforcement, physical
+  controller ownership, physical audio and synchronization, end-to-end video
+  measurements, and in-game save integration. [Release criteria](docs/phase-2/gates.json)
+- Steam Deck, SteamOS, mobile and TV-device testing remain open. Public Internet
+  service exposure and physical host/client operation are outside the demonstrated
+  evidence. The default branch targets research use with authorized equipment.
+  [Platform evidence matrix](docs/compatibility.md)
+- Public-interface research leaves native PS4, PS5 and Xbox multi-title hosting
+  blocked. Desktop emulation and private placement have their own evidence.
+  [Console feasibility](research/phase-6-console-feasibility.md)
+
+### Research and milestone records
+
 - The seven original research PDFs remain unavailable. The
   [documentation reconstruction](docs/phase-1/m005-documentation.md) is newly
   authored from available sources and is never presented as recovered research.
@@ -51,13 +87,21 @@ model at all. Any unsupported path must be documented as such.
 
 - [Phase-1 documentation and six-mission map](docs/phase-1/documentation-index.md)
 - [Verified repository setup](docs/setup-status.md) (dated administration snapshot)
-- [Roadmap](ROADMAP.md) and [actionable work](https://github.com/JusticeGG-dev/AnyDualPlay/issues)
-- [Architecture](docs/architecture.md), [platform evidence matrix](docs/compatibility.md)
-- [Proposed client session contract](docs/client-session-contract.md) and [design preview](design/prototype/README.md)
-- [Linux experiment plan](experiments/linux-independent-sessions.md)
-- [PS5 research boundaries](research/ps5-feasibility.md)
-- [Research provenance and privacy gate](research/README.md)
-- [Contributing](CONTRIBUTING.md), [security](SECURITY.md), [governance](GOVERNANCE.md)
+- [Architecture](docs/architecture.md) and [Linux experiment protocol](experiments/linux-independent-sessions.md)
+- [Contributing](CONTRIBUTING.md), [security](SECURITY.md), [governance](GOVERNANCE.md), and [code of conduct](CODE_OF_CONDUCT.md)
+
+## Contribution paths
+
+| Difficulty | Typical first contribution |
+| --- | --- |
+| Starter | Review the evidence and instructions, record a documented blocker, or prepare a test matrix. |
+| Intermediate | Reproduce the Linux lab or design a measurable Steam Deck, media, or emulation test. |
+| Advanced | Review GPU enforcement, device ownership, transport and dependencies, or authorized console feasibility. |
+
+The [specialty guide](community/contributor-paths.md) maps each path to an
+existing issue or source, including separate AMD, NVIDIA and Intel approaches.
+Use the contribution guide and agree an exact test scope before hardware work.
+Use [private vulnerability reporting](SECURITY.md) for security findings.
 
 ## Validate the foundation
 
@@ -68,48 +112,16 @@ python3 -m unittest discover -s tests -v
 python3 tests/check_repository.py
 ```
 
-The reference model uses Python's standard library. Linux graphical/host
-experiments use the external test packages and explicit environment prerequisites
-listed in their reports; skipped integration tests are not execution evidence.
-See [third-party notices](THIRD_PARTY_NOTICES.md) before adding dependencies.
+The integration experiments have additional prerequisites in their reports.
+Record skips when sharing a result.
 
-## Repository layout
-
-| Path | Purpose |
+| Path | What it contains |
 | --- | --- |
-| `core/` | Session contracts and resource admission reference model |
-| `platforms/{linux,windows,macos,steamos,ps4,ps5,xbox}/` | Platform research and future adapters |
-| `clients/{desktop,mobile,tv}/` | Client requirements; no implemented remote clients |
-| `design/` | Original brand assets and local app-design prototype; no remote connection |
-| `research/` | Sources, evidence boundaries, privacy review |
-| `experiments/` | Reproducible protocols; no fabricated results |
-| `benchmarks/` | Measurement methodology and future evidence |
-| `tests/` | Reference-model tests and repository checks |
-| `docs/` | Architecture, decisions, operations, dependency policy |
-| `.github/` | CI and contribution templates |
+| `core/`, `platforms/`, `streaming/` | Session contracts, host adapters and lab media transport |
+| `clients/`, `design/` | Shared Qt client and SDK, client research and visual identity |
+| `docs/`, `research/`, `experiments/`, `benchmarks/` | Decisions, evidence and measurement methods |
+| `community/` | Contributor paths, community records and website review source |
 
-## License
-
-Original code and original project documentation are licensed under
-[Apache License 2.0](LICENSE). Third-party code, documents, assets, codecs,
-protocol implementations, and trademarks retain their respective rights.
-Every future dependency requires compatibility and provenance review before
-inclusion. This license grants no rights to proprietary console firmware,
-SDKs, keys, or restricted materials.
-
-## Mission 001 Linux headless prototype
-
-The [reproducible PoC](experiments/mission-001-linux-poc.md) implements two owned
-X11 workloads with distinct input/framebuffer routes, lifecycle cleanup and
-resource admission. The [decision and boundaries](docs/decisions/0002-linux-headless-poc.md)
-separate actual Xvfb graphics tests from physical hardware validation. This does
-not establish production compatibility or complete the M1 roadmap gate.
-
-## Historical Mission 002 host-enforcement experiment
-
-The [executed host experiment](experiments/mission-002-linux-host.md) adds separate
-systemd dynamic users, aggregate CPU/memory/task limits and supervisor-restart
-revocation on an authorized disposable Ubuntu host. Its controlled CI evidence
-is headless; physical Linux devices and production support remain unverified.
-Both Linux experiment reports support canonical phase-1 M001; canonical M002 is
-PS5 research. See the phase-1 documentation map for the full six-mission scope.
+Original code and documentation use [Apache License 2.0](LICENSE).
+See [third-party notices](THIRD_PARTY_NOTICES.md) and the
+[dependency policy](docs/dependencies.md) for provenance and license review.
