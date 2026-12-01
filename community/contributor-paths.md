@@ -13,7 +13,7 @@ mini PC is useful for inventory and loopback preflight. We also need setups
 with two GUI client devices, two controllers, physical audio outputs, and
 AMD, Intel, or NVIDIA graphics. Steam Deck owners can help plan a SteamOS test.
 
-Reply in [GitHub Discussions](https://github.com/JusticeGG-dev/AnyDualPlay/discussions)
+Reply in [GitHub Discussions](https://github.com/JusticeGG-dev/AnyDualPlay/discussions/65)
 with the distro and kernel, GPU family and driver, available peripherals and
 one test you could help with. Read the
 [hardware collaborator protocol](../docs/phase-7a/hardware-protocol.md)

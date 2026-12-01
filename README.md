@@ -113,7 +113,7 @@ controllers and audio outputs helps plan the later private multi-device tests.
 Steam Deck owners can help define a SteamOS test matrix.
 
 Share your setup and one test you could help run in
-[GitHub Discussions](https://github.com/JusticeGG-dev/AnyDualPlay/discussions).
+[GitHub Discussions](https://github.com/JusticeGG-dev/AnyDualPlay/discussions/65).
 Start with the [hardware collaborator protocol](docs/phase-7a/hardware-protocol.md).
 Use equipment you already have.
 
