@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "source_revision": null,
+  "scope": null,
+  "date_utc": null,
+  "hardware_inventory": null,
+  "codec_and_package_inventory": null,
+  "route_authorized": null,
+  "physical_devices_observed": null,
+  "preflight": null,
+  "configured_profiles": null,
+  "stops_and_thresholds": null,
+  "attempts": [],
+  "reported_metrics": {
+    "frame_width": null,
+    "frame_height": null,
+    "decoded_frame_count": null,
+    "decoded_frame_span_fps": null,
+    "request_to_first_decoded_frame_ms": null,
+    "input_to_photon_ms": null,
+    "physical_audio_av_offset_ms": null,
+    "frame_loss_and_jitter": null
+  },
+  "criteria": {
+    "physical_interactive_routes": "not-run",
+    "gpu_hardware_enforcement": "not-run",
+    "physical_controller_ownership": "not-run",
+    "physical_audio_and_sync": "not-run",
+    "end_to_end_video_measurements": "not-run",
+    "game_save_integration": "not-run"
+  },
+  "cleanup": null,
+  "first_failure": null,
+  "limitations": []
+}

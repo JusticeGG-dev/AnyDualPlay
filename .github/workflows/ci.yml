@@ -188,7 +188,7 @@ jobs:
       - name: Observe integrated moving video and audio through Qt
         run: |
           sudo python3 -m platforms.linux.host.hardware_trial \
-            --ffmpeg /opt/anydualplay-phase7c-codecs/adp-ffmpeg \
+            --ffmpeg /var/lib/anydualplay-phase7c-codecs/adp-ffmpeg \
             --qt work/phase7c-client/anydualplay --client-user "$(id -un)" \
             --output work/phase7c-loopback --source-revision "$(git rev-parse HEAD)"
       - name: Verify the same SDK over an authorized private SSH route
@@ -201,14 +201,14 @@ jobs:
           fi
           sudo install -d -m 0755 /run/sshd
           sudo python3 -m platforms.linux.host.hardware_trial \
-            --ffmpeg /opt/anydualplay-phase7c-codecs/adp-ffmpeg \
+            --ffmpeg /var/lib/anydualplay-phase7c-codecs/adp-ffmpeg \
             --qt work/phase7c-client/anydualplay --client-user "$(id -un)" \
             --output work/phase7c-private --source-revision "$(git rev-parse HEAD)" --private-ssh
       - name: Retain signed-archive inventory and codec package notices
         if: always()
         run: |
           install -d work/phase7c-inventory
-          codec_root=/opt/anydualplay-phase7c-codecs
+          codec_root=/var/lib/anydualplay-phase7c-codecs
           cp "$codec_root/codec-packages.tsv" "$codec_root/codec-origins.txt" work/phase7c-inventory/
           if test -f work/phase7c-codec-linkage.txt; then cp work/phase7c-codec-linkage.txt work/phase7c-inventory/; fi
           for item in ffmpeg libavcodec61 libavformat61 libavdevice61 libx264-164; do

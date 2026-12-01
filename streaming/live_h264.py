@@ -11,6 +11,7 @@ import time
 DURATION = 6
 MAX_SEGMENT_BYTES = 4 * 1024 * 1024
 PART_BYTES = 188 * 128
+PART_INTERVAL = 0.05
 
 
 class LiveH264:
@@ -55,12 +56,19 @@ class LiveH264:
         deadline = time.monotonic() + DURATION + 6
         pending = bytearray()
         total = 0
+        last_part = time.monotonic()
         with selectors.DefaultSelector() as selector:
             selector.register(encoder.stdout, selectors.EVENT_READ)
             while not closed.is_set():
                 if time.monotonic() >= deadline:
                     raise TimeoutError('H.264 segment exceeded its time bound')
-                if not selector.select(timeout=0.25):
+                now = time.monotonic()
+                aligned = len(pending) // 188 * 188
+                if aligned and now - last_part >= PART_INTERVAL:
+                    yield bytes(pending[:aligned])
+                    del pending[:aligned]
+                    last_part = now
+                if not selector.select(timeout=PART_INTERVAL / 2):
                     continue
                 chunk = os.read(encoder.stdout.fileno(), PART_BYTES - len(pending))
                 if not chunk:
@@ -76,6 +84,7 @@ class LiveH264:
                 if len(pending) == PART_BYTES:
                     yield bytes(pending)
                     pending.clear()
+                    last_part = time.monotonic()
 
 
 def deployed_codec(path):
