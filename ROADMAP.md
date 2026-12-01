@@ -154,3 +154,16 @@ private placement across explicitly approved lab hosts.
 [hardware collaborator protocol](docs/phase-7a/hardware-protocol.md).
 Prioritize the Linux lab and retain the six unmet v0.1 conditions.
 M047–M051 remain proposals subject to separate owner decisions.
+
+## Phase 7B — M047 and independent M049 work (authorized)
+
+The [integrated Linux host](docs/phase-7b/report.md) combines separate systemd
+users and kernel budgets with local graphics, TLS streaming, software media
+and native Freeciv saves. The 720p/30 FPS target belongs to the measured
+local media experiment. Existing release and hardware criteria continue
+to govern acceptance.
+
+The [mission numbering cross-reference](docs/phase-7b/mission-numbering.md)
+preserves the historical M000–M050 range, the M001–M051 engineering matrix,
+and the parallel website, documentation, plugin and collaborator goals.
+See the [authorization](docs/phase-7b/authorization.json) for current scope.

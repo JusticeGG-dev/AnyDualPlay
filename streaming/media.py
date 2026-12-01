@@ -84,8 +84,8 @@ def decode_jpeg(jpeg):
 
 
 class PrivateAudio:
-    def __init__(self, directory, *, max_sessions=2, generate_tones=True):
-        self.identities = session_slots(max_sessions)
+    def __init__(self, directory, *, max_sessions=2, generate_tones=True, identity=None):
+        self.identities = session_slots(max_sessions) if identity is None else (identity,)
         self.directory = Path(directory)
         self.directory.mkdir(mode=0o700)
         self.socket = self.directory / 'native'

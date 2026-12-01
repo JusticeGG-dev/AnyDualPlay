@@ -1,0 +1,34 @@
+{
+  "phase": "7B",
+  "status": "partial",
+  "scope": "Disposably hosted Linux software trials",
+  "authorized": ["M047", "M049-independent-software"],
+  "missions": [
+    {
+      "id": "M047",
+      "status": "verified-owned-software-path",
+      "evidence": [
+        "../../experiments/evidence/phase-7b/integrated-2.json",
+        "../../experiments/evidence/phase-7b/integrated-4.json"
+      ],
+      "pending": [
+        "Actual external authorized devices and physical media",
+        "Broader game and save formats",
+        "Hardware resources and extended qualification"
+      ]
+    },
+    {
+      "id": "M049",
+      "status": "partial",
+      "evidence": ["../../experiments/evidence/phase-7b/dependency-qualification.json"],
+      "pending": [
+        "Select and verify a maintained end-to-end host deployment",
+        "Use persistent codec on the client transport",
+        "Hardware, physical latency, and broader codec and security qualification"
+      ]
+    }
+  ],
+  "release_gate": "../phase-2/gates.json",
+  "external_physical_trials_started": false,
+  "release_published": false
+}
