@@ -181,9 +181,10 @@
             <a href="https://github.com/JusticeGG-dev/AnyDualPlay/blob/main/docs/phase-6/report.md">Emulation and placement evidence</a>
           </article>
           <article>
-            <h3>Phase 7B · Candidate under review</h3>
-            <p>Passing lab runs exercised two and four Linux services with separate users, CPU and memory limits, and Freeciv save/restore. Physical validation remains pending.</p>
-            <a href="https://github.com/JusticeGG-dev/AnyDualPlay/pull/64">Review and CI evidence</a>
+            <h3>Phase 7B · Integrated Linux host</h3>
+            <p>Final-head Ubuntu lab runs sustained two services at 18.00 median receive FPS and four at 19.32–19.44 FPS for about two minutes per session. Both used 320×200 software MJPEG/PCM over TLS loopback. Separate service users, CPU and memory enforcement, and owner-scoped Freeciv server-state recovery were exercised. The stream displayed the X11 test probe.</p>
+            <a href="https://github.com/JusticeGG-dev/AnyDualPlay/blob/main/docs/phase-7b/report.md">Phase 7B report</a>
+            · <a href="https://github.com/JusticeGG-dev/AnyDualPlay/actions/runs/46354942938">Final-head runtime CI</a>
           </article>
         </div>
         <aside class="limits" aria-labelledby="limits-title">
@@ -203,7 +204,7 @@
     <section class="contribute" id="contribute" aria-labelledby="contribute-title">
       <div class="shell">
         <h2 id="contribute-title">Help validate on Linux hardware</h2>
-        <p class="section-intro">We’re looking for volunteers with Linux PCs or Steam Decks. Tell us what hardware you already have and one test you could help plan. Two client devices, physical controllers or audio outputs are especially useful for future multi-device trials.</p>
+        <p class="section-intro">Have a Linux PC with AMD, NVIDIA or Intel graphics, or a Steam Deck? Tell us what equipment you already have and one test you could help plan. Two client devices, physical controllers and separate audio outputs help prepare future multi-device trials.</p>
         <div class="paths">
           <article>
             <span class="level">Starter</span>

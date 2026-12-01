@@ -9,10 +9,10 @@ from platforms.linux.slots import session_slots
 
 class LocalX11Backend:
     capabilities = frozenset({'input','video'})
-    def __init__(self, directory, probe, *, max_sessions=2, screen_size=(320, 200)):
+    def __init__(self, directory, probe, *, max_sessions=2, screen_size=(320, 200), identity=None):
         self.directory = Path(directory)
         self.probe = probe
-        self.identities = session_slots(max_sessions)
+        self.identities = session_slots(max_sessions) if identity is None else (identity,)
         self.screen_size = screen_size
         self.budgets = SessionBudgets(Budget(max_sessions, 640 * max_sessions, 0))
         self.sessions = {}

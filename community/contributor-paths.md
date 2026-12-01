@@ -10,14 +10,16 @@ English for issues, pull requests and official documentation.
 For the future validation campaign, tell us what you can bring to a scoped
 test using equipment you already have. A single Linux desktop, laptop, or
 mini PC is useful for inventory and loopback preflight. We also need setups
-with two GUI client devices, two controllers, physical audio outputs, and
-AMD, Intel, or NVIDIA graphics. Steam Deck owners can help plan a SteamOS test.
+with two GUI client devices, two physical controllers, and physical audio
+outputs. AMD, NVIDIA and Intel graphics are all recruitment priorities. Steam Deck owners can help plan a SteamOS test.
 
 Reply in [GitHub Discussions](https://github.com/JusticeGG-dev/AnyDualPlay/discussions/65)
 with the distro and kernel, GPU family and driver, available peripherals and
 one test you could help with. Read the
 [hardware collaborator protocol](../docs/phase-7a/hardware-protocol.md)
-before agreeing a test with a maintainer.
+before agreeing a test with a maintainer. The
+[integrated Phase 7B host](../docs/phase-7b/report.md) provides the operator
+route. Agree the exact revision and scope before scheduling a physical run.
 
 | Specialty | Difficulty | First contribution and deliverable |
 | --- | --- | --- |

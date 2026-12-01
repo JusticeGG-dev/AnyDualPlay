@@ -109,6 +109,61 @@ jobs:
           path: work/linux-host-evidence/
           retention-days: 14
           if-no-files-found: error
+  maintained-media-dependencies:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build disposable Linux dependency matrix case
+        run: docker build -f tools/phase7b/Dockerfile -t anydualplay-dependency-check .
+      - name: Verify the security version floor and exercise software media
+        run: |
+          install -d -m 0777 work/maintained-media
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --mount "type=bind,source=$PWD/work/maintained-media,target=/evidence" \
+            anydualplay-dependency-check "$(git rev-parse HEAD)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: phase7b-maintained-media
+          path: |
+            work/maintained-media/*.txt
+            work/maintained-media/packages.tsv
+            work/maintained-media/qt-smoke.json
+            work/maintained-media/loopback/result.json
+          if-no-files-found: error
+          retention-days: 7
+  integrated-linux-host:
+    # Privileged systemd/cgroup verification is dispatched only on the reviewed branch.
+    if: github.repository == 'JusticeGG-dev/AnyDualPlay' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/phase-7b/integrated-linux-host'
+    strategy:
+      fail-fast: false
+      matrix:
+        sessions: [2, 4]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install integrated host lab dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y ffmpeg pulseaudio xvfb xauth libx11-dev libxtst-dev freeciv-server
+      - name: Observe kernel limits and concurrent TLS, Freeciv and persistent media
+        run: |
+          sudo python3 -m platforms.linux.host.integrated_trial \
+            --sessions "${{ matrix.sessions }}" --seconds 120 \
+            --output work/integrated-host --source-revision "$(git rev-parse HEAD)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: phase7b-integrated-${{ matrix.sessions }}
+          path: work/integrated-host/result.json
+          if-no-files-found: error
+          retention-days: 7
   streaming-loopback:
     runs-on: ubuntu-24.04
     timeout-minutes: 8

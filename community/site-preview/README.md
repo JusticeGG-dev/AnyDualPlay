@@ -1,24 +1,27 @@
-# GitHub Pages website concept
+# AnyDualPlay website proposal
 
-Open [index.html](index.html) from a local checkout, or serve this directory
-locally. The page uses the original AnyDualPlay dark icon from
-[`design/brand`](../../design/brand/README.md); it is embedded in the HTML so a
-single file can be reviewed offline. The layout uses the project's color tokens
-and system fonts. All on-page navigation is static.
+Open [index.html](index.html) locally to review the static English site. It uses
+the [approved AnyDualPlay identity](../../design/brand/README.md), system fonts
+and the embedded dark icon. The page links to the integrated Linux evidence,
+physical test gaps, and [the volunteer discussion](https://github.com/JusticeGG-dev/AnyDualPlay/discussions/65).
 
-## Proposed publication path
+## Proposed GitHub Pages configuration
 
-Once the project owner approves the content, brand placement and launch, copy
-`index.html` and `.nojekyll` to the root of a separate public JusticeGG-dev
-website repository. Carry the [Apache 2.0 license](../../LICENSE) with the
-project-owned assets and source. Set its GitHub Pages publishing source to that
-repository's website branch and root folder, then verify HTTPS, links and the
-mobile layout at the issued URL. Remove the review label and the
-`noindex` tag only after launch approval.
+| Setting | Proposal |
+| --- | --- |
+| Repository | Dedicated public project site, proposed `JusticeGG-dev/anydualplay-site` |
+| Publishing source | Deploy from a branch, `main` and `/` in the dedicated site repository |
+| Expected URL | `https://justicegg-dev.github.io/anydualplay-site/`, subject to repository name availability and organization policy |
+| Expected cost | €0 on GitHub Free for organizations, using the included domain |
+| Site contents | `index.html`, `.nojekyll`, `LICENSE`, `NOTICE` from this project |
+| Data collection | The site serves static files. Volunteer replies use GitHub Discussions. |
 
-The project repository hosts this review source. A separate website repository
-would keep publication and routine site edits independent of the Linux engine.
-GitHub Pages can serve this static build from a public repository on GitHub
-Free for organizations. The proposal uses the included URL and has no build
-dependencies, analytics, forms, runtime services or paid add-ons.
-[GitHub Pages publishing sources](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+Enable Pages only after the owner approves the deployment, repository name and
+site branding. On the approved publishing copy, remove the review label and
+`noindex` tag. Check HTTPS, keyboard focus, mobile navigation, the Discussion
+link and the evidence links at the issued URL. Confirm that the approved icon
+and color tokens match the source and that publishing contains only site files.
+Retain the exact source revision for rollback; revert the dedicated site commit
+if it needs correction.
+
+[Publishing source documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)

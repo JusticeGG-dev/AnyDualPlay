@@ -61,12 +61,26 @@ controller assignment, playback, and network operation require separate tests.
 | Multiple sessions | Three- and four-session Linux trials, plus a separate software H.264/AAC codec experiment. [Multiplay report](docs/phase-5/report.md) |
 | Emulation and placement | Owned Game Boy workloads streamed in Linux loopback. An owned desktop PS4 emulator guest exercised a CPU callback. The placement trial used multiple host processes on one runner. [Emulation and hybrid evidence](docs/phase-6/report.md) |
 
-### Phase 7B candidate
+### Phase 7B integrated Linux host
 
-[PR #64](https://github.com/JusticeGG-dev/AnyDualPlay/pull/64) remains under
-review. Its passing CI and manually dispatched Linux lab runs cover two and
-four services, with separate service users, CPU/RAM limits and Freeciv
-save/restore. Physical validation and the v0.1 release gate remain open.
+[Phase 7B](docs/phase-7b/report.md) adds an operator-run Linux lab host on
+`main`. Separate systemd workers ran the X11 probe over IPv4 loopback with
+distinct non-root UIDs and observed cgroup limits of 65% of one CPU core and
+640 MiB of memory per service. The final-head Ubuntu runs used 320×200
+software MJPEG/PCM over TLS.
+
+| Concurrent services | Duration per session | Frames / PCM chunks per session | Median receive FPS |
+| --- | ---: | ---: | ---: |
+| 2 | 120.29 s | 2,160 / 720 | 18.00 |
+| 4 | 121.15–121.47 s | 2,310 / 770 | 19.32–19.44 |
+
+The runs exercised targeted revocation, peer continuity, cleanup, and
+owner-scoped native Freeciv server-state restore after a graphics failure.
+The stream carried the X11 test probe. A separate local 720p H.264/AAC
+capture and a Debian software dependency qualification had their own
+test setups. Physical private routes, GPU enforcement and v0.1 acceptance
+remain open. [Final-head runtime CI](https://github.com/JusticeGG-dev/AnyDualPlay/actions/runs/46354942938)
+· [Integration PR](https://github.com/JusticeGG-dev/AnyDualPlay/pull/64)
 
 ### What remains open
 
@@ -108,7 +122,7 @@ save/restore. Physical validation and the v0.1 release gate remain open.
 ## Contribution paths
 
 **Priority: volunteers with physical Linux hardware.** A Linux desktop, laptop,
-or mini PC can help with setup and GPU inventory. Access to two client devices,
+or mini PC with AMD, NVIDIA or Intel graphics can help with setup and GPU inventory. Access to two client devices,
 controllers and audio outputs helps plan the later private multi-device tests.
 Steam Deck owners can help define a SteamOS test matrix.
 
