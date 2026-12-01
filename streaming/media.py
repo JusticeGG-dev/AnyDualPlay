@@ -84,7 +84,7 @@ def decode_jpeg(jpeg):
 
 
 class PrivateAudio:
-    def __init__(self, directory, *, max_sessions=2, generate_tones=True, identity=None):
+    def __init__(self, directory, *, max_sessions=2, generate_tones=True, identity=None, executable="ffmpeg"):
         self.identities = session_slots(max_sessions) if identity is None else (identity,)
         self.directory = Path(directory)
         self.directory.mkdir(mode=0o700)
@@ -94,6 +94,7 @@ class PrivateAudio:
                     'PULSE_SERVER': 'unix:' + str(self.socket.resolve()), 'LANG': 'C'}
         self.children = []
         self.generate_tones = generate_tones
+        self.executable = str(executable)
         self.condition = threading.Condition()
         self.latest = {}
         self.consumed = dict.fromkeys(self.identities, 0)
@@ -111,13 +112,13 @@ class PrivateAudio:
         for sink in self.identities if self.generate_tones else ():
             frequency = tone_frequency(sink)
             env = {**self.env, 'PULSE_SINK':sink}
-            self.children.append(subprocess.Popen(['ffmpeg','-hide_banner','-loglevel','error',
+            self.children.append(subprocess.Popen([self.executable,'-hide_banner','-loglevel','error',
                 '-filter_threads','1','-re','-f','lavfi','-i',f'sine=frequency={frequency}:sample_rate=48000',
                 '-ac','1','-f','pulse',sink], env=env,
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
 
         for sink in self.identities:
-            child = subprocess.Popen(['ffmpeg','-hide_banner','-loglevel','error',
+            child = subprocess.Popen([self.executable,'-hide_banner','-loglevel','error',
                 '-f','pulse','-fragment_size','9600','-i',sink+'.monitor',
                 '-ac','1','-ar','48000','-f','s16le','pipe:1'],env=self.env,
                 stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)

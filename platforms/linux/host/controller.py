@@ -71,12 +71,14 @@ class HostController:
     stops its allowlisted units before accepting work. Keep the token to recover;
     RuntimeMaxSec also bounds abandoned service lifetime to 120 seconds.
     """
-    def __init__(self, token, source, probe, *, max_sessions=2, safety_reserve=Budget(0, 0, 0), media=False):
+    def __init__(self, token, source, probe, *, max_sessions=2, safety_reserve=Budget(0, 0, 0), media=False, ffmpeg=None, network_namespace=None):
         validate_token(token)
         if os.geteuid() != 0 or not (CGROOT / 'cgroup.controllers').exists():
             raise RuntimeError('requires an authorized root/systemd/cgroup-v2 disposable host')
         self.token = token
         self.media = media
+        self.ffmpeg = ffmpeg
+        self.network_namespace = network_namespace
         self.identities = session_slots(max_sessions)
         if not isinstance(safety_reserve, Budget) or safety_reserve.encoder_slots:
             raise ValueError('invalid software host safety reserve')
@@ -171,10 +173,14 @@ class HostController:
                     settings.update(RuntimeMaxSec='480s', TasksMax='96',
                                     RestrictAddressFamilies='AF_UNIX AF_INET',
                                     IPAddressDeny='any', IPAddressAllow='localhost')
+                if self.media and self.network_namespace is not None:
+                    settings['NetworkNamespacePath'] = str(self.network_namespace)
                 for key, value in settings.items():
                     args += ['--property=' + key + '=' + value]
                 args += ['/usr/bin/python3', '-m', module, identity,
                          str(self.runtime(identity)), self.probe]
+                if self.media and self.ffmpeg is not None:
+                    args += ['--ffmpeg', str(self.ffmpeg)]
                 run(*args)
                 wait_for(lambda: (self.runtime(identity) / 'ready.json').exists(), timeout=25 if self.media else 10)
                 ready = read_worker_record(self.runtime(identity) / 'ready.json')

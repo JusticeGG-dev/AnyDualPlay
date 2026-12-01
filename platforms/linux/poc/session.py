@@ -26,7 +26,7 @@ def wait_for(predicate, timeout=5):
 
 
 class Session:
-    def __init__(self, identity, budgets, directory, probe, backend="xvfb", parent_environment=None, screen_size=(320,200)):
+    def __init__(self, identity, budgets, directory, probe, backend="xvfb", parent_environment=None, screen_size=(320,200), *, motion=False):
         if identity not in SLOTS:
             raise ValueError("only owned test workloads are allowed")
         if backend not in ("xvfb", "xephyr"):
@@ -34,6 +34,7 @@ class Session:
         if not isinstance(screen_size,tuple) or len(screen_size)!=2 or any(type(n) is not int for n in screen_size) or not (320<=screen_size[0]<=1920 and 200<=screen_size[1]<=1080):
             raise ValueError('unsupported bounded display size')
         self.screen_size=screen_size
+        self.motion = motion
         self.backend = backend
         self.parent_environment = {"PATH": os.defpath, "LANG": "C"}
         if backend == "xephyr":
@@ -88,10 +89,10 @@ class Session:
                 os.close(w)
                 w = None
                 if not select.select([r], [], [], 10)[0]:
-                    raise TimeoutError("X server readiness timeout")
+                    raise TimeoutError("X server did not announce a display before the deadline")
                 display = os.read(r, 32).decode().strip()
                 if not display.isdigit():
-                    raise RuntimeError("invalid display allocation")
+                    raise RuntimeError(f"X server did not allocate a display (status {self.server.poll()})")
             finally:
                 os.close(r)
                 if w is not None:
@@ -101,16 +102,33 @@ class Session:
                            input=f"add {self.env['DISPLAY']} MIT-MAGIC-COOKIE-1 {cookie}\n",
                            text=True, check=True, capture_output=True, timeout=5)
             del cookie
+            try:
+                wait_for(self.display_ready, timeout=4)
+            except TimeoutError as exc:
+                raise TimeoutError("X server did not accept the allocated display's authorized connection") from exc
             self.log = self.directory / "events"
             with self.log.open("wb") as out:
-                self.app = self.spawn([self.probe, "app", self.identity], memory=128,
+                mode = "motion" if self.motion else "app"
+                self.app = self.spawn([self.probe, mode, self.identity], memory=128,
                                       stdout=out, stderr=subprocess.DEVNULL)
             self.state = "running"
-            wait_for(lambda: self.capture_ready())
+            try:
+                wait_for(self.capture_ready)
+            except TimeoutError as exc:
+                raise TimeoutError("owned workload did not draw its readiness pixel") from exc
             return self
         except BaseException:
             self.stop()
             raise
+
+    def display_ready(self):
+        if self.server.poll() is not None:
+            raise RuntimeError(f"X server exited before authenticated readiness ({self.server.returncode})")
+        result = subprocess.run([self.probe, "ready"], env=self.env, stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL, timeout=2, check=False)
+        if result.returncode not in (0, 2):
+            raise RuntimeError(f"unexpected X11 readiness probe status {result.returncode}")
+        return result.returncode == 0
 
     def capture_ready(self):
         if self.app.poll() is not None or self.server.poll() is not None:

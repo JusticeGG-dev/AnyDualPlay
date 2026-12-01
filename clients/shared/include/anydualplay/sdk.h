@@ -8,6 +8,7 @@
 #include <QSslConfiguration>
 #include <QElapsedTimer>
 #include <QTimer>
+#include <QProcess>
 #include <QJsonObject>
 #include <QJsonArray>
 #include <functional>
@@ -38,6 +39,7 @@ public:
     void setAudioOutput(QString description) { audioPreference=description; }
     void reconnect();
     void startStream();
+    bool setH264Decoder(const QString &executable);
     void sendSpace();
     void disconnectLocal();
     void forget();
@@ -67,6 +69,24 @@ private:
     double audioOpenMs=0;
     int audioSamples=0,audioRate=0,audioChannels=0;
     QJsonArray audioArrivalMs;
+    QString h264Executable;
+    QProcess videoDecoder, audioDecoder;
+    QTimer decodeDeadline;
+    QByteArray decodedVideo, decodedAudio;
+    bool h264Running = false, h264InputDone = false;
+    int h264InputBytes = 0, decodersFinished = 0;
+    double lastFrameMs = -1;
+    QJsonArray h264FrameArrivalMs;
+    quint32 peakAudioQueue = 0;
+    qint64 audioCrossings = 0, audioSamplesMeasured = 0;
+    qint16 priorAudioSample = 0;
+    void startDecoders();
+    void stopDecoders();
+    void feedDecoders(const QByteArray &data);
+    void receiveVideo();
+    void receiveAudio(bool final = false);
+    void decoderFinished(int code, QProcess::ExitStatus status);
+    void publishFrame(const QImage &image);
     void prepareAudio();
     void flushInput();
     QElapsedTimer clock;

@@ -1,0 +1,18 @@
+{
+  "owner_date_europe_paris": "2026-12-01",
+  "approved_missions": {
+    "M048": "Prepare physical qualification and run authorized private controls and software verification",
+    "M049": "Integrate and qualify the bounded media route and maintained dependencies"
+  },
+  "integrated_phase_7b_pr": 64,
+  "integrated_phase_7b_commit": "1e374fc50ee89c4d2b344a020415c36439868f9c",
+  "release_authorized": false,
+  "public_exposure_authorized": false,
+  "external_contact_authorized": false,
+  "constraints": [
+    "Preserve every original v0.1 criterion and system protection",
+    "Use disposable or explicitly authorized equipment and private routes",
+    "No important owner Debian host, heavy owner Mac workload, console changes or expenses",
+    "Keep the Work documentation PR branch independent"
+  ]
+}
