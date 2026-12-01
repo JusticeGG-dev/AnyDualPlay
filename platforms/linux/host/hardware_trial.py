@@ -100,6 +100,8 @@ def record_media(record, ffmpeg, client_user, binary, root, route=None):
             require(client['decoder_frame_span_fps'] >= 28.5,
                     'decoded frame cadence did not reach the 30-FPS target tolerance')
             require(abs(client['decoded_tone_hz'] - expected_tone) < 70, 'decoded audio differs from the private session tone')
+            require(client['dropped_audio_bytes'] == 0 and client['queued_audio_bytes'] == client['received_pcm_bytes'],
+                    'offscreen SDL audio discarded decoded PCM (peak queue: ' + str(client['peak_audio_queue_bytes']) + ')')
             require(client['host_revocation_acknowledged'] and client['reconnected_input_acknowledgments'] == 4,
                     f'client {index} did not reconnect and revoke')
         runtime_paths = [host.controller.runtime(host.route(access)) for access in accesses]

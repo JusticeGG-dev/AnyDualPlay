@@ -76,6 +76,8 @@ private:
     bool h264Running = false, h264InputDone = false;
     int h264InputBytes = 0, decodersFinished = 0;
     double lastFrameMs = -1;
+    QJsonArray h264FrameArrivalMs;
+    quint32 peakAudioQueue = 0;
     qint64 audioCrossings = 0, audioSamplesMeasured = 0;
     qint16 priorAudioSample = 0;
     void startDecoders();

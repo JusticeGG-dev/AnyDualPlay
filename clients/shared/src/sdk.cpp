@@ -180,6 +180,7 @@ void Client::publishFrame(const QImage &image) {
     frames++;
     lastFrameMs = clock.nsecsElapsed() / 1e6;
     if (firstFrameMs < 0) firstFrameMs = lastFrameMs;
+    if (h264Running) h264FrameArrivalMs.append(lastFrameMs);
     emit frameReady(image);
 }
 void Client::consume(const Part &part) {
@@ -191,8 +192,17 @@ void Client::consume(const Part &part) {
     chunks++;pcmBytes+=part.data.size();if(audioArrivalMs.size()<120)audioArrivalMs.append(clock.nsecsElapsed()/1e6);
     if(!audioDevice) {droppedBytes+=part.data.size();return;}
     const auto queued=SDL_GetQueuedAudioSize(audioDevice);
-    if(queued+quint32(part.data.size())>38400) {droppedBytes+=queued;SDL_ClearQueuedAudio(audioDevice);}
+    // MPEG-TS probe startup can deliver several decoded chunks together.
+    // Keep an explicit profile-specific bound and retain the legacy behavior.
+    const quint32 limit = h264Running ? 76800 : 38400;
+    quint32 retained = queued;
+    if (queued + quint32(part.data.size()) > limit) {
+        droppedBytes += queued;
+        SDL_ClearQueuedAudio(audioDevice);
+        retained = 0;
+    }
     if(SDL_QueueAudio(audioDevice,part.data.constData(),part.data.size())<0) invalid();
+    peakAudioQueue = qMax(peakAudioQueue, retained + quint32(part.data.size()));
     playedBytes+=part.data.size();SDL_PauseAudioDevice(audioDevice,0);
 }
 void Client::prepareAudio() {
@@ -227,7 +237,7 @@ void Client::startDecoders() {
     const QStringList input = {"-hide_banner", "-loglevel", "error", "-xerror", "-nostdin",
         "-max_alloc", "33554432", "-filter_threads", "1", "-threads", "1",
         "-protocol_whitelist", "pipe", "-format_whitelist", "mpegts",
-        "-codec_whitelist", "h264,aac", "-probesize", "65536", "-analyzeduration", "400000",
+        "-codec_whitelist", "h264,aac", "-probesize", "32768", "-analyzeduration", "200000",
         "-max_pixels", "921600", "-f", "mpegts", "-i", "pipe:0"};
     videoDecoder.start(h264Executable, input + QStringList{"-map", "0:v:0", "-an",
         "-vf", "scale=1280:720", "-pix_fmt", "rgb24", "-threads", "1", "-fps_mode", "passthrough",
@@ -328,6 +338,7 @@ void Client::startStream() {
     if(!authorized()||stream||h264Running) return;
     parser.reset();frameSize = {};clock.start();audioArrivalMs=QJsonArray();frames=chunks=0;pcmBytes=playedBytes=droppedBytes=0;firstFrameMs=lastFrameMs=-1;durationMs=0;
     audioCrossings=audioSamplesMeasured=0;priorAudioSample=0;
+    h264FrameArrivalMs = QJsonArray();peakAudioQueue = 0;
     // Device negotiation can block: complete it before media starts arriving.
     const auto streamGeneration=generation;
     prepareAudio();
@@ -401,6 +412,7 @@ QJsonObject Client::metrics() const {
             {"queued_audio_bytes",double(playedBytes)},{"dropped_audio_bytes",double(droppedBytes)},
             {"input_acknowledgments",acknowledgments},{"first_decoded_frame_ms",firstFrameMs},{"stream_duration_ms",durationMs},{"observed_video_fps",durationMs>0?frames*1000/durationMs:0},
             {"decoder_frame_span_fps",lastFrameMs>firstFrameMs?(frames-1)*1000/(lastFrameMs-firstFrameMs):0},
+            {"decoded_frame_arrival_ms",h264FrameArrivalMs},{"peak_audio_queue_bytes",int(peakAudioQueue)},
             {"experimental_h264",!h264Executable.isEmpty()},{"encoded_segment_bytes",h264InputBytes},
             {"decoded_tone_hz",audioSamplesMeasured?double(audioCrossings)*48000/audioSamplesMeasured:0},
             {"audio_arrival_ms",audioArrivalMs},{"audio_sample_frames",audioSamples},{"audio_rate",audioRate},{"audio_channels",audioChannels},{"audio_status",audioDevice?int(SDL_GetAudioDeviceStatus(audioDevice)):0},{"audio_device_open_ms",audioOpenMs},{"audio_backend","SDL2"},{"audio_driver",QString::fromUtf8(SDL_GetCurrentAudioDriver()?SDL_GetCurrentAudioDriver():"none")},{"audio_processed_us",audioDevice?double(qMax<qint64>(0,playedBytes-droppedBytes-SDL_GetQueuedAudioSize(audioDevice)))*1e6/96000:0},

@@ -21,7 +21,8 @@ checks for MJPEG/PCM. The H.264 route is explicit and Linux-first.
 The target is 1280×720 at 30 FPS with motion for six seconds per segment.
 The hosted trial requires 170 decoded frames, 90 distinct sampled frames,
 at least 28.5 decoded frames per second between the first and last frame,
-the expected per-session tone, input acknowledgment and reconnect/revocation.
+the expected per-session tone, zero PCM discards in the dummy SDL sink,
+input acknowledgment and reconnect/revocation.
 It records total segment time separately from the decoded-frame span.
 This is a numerical software test. Physical endpoint timing, A/V sync and
 continuous multi-hour operation require separate instrumentation.
