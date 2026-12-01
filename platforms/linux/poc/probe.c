@@ -4,7 +4,9 @@
 #include <X11/Xutil.h>
 #include <X11/keysym.h>
 #include <X11/extensions/XTest.h>
+#include <poll.h>
 #include <stdio.h>
+#include <time.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -16,10 +18,15 @@ int main(int argc, char **argv) {
     const int scale = DisplayWidth(d, DefaultScreen(d)) == 640 &&
                       DisplayHeight(d, DefaultScreen(d)) == 400 ? 2 : 1;
     const int width = 320 * scale, height = 200 * scale;
-    if (argc == 3 && !strcmp(argv[1], "app")) {
+    if (argc == 3 && (!strcmp(argv[1], "app") || !strcmp(argv[1], "motion"))) {
+        const int motion = !strcmp(argv[1], "motion");
+        const int app_width = motion ? DisplayWidth(d, DefaultScreen(d)) : width;
+        const int app_height = motion ? DisplayHeight(d, DefaultScreen(d)) : height;
+        struct pollfd display_fd = {ConnectionNumber(d), POLLIN, 0};
+        int prior = -1;
         int count = 0;
         unsigned long color = !strcmp(argv[2], "alpha") ? 0xcc2244 : 0x2255cc;
-        Window w = XCreateSimpleWindow(d, root, 0, 0, width, height, 0, 0, color);
+        Window w = XCreateSimpleWindow(d, root, 0, 0, app_width, app_height, 0, 0, color);
         XStoreName(d, w, argv[2]);
         XSelectInput(d, w, ExposureMask | KeyPressMask);
         XMapWindow(d, w);
@@ -27,18 +34,37 @@ int main(int argc, char **argv) {
         GC gc = XCreateGC(d, w, 0, NULL);
         XEvent e;
         for (;;) {
-            XNextEvent(d, &e);
-            if (e.type == KeyPress) {
-                count++;
-                printf("%s %d\n", argv[2], count);
-                fflush(stdout);
+            int redraw = 0;
+            if (motion && !XPending(d))
+                poll(&display_fd, 1, 16);
+            while (!motion || XPending(d)) {
+                XNextEvent(d, &e);
+                if (e.type == KeyPress) {
+                    count++;
+                    printf("%s %d\n", argv[2], count);
+                    fflush(stdout);
+                }
+                redraw |= (e.type == Expose || e.type == KeyPress);
+                if (!motion) break;
             }
-            if (e.type == Expose || e.type == KeyPress) {
+            struct timespec now;
+            clock_gettime(CLOCK_MONOTONIC, &now);
+            const int tick = (int)((now.tv_sec % 3600) * 30 + now.tv_nsec / 33333334);
+            if (redraw || (motion && tick != prior)) {
+                prior = tick;
                 XSetForeground(d, gc, color);
-                XFillRectangle(d, w, gc, 0, 0, width, height);
+                XFillRectangle(d, w, gc, 0, 0, app_width, app_height);
                 XSetForeground(d, gc, 0xffffff);
                 XDrawString(d, w, gc, 20, 40, argv[2], strlen(argv[2]));
                 XFillRectangle(d, w, gc, 20, 70, 5 + count * 3, 25);
+                if (motion) {
+                    const int x = 25 + tick * 13 % (app_width - 190);
+                    const int y = 110 + tick * 7 % (app_height - 230);
+                    XFillRectangle(d, w, gc, x, y, 150, 100);
+                    XSetForeground(d, gc, 0x111828);
+                    for (int stripe = 0; stripe < 6; stripe++)
+                        XFillRectangle(d, w, gc, x + stripe * 24, y, 8, 100);
+                }
                 XSync(d, False);
             }
         }

@@ -26,7 +26,7 @@ def wait_for(predicate, timeout=5):
 
 
 class Session:
-    def __init__(self, identity, budgets, directory, probe, backend="xvfb", parent_environment=None, screen_size=(320,200)):
+    def __init__(self, identity, budgets, directory, probe, backend="xvfb", parent_environment=None, screen_size=(320,200), *, motion=False):
         if identity not in SLOTS:
             raise ValueError("only owned test workloads are allowed")
         if backend not in ("xvfb", "xephyr"):
@@ -34,6 +34,7 @@ class Session:
         if not isinstance(screen_size,tuple) or len(screen_size)!=2 or any(type(n) is not int for n in screen_size) or not (320<=screen_size[0]<=1920 and 200<=screen_size[1]<=1080):
             raise ValueError('unsupported bounded display size')
         self.screen_size=screen_size
+        self.motion = motion
         self.backend = backend
         self.parent_environment = {"PATH": os.defpath, "LANG": "C"}
         if backend == "xephyr":
@@ -103,7 +104,8 @@ class Session:
             del cookie
             self.log = self.directory / "events"
             with self.log.open("wb") as out:
-                self.app = self.spawn([self.probe, "app", self.identity], memory=128,
+                mode = "motion" if self.motion else "app"
+                self.app = self.spawn([self.probe, mode, self.identity], memory=128,
                                       stdout=out, stderr=subprocess.DEVNULL)
             self.state = "running"
             wait_for(lambda: self.capture_ready())

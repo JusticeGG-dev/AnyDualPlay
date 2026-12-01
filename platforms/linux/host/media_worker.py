@@ -18,18 +18,19 @@ from streaming.auth import Grants
 from streaming.backend import LocalX11Backend
 from streaming.linux_soak import audible_tone
 from streaming.media import PrivateAudio, tone_frequency
+from streaming.live_h264 import LiveH264
 from streaming.server import LabServer
 from streaming.tls import make_certificate
 
 
-def run(identity, runtime, probe):
+def run(identity, runtime, probe, ffmpeg=None):
     if os.geteuid() == 0:
         raise PermissionError('the media worker requires an unprivileged service user')
     budget = Budget(1, 640, 0)
     stopped = threading.Event()
     signal.signal(signal.SIGTERM, lambda _signal, _frame: stopped.set())
     with ExitStack() as cleanup:
-        backend = LocalX11Backend(runtime, probe, max_sessions=1, screen_size=(1280, 720), identity=identity)
+        backend = LocalX11Backend(runtime, probe, max_sessions=1, screen_size=(1280, 720), identity=identity, motion=ffmpeg is not None)
         engine = SessionEngine(backend, budget)
         audio = PrivateAudio(runtime / 'audio', max_sessions=1, identity=identity)
         cleanup.callback(engine.close)
@@ -41,7 +42,8 @@ def run(identity, runtime, probe):
         cert, key = make_certificate(runtime)
         grants = Grants(engine)
         server = LabServer(('127.0.0.1', 0), cert, key, grants, backend, audio,
-                           video_frames=30, fps=30, audio_every=3, cache_capacity=1)
+                           video_frames=30, fps=30, audio_every=3, cache_capacity=1,
+                           live_h264=None if ffmpeg is None else LiveH264(backend, audio, ffmpeg))
         thread = threading.Thread(target=server.serve_forever)
         thread.start()
 
@@ -118,9 +120,10 @@ def main():
     parser.add_argument('identity')
     parser.add_argument('runtime', type=Path)
     parser.add_argument('probe', type=Path)
+    parser.add_argument('--ffmpeg', type=Path)
     args = parser.parse_args()
     try:
-        run(args.identity, args.runtime, args.probe)
+        run(args.identity, args.runtime, args.probe, args.ffmpeg)
     except Exception as exc:
         atomic_write(args.runtime / 'ready.json', {
             'ready': False, 'error': type(exc).__name__, 'errno': getattr(exc, 'errno', None),

@@ -17,7 +17,7 @@ class LabServer(ThreadingHTTPServer):
     request_queue_size = 8
     allow_reuse_address = False
 
-    def __init__(self, address, cert, key, grants, backend, audio, *, video_frames=10, fps=10, audio_every=1, cache_capacity=2, fixed_delay=False):
+    def __init__(self, address, cert, key, grants, backend, audio, *, video_frames=10, fps=10, audio_every=1, cache_capacity=2, fixed_delay=False, live_h264=None):
         if address[0] != '127.0.0.1':
             raise ValueError('only numeric IPv4 loopback is permitted')
         if type(video_frames) is not int or not 1 <= video_frames <= 120 or fps not in (10,30) or audio_every not in (1,3):
@@ -26,6 +26,7 @@ class LabServer(ThreadingHTTPServer):
             raise ValueError('invalid JPEG cache capacity')
         self.video_frames, self.fps, self.audio_every = video_frames, fps, audio_every
         self.fixed_delay = fixed_delay
+        self.live_h264 = live_h264
         self.grants, self.backend, self.audio = grants, backend, audio
         self.instance = secrets.token_hex(16)
         self.slots = threading.BoundedSemaphore(8)
@@ -103,6 +104,18 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(payload)
 
+    def start_multipart(self):
+        self.send_response(200)
+        self.send_header('Content-Type', 'multipart/x-mixed-replace; boundary=adp-frame')
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        self.end_headers()
+
+    def part(self, kind, data):
+        self.wfile.write(b'--adp-frame\r\nContent-Type: ' + kind +
+                         b'\r\nContent-Length: ' + str(len(data)).encode() +
+                         b'\r\n\r\n' + data + b'\r\n')
+
     def credentials(self):
         value = self.headers.get('Authorization', '')
         if not value.startswith('Bearer ') or len(value) > 140:
@@ -165,12 +178,19 @@ class Handler(BaseHTTPRequestHandler):
                     sink = self.server.backend.sessions[access.session_id].identity
                     data, kind = self.server.audio.capture(sink), 'audio/pcm'
                 return self.server.grants.action(token, epoch, lambda grant: self.send(200, data, kind))
+            if not post and self.path == '/avstream-h264' and self.server.live_h264 is not None:
+                access = self.server.grants.action(token, epoch, lambda grant: grant['access'])
+                with self.server.live_h264.open(access, self.server.closed) as chunks:
+                    streaming = True
+                    self.server.grants.action(token, epoch, lambda grant: self.start_multipart())
+                    for chunk in chunks:
+                        self.server.grants.action(token, epoch, lambda grant: self.part(b'video/mp2t', chunk))
+                    if not self.server.closed.is_set():
+                        self.server.grants.action(token, epoch, lambda grant: self.wfile.write(b'--adp-frame--\r\n'))
+                return
             if not post and self.path in ('/stream','/avstream'):
                 access = self.server.grants.action(token, epoch, lambda grant: grant['access'])
-                self.send_response(200)
-                self.send_header('Content-Type','multipart/x-mixed-replace; boundary=adp-frame')
-                self.send_header('Cache-Control','no-store')
-                self.end_headers()
+                self.start_multipart()
                 streaming = True
                 start = time.monotonic()
                 interval = 1 / self.server.fps
@@ -184,9 +204,9 @@ class Handler(BaseHTTPRequestHandler):
                         pcm = self.server.audio.capture(sink)
 
                     def packet(grant):
-                        self.wfile.write(b'--adp-frame\r\nContent-Type: image/jpeg\r\nContent-Length: ' + str(len(jpeg)).encode() + b'\r\n\r\n' + jpeg + b'\r\n')
+                        self.part(b'image/jpeg', jpeg)
                         if pcm is not None:
-                            self.wfile.write(b'--adp-frame\r\nContent-Type: audio/pcm\r\nContent-Length: ' + str(len(pcm)).encode() + b'\r\n\r\n' + pcm + b'\r\n')
+                            self.part(b'audio/pcm', pcm)
                         self.wfile.flush()
                     self.server.grants.action(token,epoch,packet)
                     delay = interval if self.server.fixed_delay else start + (frame_index + 1) * interval - time.monotonic()

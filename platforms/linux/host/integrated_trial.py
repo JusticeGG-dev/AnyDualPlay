@@ -20,7 +20,7 @@ from streaming.linux_soak import collect, frame_digest, interrupt, require, veri
 from streaming.media import tone_frequency
 
 
-def observe_kernel(host, slot, extra=()):
+def observe_kernel(host, slot, extra=(), *, expected_profile=PROFILE):
     group = host.controller.cgroup(slot)
     runtime = host.controller.runtime(slot)
     ready = read_worker_record(runtime / 'ready.json')
@@ -41,7 +41,7 @@ def observe_kernel(host, slot, extra=()):
         require(int(uid) == ready['uid'] and int(uid) != 0, f'{role} uses the wrong service user')
     quota, period = map(int, (group / 'cpu.max').read_text().split())
     memory = int((group / 'memory.max').read_text())
-    require(quota * 100 == period * PROFILE.cpu_units and memory == PROFILE.memory_mib * MIB,
+    require(quota * 100 == period * expected_profile.cpu_units and memory == expected_profile.memory_mib * MIB,
             'kernel budgets differ from configured session values')
     return {'dynamic_uid': ready['uid'], 'roles_in_cgroup': sorted(pids),
             'cpu_quota_us': quota, 'cpu_period_us': period, 'memory_max_bytes': memory,

@@ -9,11 +9,12 @@ from platforms.linux.slots import session_slots
 
 class LocalX11Backend:
     capabilities = frozenset({'input','video'})
-    def __init__(self, directory, probe, *, max_sessions=2, screen_size=(320, 200), identity=None):
+    def __init__(self, directory, probe, *, max_sessions=2, screen_size=(320, 200), identity=None, motion=False):
         self.directory = Path(directory)
         self.probe = probe
         self.identities = session_slots(max_sessions) if identity is None else (identity,)
         self.screen_size = screen_size
+        self.motion = motion
         self.budgets = SessionBudgets(Budget(max_sessions, 640 * max_sessions, 0))
         self.sessions = {}
 
@@ -27,7 +28,7 @@ class LocalX11Backend:
         if not free:
             raise AdmissionError('all configured local workload slots are occupied')
         session = Session(free[0], self.budgets, self.directory / sid, self.probe,
-                          screen_size=self.screen_size)
+                          screen_size=self.screen_size, motion=self.motion)
         self.sessions[sid] = session
         session.start()
 

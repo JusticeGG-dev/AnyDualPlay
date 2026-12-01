@@ -164,6 +164,50 @@ jobs:
           path: work/integrated-host/result.json
           if-no-files-found: error
           retention-days: 7
+  phase7c-hardware-media:
+    # Privileged host-control checks use only the reviewed, explicitly dispatched owner branch.
+    if: github.repository == 'JusticeGG-dev/AnyDualPlay' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/phase-7c/hardware-media'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9ab683
+        with:
+          persist-credentials: false
+      - name: Install disposable host and SDK prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y ffmpeg pulseaudio xvfb xauth libx11-dev libxtst-dev libsdl2-dev qt6-base-dev ninja-build iproute2
+      - name: Stage maintained codecs and build the existing SDK
+        run: |
+          docker build -f tools/phase7c/Codec.Dockerfile -t adp-phase7c-codecs .
+          sh tools/phase7c/stage-codecs.sh
+          cmake -S clients/shared -B work/phase7c-client -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build work/phase7c-client --parallel 2
+          ctest --test-dir work/phase7c-client --output-on-failure
+      - name: Observe integrated moving video and audio through Qt
+        run: |
+          sudo python3 -m platforms.linux.host.hardware_trial \
+            --ffmpeg /opt/anydualplay-phase7c-codecs/adp-ffmpeg \
+            --qt work/phase7c-client/anydualplay --client-user "$(id -un)" \
+            --output work/phase7c-loopback --source-revision "$(git rev-parse HEAD)"
+      - name: Retain signed-archive inventory and codec package notices
+        if: always()
+        run: |
+          install -d work/phase7c-inventory
+          codec_root=/opt/anydualplay-phase7c-codecs
+          cp "$codec_root/codec-packages.tsv" "$codec_root/codec-origins.txt" work/phase7c-inventory/
+          for item in ffmpeg libavcodec61 libavformat61 libavdevice61 libx264-164; do
+            cp "$codec_root/usr/share/doc/$item/copyright" "work/phase7c-inventory/$item-copyright.txt"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: phase7c-software-qualification
+          path: |
+            work/phase7c-loopback/result.json
+            work/phase7c-inventory/
+          if-no-files-found: warn
+          retention-days: 7
   streaming-loopback:
     runs-on: ubuntu-24.04
     timeout-minutes: 8

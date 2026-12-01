@@ -22,8 +22,10 @@ from core.session_budget import Budget
 from core.saves import SaveStore
 from platforms.linux.host.backend import LinuxHostBackend
 from platforms.linux.host.controller import HostController, read_worker_record
+from streaming.live_h264 import deployed_codec
 
 PROFILE = Budget(65, 640, 0)
+H264_PROFILE = Budget(150, 768, 0)
 
 
 def read_public_certificate(path):
@@ -51,9 +53,10 @@ class IntegratedHost:
         self.backend = LinuxHostBackend(controller)
         self.engine = SessionEngine(self.backend, controller.capacity)
         self.saves = SaveStore(self.engine, save_directory)
+        self.profile = H264_PROFILE if controller.ffmpeg is not None else PROFILE
 
     def start(self, owner):
-        return self.engine.start(owner, PROFILE, required={'user', 'cpu', 'ram'})
+        return self.engine.start(owner, self.profile, required={'user', 'cpu', 'ram'})
 
     def route(self, access):
         self.engine.authorize(access)
@@ -85,9 +88,12 @@ class IntegratedHost:
 
 
 @contextmanager
-def open_host(save_directory, count):
+def open_host(save_directory, count, *, ffmpeg=None, network_namespace=None):
     if os.geteuid() or not Path('/run/systemd/system').is_dir() or count not in (2, 4):
         raise RuntimeError('requires an authorized disposable Linux systemd host and two or four slots')
+    if ffmpeg is not None and count != 2:
+        raise ValueError('H.264 qualification uses the two-slot profile')
+    ffmpeg = None if ffmpeg is None else deployed_codec(ffmpeg)
     save_directory = Path(save_directory)
     save_directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     SaveStore._validate_directory(save_directory)
@@ -97,12 +103,12 @@ def open_host(save_directory, count):
         if not stat.S_ISREG(os.fstat(lock.fileno()).st_mode):
             raise RuntimeError('expected a regular operator lock file')
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        with stage_host(save_directory, count, token) as host:
+        with stage_host(save_directory, count, token, ffmpeg, network_namespace) as host:
             yield host
 
 
 @contextmanager
-def stage_host(save_directory, count, token):
+def stage_host(save_directory, count, token, ffmpeg, network_namespace):
     # A stable state-directory ID lets a new supervisor reconcile its own units
     # after an interrupted supervisor without enumerating unrelated services.
     stage = Path('/opt') / ('adp-integrated-' + token)
@@ -112,7 +118,8 @@ def stage_host(save_directory, count, token):
     try:
         probe = stage / 'probe'
         controller = HostController(token, stage, probe, max_sessions=count,
-                                    safety_reserve=Budget(20, 256, 0), media=True)
+                                    safety_reserve=Budget(20, 256, 0), media=True, ffmpeg=ffmpeg,
+                                    network_namespace=network_namespace)
         if stage.exists() or stage.is_symlink():
             info = stage.lstat()
             if not stat.S_ISDIR(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022:
@@ -146,10 +153,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--save-directory', type=Path, required=True)
     parser.add_argument('--sessions', type=int, choices=(2, 4), default=2)
+    parser.add_argument('--ffmpeg', type=Path, help='enable the experimental H.264/AAC profile with this root-controlled executable')
     args = parser.parse_args()
     stopped = threading.Event()
     signal.signal(signal.SIGTERM, lambda _signal, _frame: stopped.set())
-    with open_host(args.save_directory, args.sessions) as host:
+    with open_host(args.save_directory, args.sessions, ffmpeg=args.ffmpeg) as host:
         accesses = [host.start(f'owner-{index + 1}') for index in range(args.sessions)]
         print('Commands: endpoint | certificate | approve | revoke | save | restore | restart. Then give a slot number. Quit with quit.',
               flush=True)
