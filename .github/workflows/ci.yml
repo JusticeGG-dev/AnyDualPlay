@@ -170,7 +170,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9ab683
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
       - name: Install disposable host and SDK prerequisites
@@ -190,6 +190,19 @@ jobs:
             --ffmpeg /opt/anydualplay-phase7c-codecs/adp-ffmpeg \
             --qt work/phase7c-client/anydualplay --client-user "$(id -un)" \
             --output work/phase7c-loopback --source-revision "$(git rev-parse HEAD)"
+      - name: Verify the same SDK over an authorized private SSH route
+        run: |
+          if ! test -x /usr/sbin/sshd; then
+            install -d work/phase7c-ssh
+            (cd work/phase7c-ssh && apt-get download openssh-server)
+            sudo install -d -m 0755 /opt/anydualplay-phase7c-ssh
+            sudo dpkg-deb -x work/phase7c-ssh/openssh-server_*.deb /opt/anydualplay-phase7c-ssh
+          fi
+          sudo install -d -m 0755 /run/sshd
+          sudo python3 -m platforms.linux.host.hardware_trial \
+            --ffmpeg /opt/anydualplay-phase7c-codecs/adp-ffmpeg \
+            --qt work/phase7c-client/anydualplay --client-user "$(id -un)" \
+            --output work/phase7c-private --source-revision "$(git rev-parse HEAD)" --private-ssh
       - name: Retain signed-archive inventory and codec package notices
         if: always()
         run: |
@@ -205,6 +218,7 @@ jobs:
           name: phase7c-software-qualification
           path: |
             work/phase7c-loopback/result.json
+            work/phase7c-private/result.json
             work/phase7c-inventory/
           if-no-files-found: warn
           retention-days: 7

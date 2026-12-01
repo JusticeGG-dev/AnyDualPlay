@@ -39,20 +39,25 @@ def native_client(job):
     return json.loads(evidence.with_suffix('.json').read_text())
 
 
-def record_media(record, ffmpeg, client_user, binary, root, route=None, test_floor=True):
+def record_media(record, ffmpeg, client_user, binary, root, route=None):
     with open_host(root / 'saves', 2, ffmpeg=ffmpeg, network_namespace=None if route is None else route.host_path) as host:
         accesses = [host.start('owner-1'), host.start('owner-2')]
         jobs = []
+        endpoints = [host.endpoint(access) for access in accesses]
+        if route:
+            route.allow([endpoint['url'] for endpoint in endpoints])
         record['kernel'] = []
         for index, access in enumerate(accesses):
             slot = host.route(access)
             properties = observe_kernel(host, slot, expected_profile=host.profile)
             record['kernel'].append(properties)
-            endpoint = host.endpoint(access)
+            endpoint = endpoints[index]
             prefix = []
             if route:
                 endpoint = {**endpoint, 'url': route.forward(endpoint['url'])}
                 prefix = route.client_prefix
+                route.verify_certificate_separation(endpoint['url'], endpoints[1 - index]['certificate'])
+                record['wrong_session_certificate_denied'] = True
             code = host.command(access, 'approve')['code']
             jobs.append((prefix, endpoint, code, root / f'client-{index + 1}', ffmpeg, client_user, binary))
         with ThreadPoolExecutor(max_workers=2) as pool:
@@ -63,7 +68,7 @@ def record_media(record, ffmpeg, client_user, binary, root, route=None, test_flo
             require((client['video_width'], client['video_height']) == (1280, 720), 'Qt output is not the expected 720p viewport')
             require(client['distinct_decoded_frames'] >= 90, 'owned movement not demonstrated')
             require(client['video_frames'] >= 170, 'too few decoded frames for the six-second target')
-            require(client['decoder_frame_span_fps'] >= 28.5 or not test_floor,
+            require(client['decoder_frame_span_fps'] >= 28.5,
                     'decoded frame cadence did not reach the 30-FPS target tolerance')
             require(abs(client['decoded_tone_hz'] - expected_tone) < 70, 'decoded audio differs from the private session tone')
             require(client['host_revocation_acknowledged'] and client['reconnected_input_acknowledgments'] == 4,
@@ -99,6 +104,7 @@ def main():
                 from platforms.linux.host.private_route import PrivateRoute
                 with PrivateRoute(root, args.client_user) as route:
                     record_media(record, ffmpeg, args.client_user, binary, root, route)
+                record['network_cleanup_confirmed'] = True
             else:
                 record_media(record, ffmpeg, args.client_user, binary, root)
         record['result'] = 'observed'

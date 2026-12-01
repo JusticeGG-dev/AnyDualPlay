@@ -32,7 +32,7 @@ def run(identity, runtime, probe, ffmpeg=None):
     with ExitStack() as cleanup:
         backend = LocalX11Backend(runtime, probe, max_sessions=1, screen_size=(1280, 720), identity=identity, motion=ffmpeg is not None)
         engine = SessionEngine(backend, budget)
-        audio = PrivateAudio(runtime / 'audio', max_sessions=1, identity=identity)
+        audio = PrivateAudio(runtime / 'audio', max_sessions=1, identity=identity, executable=ffmpeg or 'ffmpeg')
         cleanup.callback(engine.close)
         cleanup.callback(audio.close)
         access = engine.start(identity, budget)
