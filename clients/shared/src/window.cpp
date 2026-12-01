@@ -57,7 +57,7 @@ Window::Window(bool tv) {
     SDL_SetMainReady();
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS,"1");
     if(SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER)==0) {
-        for(int i=0;i<SDL_NumJoysticks();++i) if(SDL_IsGameController(i)) controllers.append(SDL_GameControllerOpen(i));
+        for (int i = 0; i < SDL_NumJoysticks(); ++i) openController(i);
         controllerTimer.setInterval(16);connect(&controllerTimer,&QTimer::timeout,this,&Window::pollControllers);controllerTimer.start();
     }
     pairButton->setFocus();
@@ -77,10 +77,23 @@ void Window::navigate(int button) {
     if(button==SDL_CONTROLLER_BUTTON_A) {if(auto focused=qobject_cast<QPushButton*>(QApplication::focusWidget()))focused->click();}
     if(button==SDL_CONTROLLER_BUTTON_B) sdk.disconnectLocal();
 }
-void Window::pollControllers(){SDL_Event event;while(SDL_PollEvent(&event)) {
-    if(event.type==SDL_CONTROLLERBUTTONDOWN)navigate(event.cbutton.button);
-    if(event.type==SDL_CONTROLLERDEVICEADDED && SDL_IsGameController(event.cdevice.which))controllers.append(SDL_GameControllerOpen(event.cdevice.which));
-}}
+void Window::openController(int device) {
+    if (!SDL_IsGameController(device)) return;
+    const auto id = SDL_JoystickGetDeviceInstanceID(device);
+    if (id < 0 || SDL_GameControllerFromInstanceID(id)) return;
+    if (auto controller = SDL_GameControllerOpen(device)) controllers.append(controller);
+}
+void Window::pollControllers() {
+    SDL_Event event;
+    while (SDL_PollEvent(&event)) {
+        if (event.type == SDL_CONTROLLERBUTTONDOWN) navigate(event.cbutton.button);
+        if (event.type == SDL_CONTROLLERDEVICEADDED) openController(event.cdevice.which);
+        if (event.type == SDL_CONTROLLERDEVICEREMOVED) {
+            auto controller = SDL_GameControllerFromInstanceID(event.cdevice.which);
+            if (controller && controllers.removeOne(controller)) SDL_GameControllerClose(controller);
+        }
+    }
+}
 bool Window::virtualControllerTest() {
     int index=SDL_JoystickAttachVirtual(SDL_JOYSTICK_TYPE_GAMECONTROLLER,6,21,1);if(index<0)return false;
     auto joystick=SDL_JoystickOpen(index);if(!joystick){SDL_JoystickDetachVirtual(index);return false;}
@@ -88,12 +101,16 @@ bool Window::virtualControllerTest() {
     QApplication::setActiveWindow(this);
     host->setFocus();QApplication::processEvents();auto before=QApplication::focusWidget();
     SDL_JoystickSetVirtualButton(joystick,SDL_CONTROLLER_BUTTON_DPAD_DOWN,1);SDL_JoystickUpdate();pollControllers();QApplication::processEvents();
-    const bool moved=QApplication::focusWidget()!=before;
+    const auto after = QApplication::focusWidget();
+    const bool moved = before == host && after && after != before;
     SDL_JoystickSetVirtualButton(joystick,SDL_CONTROLLER_BUTTON_DPAD_DOWN,0);SDL_JoystickUpdate();pollControllers();
     auto action=disconnectButton->isEnabled()?disconnectButton:pairButton;
     action->setFocus();int activated=0;auto hook=connect(action,&QPushButton::clicked,this,[&]{activated++;});
     SDL_JoystickSetVirtualButton(joystick,SDL_CONTROLLER_BUTTON_A,1);SDL_JoystickUpdate();pollControllers();
     disconnect(hook);
     SDL_JoystickSetVirtualButton(joystick,SDL_CONTROLLER_BUTTON_A,0);SDL_JoystickUpdate();pollControllers();
-    SDL_JoystickClose(joystick);SDL_JoystickDetachVirtual(index);return moved && activated==1;
+    SDL_JoystickClose(joystick);
+    const bool detached = SDL_JoystickDetachVirtual(index) == 0;
+    pollControllers();
+    return moved && activated == 1 && detached;
 }

@@ -57,7 +57,8 @@ private:
     QUrl base;
     QSslConfiguration tls;
     QByteArray token;
-    int epoch=0, sequence=0;
+    int epoch=0, sequence=0, queuedInputs=0;
+    bool inputPending=false;
     quint64 generation=0;
     QNetworkReply *stream=nullptr;
     Multipart parser;
@@ -67,7 +68,9 @@ private:
     int audioSamples=0,audioRate=0,audioChannels=0;
     QJsonArray audioArrivalMs;
     void prepareAudio();
+    void flushInput();
     QElapsedTimer clock;
+    QSize frameSize;
     int frames=0, chunks=0, acknowledgments=0;
     qint64 pcmBytes=0, playedBytes=0, droppedBytes=0;
     double firstFrameMs=-1, durationMs=0;

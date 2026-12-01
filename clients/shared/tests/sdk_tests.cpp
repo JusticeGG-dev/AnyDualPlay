@@ -21,6 +21,8 @@ private slots:
     }
     void nativeDecoderBounds() {
         QImage image(320,200,QImage::Format_RGB32);image.fill(Qt::blue);QByteArray encoded;QBuffer out(&encoded);out.open(QIODevice::WriteOnly);QVERIFY(image.save(&out,"JPEG"));QCOMPARE(adp::decodeImage(encoded).size(),QSize(320,200));
+        QImage larger(640,400,QImage::Format_RGB32);larger.fill(Qt::green);encoded.clear();out.seek(0);
+        QVERIFY(larger.save(&out,"JPEG"));QCOMPARE(adp::decodeImage(encoded).size(),QSize(640,400));
         QImage huge(640,480,QImage::Format_RGB32);huge.fill(Qt::red);encoded.clear();out.seek(0);QVERIFY(huge.save(&out,"JPEG"));QVERIFY_EXCEPTION_THROWN(adp::decodeImage(encoded),std::runtime_error);
     }
 };

@@ -17,6 +17,11 @@ class ReleaseGateTests(unittest.TestCase):
         self.assertIs(authorization['phase_3_authorized'], True)
         self.assertIs(authorization['phase_4_authorized'], False)
         self.assertEqual(authorization['missions'], [f'M{n:03}' for n in range(17,24)])
+        self.assertEqual(set(self.ledger['features']['v0.1']), {
+            'local_engine', 'physical_interactive_routes', 'gpu_hardware_enforcement',
+            'physical_controller_ownership', 'physical_audio_and_sync',
+            'end_to_end_video_measurements', 'game_save_integration',
+        })
         self.assertEqual(set(self.ledger['features']['v0.1']), set(self.ledger['criteria']))
         for feature in self.ledger['features']:
             self.assertFalse(evaluate(self.ledger, feature)['accepted'])

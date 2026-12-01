@@ -19,14 +19,20 @@ from platforms.linux.poc.session import Session, wait_for
 
 
 def ppm_to_png(data):
-    header = b'P6\n320 200\n255\n'
-    if not data.startswith(header) or len(data) != len(header) + 320 * 200 * 3:
-        raise ValueError('unexpected owned-frame format')
+    dimensions = {(320, 200): b'P6\n320 200\n255\n', (640, 400): b'P6\n640 400\n255\n'}
+    viewport = next((size for size, header in dimensions.items() if data.startswith(header)), None)
+    if viewport is None:
+        raise ValueError('unexpected owned-frame header')
+    width, height = viewport
+    stride = width * 3
+    header = dimensions[viewport]
+    if len(data) != len(header) + stride * height:
+        raise ValueError('unexpected owned-frame size')
     rgb = data[len(header):]
-    raw = b''.join(b'\0' + rgb[row * 960:(row + 1) * 960] for row in range(200))
+    raw = b''.join(b'\0' + rgb[row * stride:(row + 1) * stride] for row in range(height))
     def chunk(kind, payload):
         return struct.pack('!I', len(payload)) + kind + payload + struct.pack('!I', zlib.crc32(kind + payload))
-    return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('!2I5B', 320, 200, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b'')
+    return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('!2I5B', width, height, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b'')
 
 
 def percentile(values, p):

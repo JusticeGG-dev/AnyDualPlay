@@ -18,7 +18,7 @@ int main(int argc,char **argv) {
     }
     struct {
         int round = 0;
-        bool inputAcknowledged = false;
+        int inputsAcknowledged = 0;
         bool segmentEnded = false;
         QJsonObject metrics;
     } audit;
@@ -29,7 +29,7 @@ int main(int argc,char **argv) {
         auto config=doc.object();window.setContinuous(false);window.configure(config);
         const auto evidence = config["evidence"].toString();
         auto ready = [&, evidence] {
-            if (!audit.inputAcknowledged || !audit.segmentEnded)
+            if (audit.inputsAcknowledged != 2 || !audit.segmentEnded)
                 return;
             audit.segmentEnded = false;
             const int round = audit.round++;
@@ -60,11 +60,14 @@ int main(int argc,char **argv) {
             });
         };
         QObject::connect(&window.sdk, &adp::Client::connected, &window, [&] {
-            audit.inputAcknowledged = false;
-            QTimer::singleShot(0, &window.sdk, &adp::Client::sendSpace);
+            audit.inputsAcknowledged = 0;
+            QTimer::singleShot(0, &window.sdk, [&] {
+                window.sdk.sendSpace();
+                window.sdk.sendSpace();
+            });
         });
         QObject::connect(&window.sdk, &adp::Client::inputAcknowledged, &window, [&, ready] {
-            audit.inputAcknowledged = true;
+            audit.inputsAcknowledged++;
             ready();
         });
         QObject::connect(&window.sdk, &adp::Client::streamEnded, &window, [&, ready] {
@@ -81,7 +84,7 @@ int main(int argc,char **argv) {
                 return;
             }
             const bool passed = audit.metrics["video_frames"].toInt() > 0 &&
-                audit.metrics["reconnected_input_acknowledgments"].toInt() == 2 &&
+                audit.metrics["reconnected_input_acknowledgments"].toInt() == 4 &&
                 audit.metrics["widget_rendered"].toBool() && audit.metrics["sdl_virtual_controller_navigation"].toBool() &&
                 audit.metrics["input_off_after_disconnect"].toBool() && audit.metrics["input_off_after_revoke"].toBool() &&
                 audit.metrics["cancel_preserved_access"].toBool();

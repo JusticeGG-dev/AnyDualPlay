@@ -1,0 +1,14 @@
+{
+  "date": "2026-11-29",
+  "approved_missions": ["M045", "M046"],
+  "phase_6_pr": 61,
+  "phase_6_merge": "conditional on passing relevant checks",
+  "further_missions_authorized": false,
+  "release_authorized": false,
+  "constraints": [
+    "Preserve the existing six unmet v0.1 release criteria.",
+    "Keep native, emulation and hybrid tracks distinct.",
+    "No expense, owner Debian server, heavy owner Mac workload or console modification.",
+    "No public service exposure without sufficient security review."
+  ]
+}

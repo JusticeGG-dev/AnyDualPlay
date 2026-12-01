@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Protocol/permission regressions; media OS evidence lives in explicit Linux CI."""
-from dataclasses import replace
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import ssl
 import tempfile
@@ -11,7 +11,7 @@ from unittest.mock import Mock, patch
 from core.engine import Access
 from streaming.auth import Grants
 from streaming.client import Client
-from streaming.experiment import make_certificate
+from streaming.tls import make_certificate
 from streaming.server import LabServer
 
 
@@ -56,6 +56,32 @@ class GrantTests(unittest.TestCase):
         with self.assertRaises(PermissionError):self.grants.connect(token)
         self.assertEqual(self.grants.key(peer,peer_epoch,1),1)
 
+    def test_inflight_operation_serializes_only_same_session_revocation(self):
+        token, epoch = self.pair(self.a)
+        peer, peer_epoch = self.pair(self.b)
+        in_flight = threading.Event()
+        unblock = threading.Event()
+
+        def complete(_):
+            in_flight.set()
+            if not unblock.wait(5):
+                raise TimeoutError('test did not release the in-flight operation')
+
+        with ThreadPoolExecutor(max_workers=3) as workers:
+            operation = workers.submit(self.grants.action, token, epoch, complete)
+            try:
+                self.assertTrue(in_flight.wait(2))
+                revocation = workers.submit(self.grants.revoke, self.a.session_id)
+                result = workers.submit(self.grants.key, peer, peer_epoch, 1)
+                self.assertEqual(result.result(timeout=2), 1)
+                self.assertFalse(revocation.done())
+            finally:
+                unblock.set()
+            operation.result(timeout=2)
+            revocation.result(timeout=2)
+        with self.assertRaises(PermissionError):
+            self.grants.key(token, epoch, 1)
+
     def test_server_auth_restart_requires_fresh_operator_pairing(self):
         token,epoch=self.pair(self.a)
         replacement=Grants(self.engine,lambda:self.now)
@@ -65,7 +91,9 @@ class GrantTests(unittest.TestCase):
 
     def test_public_listener_and_non_loopback_client_are_rejected(self):
         with self.assertRaises(ValueError):LabServer(('0.0.0.0',0),None,None,None,None,None)
-        for url in ('http://127.0.0.1:3','https://example.com','https://localhost:3','https://127.0.0.1:3/?token=x'):
+        for url in ('http://127.0.0.1:3', 'https://example.com', 'https://localhost:3',
+                    'https://127.0.0.1:3/?token=x', 'https://127.0.0.1',
+                    'https://127.0.0.1:3/#part', 'https://@127.0.0.1:3'):
             with self.assertRaises(ValueError):Client(url,'unused')
 
 

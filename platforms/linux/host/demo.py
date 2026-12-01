@@ -19,6 +19,8 @@ from platforms.linux.host.controller import HostController
 
 
 def run_demo(output, source_revision):
+    if not __debug__:
+        raise RuntimeError('the evidence command requires enabled assertions')
     if platform.system() != 'Linux' or os.geteuid() != 0 or not Path('/run/systemd/system').exists():
         raise RuntimeError('requires explicit root execution on disposable systemd Linux')
     output = Path(output)

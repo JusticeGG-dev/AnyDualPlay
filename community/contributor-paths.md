@@ -5,10 +5,24 @@ can be a bounded reproduction, a measurement plan, a documentation improvement,
 or a well-described blocker. Search existing issues before starting. Use
 English for issues, pull requests and official documentation.
 
+## Physical Linux volunteers
+
+For the future validation campaign, tell us what you can bring to a scoped
+test using equipment you already have. A single Linux desktop, laptop, or
+mini PC is useful for inventory and loopback preflight. We also need setups
+with two GUI client devices, two controllers, physical audio outputs, and
+AMD, Intel, or NVIDIA graphics. Steam Deck owners can help plan a SteamOS test.
+
+Reply in [GitHub Discussions](https://github.com/JusticeGG-dev/AnyDualPlay/discussions)
+with the distro and kernel, GPU family and driver, available peripherals and
+one test you could help with. Read the
+[hardware collaborator protocol](../docs/phase-7a/hardware-protocol.md)
+before agreeing a test with a maintainer.
+
 | Specialty | Difficulty | First contribution and deliverable |
 | --- | --- | --- |
 | Documentation and QA | Starter | Check an evidence link, reproduce a documented setup step, or compare the result schema with an existing report. Record the revision and the smallest correction. [Research provenance](../research/README.md) · [Evidence planning](https://github.com/JusticeGG-dev/AnyDualPlay/issues/8) |
-| Linux host and input | Intermediate for lab reproduction · Advanced for kernel enforcement and physical devices | Reproduce the headless two-session run using owned workloads. Describe input routing, peer continuity and cleanup. For an agreed physical run, record device assignment and hotplug separately. [Linux experiment](../experiments/linux-independent-sessions.md) · [Device ownership](https://github.com/JusticeGG-dev/AnyDualPlay/issues/32) |
+| Linux host and input | Intermediate for lab reproduction · Advanced for kernel enforcement and physical devices | Reproduce the headless two-session run using owned workloads. Describe input routing, peer continuity and cleanup. For an agreed physical run, record device assignment and hotplug separately. [Installable Linux lab](../docs/phase-7a/linux-lab.md) · [Device ownership](https://github.com/JusticeGG-dev/AnyDualPlay/issues/32) |
 | AMD graphics | Intermediate for inventory · Advanced for enforcement | Record GPU class, amdgpu/Mesa and VA-API capabilities with a sanitized driver inventory. If the agreed route is available, collect a bounded VCN observation and describe what the driver actually enforced. [GPU issue](https://github.com/JusticeGG-dev/AnyDualPlay/issues/30) |
 | NVIDIA graphics | Intermediate for inventory · Advanced for enforcement | Check the documented driver and NVENC/NVDEC capabilities on an authorized machine. Propose a reproducible measurement before requesting adapter work. [GPU issue](https://github.com/JusticeGG-dev/AnyDualPlay/issues/30) · [Video evaluation](https://github.com/JusticeGG-dev/AnyDualPlay/issues/42) |
 | Intel graphics | Intermediate for inventory · Advanced for enforcement | Record GPU generation, i915 or xe and media-driver versions. Document VA-API/Quick Sync availability, then identify a way to measure hardware use and interference across two authorized workloads. [GPU issue](https://github.com/JusticeGG-dev/AnyDualPlay/issues/30) |

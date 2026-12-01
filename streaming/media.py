@@ -7,6 +7,8 @@ import threading
 import time
 from platforms.linux.slots import SLOTS, session_slots
 
+LAB_VIEWPORTS = ((320, 200), (640, 400))
+
 
 def tone_frequency(sink):
     index = SLOTS.index(sink)
@@ -31,12 +33,12 @@ def validate_jpeg_viewport(data):
     """Bound encoded size and SOF dimensions before starting a native decoder.
 
     This reads JPEG segment metadata only; FFmpeg still performs all decoding.
-    Only the owned 320x200 lab viewport is accepted. No arbitrary media support.
+    Only the two owned lab viewports are accepted.
     """
     if not isinstance(data, bytes) or not 4 <= len(data) <= 262144 or data[:2] != b'\xff\xd8':
         raise ValueError('invalid or oversized JPEG envelope')
     offset = 2
-    dimensions = False
+    dimensions = None
     sof = {0xc0,0xc1,0xc2,0xc3,0xc5,0xc6,0xc7,0xc9,0xca,0xcb,0xcd,0xce,0xcf}
     while offset < len(data):
         if data[offset] != 0xff:
@@ -52,7 +54,7 @@ def validate_jpeg_viewport(data):
         if length < 2 or offset + length > len(data):break
         if marker == 0xda:
             if dimensions and length >= 6:
-                return
+                return dimensions
             raise ValueError('JPEG dimensions missing before scan')
         if marker in sof:
             if dimensions:
@@ -64,18 +66,19 @@ def validate_jpeg_viewport(data):
             components = data[offset+7]
             if components not in (1,3) or length != 8 + 3 * components:
                 raise ValueError('invalid JPEG component metadata')
-            if (width,height) != (320,200):
+            if (width, height) not in LAB_VIEWPORTS:
                 raise ValueError('JPEG dimensions exceed owned viewport')
-            dimensions = True
+            dimensions = width, height
         offset += length
     raise ValueError('truncated JPEG metadata')
 
 
 def decode_jpeg(jpeg):
-    validate_jpeg_viewport(jpeg)
-    raw = ffmpeg(['-f','image2pipe','-i','pipe:0','-frames:v','1','-threads','1',
-                  '-pix_fmt','rgb24','-f','rawvideo','pipe:1'], jpeg)
-    if len(raw) != 320 * 200 * 3:
+    width, height = validate_jpeg_viewport(jpeg)
+    raw = ffmpeg(['-protocol_whitelist', 'pipe', '-f', 'mjpeg', '-c:v', 'mjpeg',
+                  '-max_pixels', str(640 * 400), '-i', 'pipe:0', '-frames:v', '1', '-threads', '1',
+                  '-pix_fmt', 'rgb24', '-f', 'rawvideo', 'pipe:1'], jpeg)
+    if len(raw) != width * height * 3:
         raise ValueError('decoded image dimensions do not match owned viewport')
     return raw
 

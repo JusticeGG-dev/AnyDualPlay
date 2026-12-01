@@ -5,7 +5,7 @@
 
 # AnyDualPlay
 
-**Independent remote-play sessions, starting with Linux.**
+**Research into independent remote-play sessions, starting with Linux.**
 
 An Apache-2.0 open-source research project from JusticeGG-dev.
 
@@ -24,6 +24,11 @@ starts with owned, reproducible workloads. The next validation target is
 independent use on real devices with measured resource enforcement.
 
 ## How it works
+
+The installable research lab on `main` includes a Linux loopback host and a
+native Qt client with desktop and TV layouts. It exercises paired software
+video and audio, session-bound input, reconnect, targeted revocation and cleanup.
+[Install the Linux lab](docs/phase-7a/linux-lab.md)
 
 The lab starts two controlled workloads and keeps their input and media paths
 separate. This diagram shows the logical routes in the Linux loopback lab.
@@ -47,13 +52,21 @@ controller assignment, playback, and network operation require separate tests.
 
 ## Technical evidence
 
-| Area | Demonstrated in the recorded environment |
+| Area | Research evidence integrated in `main` |
 | --- | --- |
 | Linux session routes | Two owned X11 workloads with independent virtual displays, synthetic input, framebuffer observation, and cleanup. [X11 proof of concept](experiments/mission-001-linux-poc.md) |
 | Linux resource enforcement | Distinct users, CPU and memory controls, contention and restart recovery on a disposable Ubuntu runner using systemd/cgroup v2. This was a separate experiment with trusted workloads. [Host experiment](experiments/mission-002-linux-host.md) |
 | Streaming and clients | TLS pairing, software MJPEG/PCM, and session-bound input over loopback. The Qt SDK and desktop/TV-layout client exercised Linux loopback; Windows and macOS have native CI builds and offscreen smoke evidence. [Streaming lab](docs/phase-3/report.md) · [Shared client](docs/phase-4/report.md) |
+| Phase 7A software soak | Two concurrent 640×400 sessions sustained 24.77–24.89 median receive FPS over about 120 seconds on one disposable Ubuntu runner. Each decoded 3,000 frames and received 1,000 PCM chunks. The run exercised recovery and targeted revocation. These are software loopback measurements. [Phase 7A report](docs/phase-7a/report.md) · [Retained evidence](experiments/evidence/phase-7a/README.md) |
 | Multiple sessions | Three- and four-session Linux trials, plus a separate software H.264/AAC codec experiment. [Multiplay report](docs/phase-5/report.md) |
 | Emulation and placement | Owned Game Boy workloads streamed in Linux loopback. An owned desktop PS4 emulator guest exercised a CPU callback. The placement trial used multiple host processes on one runner. [Emulation and hybrid evidence](docs/phase-6/report.md) |
+
+### Phase 7B candidate
+
+[PR #64](https://github.com/JusticeGG-dev/AnyDualPlay/pull/64) remains under
+review. Its passing CI and manually dispatched Linux lab runs cover two and
+four services, with separate service users, CPU/RAM limits and Freeciv
+save/restore. Physical validation and the v0.1 release gate remain open.
 
 ### What remains open
 
@@ -82,6 +95,8 @@ controller assignment, playback, and network operation require separate tests.
   measurements and remaining gates are in the [Phase 5 report](docs/phase-5/report.md).
   [Phase 6](docs/phase-6/report.md) records the native console blockers and
   the bounded desktop emulator and private hybrid placement experiments.
+- [Phase 7A](docs/phase-7a/report.md) audits acceptance and
+  [documents the installable Linux lab](docs/phase-7a/linux-lab.md).
 
 ## Start here
 
@@ -91,6 +106,16 @@ controller assignment, playback, and network operation require separate tests.
 - [Contributing](CONTRIBUTING.md), [security](SECURITY.md), [governance](GOVERNANCE.md), and [code of conduct](CODE_OF_CONDUCT.md)
 
 ## Contribution paths
+
+**Priority: volunteers with physical Linux hardware.** A Linux desktop, laptop,
+or mini PC can help with setup and GPU inventory. Access to two client devices,
+controllers and audio outputs helps plan the later private multi-device tests.
+Steam Deck owners can help define a SteamOS test matrix.
+
+Share your setup and one test you could help run in
+[GitHub Discussions](https://github.com/JusticeGG-dev/AnyDualPlay/discussions).
+Start with the [hardware collaborator protocol](docs/phase-7a/hardware-protocol.md).
+Use equipment you already have.
 
 | Difficulty | Typical first contribution |
 | --- | --- |

@@ -53,8 +53,11 @@ QImage decodeImage(const QByteArray &data) {
     QBuffer source; source.setData(data);source.open(QIODevice::ReadOnly);
     QImageReader reader(&source,"JPEG");
     QImageReader::setAllocationLimit(16);
-    if(reader.size()!=QSize(320,200)) invalid();
-    auto image=reader.read();if(image.isNull()||image.size()!=QSize(320,200)) invalid();return image;
+    const auto size = reader.size();
+    if (size != QSize(320, 200) && size != QSize(640, 400)) invalid();
+    auto image = reader.read();
+    if (image.isNull() || image.size() != size) invalid();
+    return image;
 }
 bool validEndpoint(const QUrl &u) {
     return u.isValid() && u.scheme()=="https" && u.host()=="127.0.0.1" && u.port()>0 &&
@@ -131,17 +134,31 @@ void Client::reconnect() {
     });
 }
 void Client::sendSpace() {
-    if(!authorized()) { fail("Input is off. Pair and connect first.");return; }
-    post("/input",{{"sequence",++sequence}},[this](QJsonObject value) {
+    if (!authorized()) { fail("Input is off. Pair and connect first.");return; }
+    if (queuedInputs >= 32) {
+        emit stateChanged("Input queue is full. Wait for the host to catch up.");
+        return;
+    }
+    queuedInputs++;
+    flushInput();
+}
+void Client::flushInput() {
+    if (!authorized() || inputPending || !queuedInputs) return;
+    inputPending = true;
+    queuedInputs--;
+    post("/input", {{"sequence", ++sequence}}, [this](QJsonObject value) {
         const int count = value.value("events").toInt();
         if (count < 1) { fail("Host did not acknowledge routed input.");return; }
+        inputPending = false;
         acknowledgments++;
+        const auto inputGeneration = generation;
         emit inputAcknowledged(count);
+        if (generation == inputGeneration) flushInput();
     });
 }
 void Client::consume(const Part &part) {
     if(part.type=="image/jpeg") {
-        auto image=decodeImage(part.data);frames++;
+        auto image=decodeImage(part.data);frameSize=image.size();frames++;
         if(firstFrameMs<0) firstFrameMs=clock.nsecsElapsed()/1e6;
         emit frameReady(image);return;
     }
@@ -165,7 +182,7 @@ void Client::prepareAudio() {
 }
 void Client::startStream() {
     if(!authorized()||stream) return;
-    parser.reset();clock.start();audioArrivalMs=QJsonArray();frames=chunks=0;pcmBytes=playedBytes=droppedBytes=0;firstFrameMs=-1;durationMs=0;
+    parser.reset();frameSize = {};clock.start();audioArrivalMs=QJsonArray();frames=chunks=0;pcmBytes=playedBytes=droppedBytes=0;firstFrameMs=-1;durationMs=0;
     // Device negotiation can block: complete it before media starts arriving.
     const auto streamGeneration=generation;
     prepareAudio();
@@ -205,6 +222,8 @@ void Client::startStream() {
 void Client::forget() { disconnectLocal();token.clear(); }
 void Client::disconnectLocal() {
     generation++;
+    queuedInputs = 0;
+    inputPending = false;
     if(stream) {auto reply=stream;stream=nullptr;reply->abort();reply->deleteLater();}
     if(audioDevice) {SDL_CloseAudioDevice(audioDevice);audioDevice=0;}
     epoch=0;emit stateChanged("Disconnected — input off");
@@ -218,7 +237,7 @@ void Client::revoke() {
 }
 void Client::fail(QString reason) { disconnectLocal();emit failed(reason); }
 QJsonObject Client::metrics() const {
-    return {{"video_frames",frames},{"audio_chunks",chunks},{"received_pcm_bytes",double(pcmBytes)},
+    return {{"video_frames",frames},{"video_width",frameSize.width()},{"video_height",frameSize.height()},{"audio_chunks",chunks},{"received_pcm_bytes",double(pcmBytes)},
             {"queued_audio_bytes",double(playedBytes)},{"dropped_audio_bytes",double(droppedBytes)},
             {"input_acknowledgments",acknowledgments},{"first_decoded_frame_ms",firstFrameMs},{"stream_duration_ms",durationMs},{"observed_video_fps",durationMs>0?frames*1000/durationMs:0},
             {"audio_arrival_ms",audioArrivalMs},{"audio_sample_frames",audioSamples},{"audio_rate",audioRate},{"audio_channels",audioChannels},{"audio_status",audioDevice?int(SDL_GetAudioDeviceStatus(audioDevice)):0},{"audio_device_open_ms",audioOpenMs},{"audio_backend","SDL2"},{"audio_driver",QString::fromUtf8(SDL_GetCurrentAudioDriver()?SDL_GetCurrentAudioDriver():"none")},{"audio_processed_us",audioDevice?double(qMax<qint64>(0,playedBytes-droppedBytes-SDL_GetQueuedAudioSize(audioDevice)))*1e6/96000:0},

@@ -191,17 +191,24 @@ jobs:
           work/sdk-consumer/sdk_consumer
       - name: Exercise real GUI video audio input and virtual controller navigation
         run: |
-          python3 -m tools.check_local_host
           mkdir -p work/phase4-native
+          python3 -m tools.check_local_host --host work/native-package/bin/anydualplay-lab-host \
+            > work/phase4-native/installed-host.json
           revision=$(git rev-parse HEAD)
           for round in 1 2 3; do
             python3 -m streaming.native_client_trial --binary work/native-build/anydualplay \
               --output "work/phase4-native/round-$round" --source-revision "$revision"
           done
+          python3 -m streaming.native_client_trial --binary work/native-package/bin/anydualplay \
+            --output work/phase4-native/installed-640x400 --source-revision "$revision" --resolution 640x400
           dpkg-query -W > work/phase4-native/packages.txt
           for p in qt6-base-dev libsdl2-dev cmake ninja-build; do
             cat /usr/share/doc/$p/copyright >> work/phase4-native/dependency-copyrights.txt
           done
+      - name: Remove the disposable package prefix
+        run: |
+          cmake -E rm -rf work/native-package
+          test ! -e work/native-package
       - name: Preserve owned GUI and runtime evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -211,6 +218,27 @@ jobs:
             work/phase4-native/
             work/native-build/Testing/Temporary/LastTest.log
           retention-days: 14
+          if-no-files-found: error
+  linux-consolidation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install reviewed lab dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y ffmpeg pulseaudio xvfb xauth libx11-dev libxtst-dev
+      - name: Measure deadline pacing and sustained two-session software media
+        run: python3 -m streaming.linux_soak --output work/phase7a-soak --source-revision "$(git rev-parse HEAD)"
+      - name: Retain sanitized consolidation measurements
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase7a-linux-soak
+          path: work/phase7a-soak/result.json
+          retention-days: 7
           if-no-files-found: error
   multiplay-loopback:
     runs-on: ubuntu-24.04

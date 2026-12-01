@@ -133,7 +133,7 @@
           <p>AnyDualPlay is an open-source research project from JusticeGG-dev. We’re exploring how one Linux host can run separate interactive workloads, each with its own controls, picture, audio, and resource budget.</p>
           <div class="actions">
             <a class="button primary" href="#evidence">Explore the evidence</a>
-            <a class="button" href="#contribute">See contribution paths</a>
+            <a class="button" href="#contribute">Volunteer with Linux hardware</a>
           </div>
         </div>
         <figure class="diagram" id="how" aria-labelledby="diagram-title">
@@ -153,14 +153,14 @@
               <div class="session-end"><strong>Lab client B</strong><small>Session B grant</small></div>
             </div>
           </div>
-          <figcaption>Each session carries its own input and software media. Both routes were observed in a private laboratory environment.</figcaption>
+          <figcaption>Both virtual routes carried separate input and software media over loopback on a Linux test host.</figcaption>
         </figure>
       </section>
     </div>
 
     <section class="evidence shell" id="evidence" aria-labelledby="evidence-title">
-      <h2 id="evidence-title">What the lab has shown</h2>
-      <p class="section-intro">Each observation describes the workload, environment and test route recorded in the linked evidence.</p>
+      <h2 id="evidence-title">Linux lab capabilities and evidence</h2>
+      <p class="section-intro">The installable Linux research lab runs over loopback with a native Qt client. The project remains pre-alpha and v0.1 is blocked.</p>
       <div class="evidence-body">
         <div class="evidence-list">
           <article>
@@ -170,14 +170,20 @@
             · <a href="https://github.com/JusticeGG-dev/AnyDualPlay/blob/main/experiments/mission-002-linux-host.md">Resource enforcement report</a>
           </article>
           <article>
-            <h3>Paired streaming over loopback</h3>
-            <p>The Linux lab exercised TLS pairing, software video and audio, reconnect, and targeted revocation. The Qt client ran on Linux; Windows and macOS evidence covers builds and offscreen smoke tests.</p>
-            <a href="https://github.com/JusticeGG-dev/AnyDualPlay/blob/main/docs/phase-4/report.md">Shared client evidence</a>
+            <h3>Phase 7A · Installable loopback lab</h3>
+            <p>On one disposable Ubuntu runner, two 640×400 software streams each decoded 3,000 frames and received 1,000 PCM chunks in about 120 seconds, at 24.77–24.89 median receive FPS. The run exercised recovery and targeted revocation.</p>
+            <a href="https://github.com/JusticeGG-dev/AnyDualPlay/blob/main/docs/phase-7a/report.md">Phase 7A report</a>
+            · <a href="https://github.com/JusticeGG-dev/AnyDualPlay/blob/main/docs/phase-7a/linux-lab.md">Lab setup</a>
           </article>
           <article>
-            <h3>Desktop emulation and private placement</h3>
+            <h3>Experiments · Desktop emulation and placement</h3>
             <p>Owned Game Boy guests streamed on Linux. The desktop PS4 emulator experiment exercised a CPU callback. The placement replay used multiple host processes on one runner.</p>
             <a href="https://github.com/JusticeGG-dev/AnyDualPlay/blob/main/docs/phase-6/report.md">Emulation and placement evidence</a>
+          </article>
+          <article>
+            <h3>Phase 7B · Candidate under review</h3>
+            <p>Passing lab runs exercised two and four Linux services with separate users, CPU and memory limits, and Freeciv save/restore. Physical validation remains pending.</p>
+            <a href="https://github.com/JusticeGG-dev/AnyDualPlay/pull/64">Review and CI evidence</a>
           </article>
         </div>
         <aside class="limits" aria-labelledby="limits-title">
@@ -188,7 +194,7 @@
             <li>Physical audio sync and end-to-end video measurements</li>
             <li>In-game save integration</li>
           </ul>
-          <p>Steam Deck remains a test track. Native console hosting remains blocked in the reviewed public interfaces. There is no supported release.</p>
+          <p>Steam Deck remains a test track. Native console hosting remains blocked in the reviewed public interfaces.</p>
           <a href="https://github.com/JusticeGG-dev/AnyDualPlay/blob/main/docs/compatibility.md">Platform evidence matrix</a>
         </aside>
       </div>
@@ -196,8 +202,8 @@
 
     <section class="contribute" id="contribute" aria-labelledby="contribute-title">
       <div class="shell">
-        <h2 id="contribute-title">Ways to contribute</h2>
-        <p class="section-intro">Start with one reproducible result, one reviewed measurement plan, or one documented blocker.</p>
+        <h2 id="contribute-title">Help validate on Linux hardware</h2>
+        <p class="section-intro">We’re looking for volunteers with Linux PCs or Steam Decks. Tell us what hardware you already have and one test you could help plan. Two client devices, physical controllers or audio outputs are especially useful for future multi-device trials.</p>
         <div class="paths">
           <article>
             <span class="level">Starter</span>
@@ -216,6 +222,8 @@
           </article>
         </div>
         <div class="contribute-links">
+          <a href="https://github.com/JusticeGG-dev/AnyDualPlay/discussions">Volunteer in GitHub Discussions</a>
+          <a href="https://github.com/JusticeGG-dev/AnyDualPlay/blob/main/docs/phase-7a/hardware-protocol.md">Read the hardware protocol</a>
           <a href="https://github.com/JusticeGG-dev/AnyDualPlay/blob/main/CONTRIBUTING.md">Read the contribution guide</a>
           <a href="https://github.com/JusticeGG-dev/AnyDualPlay/issues">Browse the issues</a>
           <a href="https://github.com/JusticeGG-dev/AnyDualPlay/blob/main/SECURITY.md">Security and private reporting</a>

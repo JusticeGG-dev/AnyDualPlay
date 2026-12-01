@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Interactive bounded loopback host for the native research client. Linux only."""
-import argparse,json,os,platform,select,subprocess,sys,tempfile,threading,time
+import argparse,json,os,platform,select,signal,subprocess,sys,tempfile,threading,time
 from pathlib import Path
 from core.engine import SessionEngine
 from core.hybrid import Workload
@@ -9,12 +9,12 @@ from core.session_budget import Budget
 from platforms.linux.slots import session_slots
 from streaming.auth import Grants
 from streaming.backend import LocalX11Backend
-from streaming.experiment import make_certificate
-from streaming.media import PrivateAudio
+from streaming.tls import make_certificate
+from streaming.media import LAB_VIEWPORTS, PrivateAudio
 from streaming.server import LabServer
 
 
-def serve(duration=120, sessions=2, *, workload=Workload.LINUX_PROBE, variant=0):
+def serve(duration=120, sessions=2, *, workload=Workload.LINUX_PROBE, variant=0, resolution=LAB_VIEWPORTS[0], stop_requested=None):
     if platform.system()!='Linux' or os.geteuid()==0 or not 1<=duration<=300:
         raise RuntimeError('non-root disposable Linux, duration 1..300 seconds required')
     # Interactive lab runs use the same bounded workload profile as the CI trial.
@@ -23,6 +23,10 @@ def serve(duration=120, sessions=2, *, workload=Workload.LINUX_PROBE, variant=0)
     emulated = workload in CORES
     if workload != Workload.LINUX_PROBE and (not emulated or sessions != 1):
         raise ValueError("only one allowlisted emulator per lab host process is supported")
+    if resolution not in LAB_VIEWPORTS or (emulated and resolution != LAB_VIEWPORTS[0]):
+        raise ValueError("the selected workload does not support this bounded lab viewport")
+    if stop_requested is None:
+        stop_requested = threading.Event()
     identities = session_slots(sessions)
     engine=audio=server=thread=None
     with tempfile.TemporaryDirectory(prefix='adp-client-host-') as directory:
@@ -35,7 +39,7 @@ def serve(duration=120, sessions=2, *, workload=Workload.LINUX_PROBE, variant=0)
             if emulated:
                 audio.start()
             backend = (GameBoyBackend(root, probe, audio, workload, variant) if emulated
-                       else LocalX11Backend(root, probe, max_sessions=sessions))
+                       else LocalX11Backend(root, probe, max_sessions=sessions, screen_size=resolution))
             engine=SessionEngine(backend,Budget(sessions,640*sessions,0))
             accesses={name:engine.start('local-'+name,Budget(1,640,0)) for name in identities}
             if not emulated:
@@ -48,7 +52,7 @@ def serve(duration=120, sessions=2, *, workload=Workload.LINUX_PROBE, variant=0)
             print(json.dumps({'url':'https://127.0.0.1:'+str(server.server_address[1]),'certificate':str(cert),
                               'expires_in_seconds':duration,'commands':[f'{operation} {name}' for operation in ('approve','revoke') for name in identities]+['quit']}),flush=True)
             deadline=time.monotonic()+duration
-            while time.monotonic()<deadline:
+            while not stop_requested.is_set() and time.monotonic() < deadline:
                 if not select.select([sys.stdin],[],[],min(1,max(0,deadline-time.monotonic())))[0]:continue
                 line=sys.stdin.readline()
                 if not line or line.strip()=='quit':break
@@ -80,5 +84,10 @@ if __name__=='__main__':
     parser.add_argument('--workload', default=Workload.LINUX_PROBE.value,
                         choices=[mode.value for mode in (Workload.LINUX_PROBE, *CORES)])
     parser.add_argument('--variant', type=int, choices=(0, 1), default=0)
+    viewports = {f'{width}x{height}': (width, height) for width, height in LAB_VIEWPORTS}
+    parser.add_argument('--resolution', choices=viewports, default='320x200')
     options = parser.parse_args()
-    serve(options.duration, options.sessions, workload=Workload(options.workload), variant=options.variant)
+    stop_requested = threading.Event()
+    signal.signal(signal.SIGTERM, lambda _signal, _frame: stop_requested.set())
+    serve(options.duration, options.sessions, workload=Workload(options.workload), variant=options.variant,
+          resolution=viewports[options.resolution], stop_requested=stop_requested)

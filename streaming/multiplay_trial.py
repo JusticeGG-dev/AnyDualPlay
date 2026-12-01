@@ -18,7 +18,7 @@ from platforms.linux.host.gpu import render_devices, validate_vaapi_h264
 from streaming.auth import Grants
 from streaming.backend import LocalX11Backend
 from streaming.client import Client
-from streaming.experiment import make_certificate
+from streaming.tls import make_certificate
 from streaming.media import PrivateAudio, tone_frequency
 from streaming.phase5_games import launch_games, run_freeciv
 from streaming.phase5_video import measure

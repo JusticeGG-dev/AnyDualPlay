@@ -17,7 +17,7 @@ class LabServer(ThreadingHTTPServer):
     request_queue_size = 8
     allow_reuse_address = False
 
-    def __init__(self, address, cert, key, grants, backend, audio, *, video_frames=10, fps=10, audio_every=1, cache_capacity=2):
+    def __init__(self, address, cert, key, grants, backend, audio, *, video_frames=10, fps=10, audio_every=1, cache_capacity=2, fixed_delay=False):
         if address[0] != '127.0.0.1':
             raise ValueError('only numeric IPv4 loopback is permitted')
         if type(video_frames) is not int or not 1 <= video_frames <= 120 or fps not in (10,30) or audio_every not in (1,3):
@@ -25,6 +25,7 @@ class LabServer(ThreadingHTTPServer):
         if type(cache_capacity) is not int or not 1 <= cache_capacity <= 16:
             raise ValueError('invalid JPEG cache capacity')
         self.video_frames, self.fps, self.audio_every = video_frames, fps, audio_every
+        self.fixed_delay = fixed_delay
         self.grants, self.backend, self.audio = grants, backend, audio
         self.instance = secrets.token_hex(16)
         self.slots = threading.BoundedSemaphore(8)
@@ -171,6 +172,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header('Cache-Control','no-store')
                 self.end_headers()
                 streaming = True
+                start = time.monotonic()
+                interval = 1 / self.server.fps
                 for frame_index in range(self.server.video_frames):
                     if self.server.closed.is_set():
                         return
@@ -186,7 +189,9 @@ class Handler(BaseHTTPRequestHandler):
                             self.wfile.write(b'--adp-frame\r\nContent-Type: audio/pcm\r\nContent-Length: ' + str(len(pcm)).encode() + b'\r\n\r\n' + pcm + b'\r\n')
                         self.wfile.flush()
                     self.server.grants.action(token,epoch,packet)
-                    time.sleep(1/self.server.fps)
+                    delay = interval if self.server.fixed_delay else start + (frame_index + 1) * interval - time.monotonic()
+                    if self.server.closed.wait(max(0, delay)):
+                        return
                 self.server.grants.action(token, epoch, lambda _grant: self.wfile.write(b'--adp-frame--\r\n'))
                 return
             self.send(404, {'error':'unsupported endpoint'})
