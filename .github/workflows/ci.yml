@@ -179,6 +179,7 @@ jobs:
           sudo apt-get install --no-install-recommends -y ffmpeg pulseaudio xvfb xauth libx11-dev libxtst-dev libsdl2-dev qt6-base-dev ninja-build iproute2
       - name: Stage maintained codecs and build the existing SDK
         run: |
+          install -d work
           docker build -f tools/phase7c/Codec.Dockerfile -t adp-phase7c-codecs .
           sh tools/phase7c/stage-codecs.sh
           cmake -S clients/shared -B work/phase7c-client -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -209,6 +210,7 @@ jobs:
           install -d work/phase7c-inventory
           codec_root=/opt/anydualplay-phase7c-codecs
           cp "$codec_root/codec-packages.tsv" "$codec_root/codec-origins.txt" work/phase7c-inventory/
+          if test -f work/phase7c-codec-linkage.txt; then cp work/phase7c-codec-linkage.txt work/phase7c-inventory/; fi
           for item in ffmpeg libavcodec61 libavformat61 libavdevice61 libx264-164; do
             cp "$codec_root/usr/share/doc/$item/copyright" "work/phase7c-inventory/$item-copyright.txt"
           done

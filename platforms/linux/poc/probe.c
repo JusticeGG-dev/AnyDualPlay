@@ -68,6 +68,8 @@ int main(int argc, char **argv) {
                 XSync(d, False);
             }
         }
+    } else if (argc == 2 && !strcmp(argv[1], "ready")) {
+        XSync(d, False);
     } else if (argc == 2 && (!strcmp(argv[1], "key") || !strcmp(argv[1], "key-hold"))) {
         int a, b, c, v;
         if (!XTestQueryExtension(d, &a, &b, &c, &v)) return 3;

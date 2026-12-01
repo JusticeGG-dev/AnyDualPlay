@@ -13,7 +13,15 @@ sudo tee "$codec_root/adp-ffmpeg" >/dev/null <<'WRAPPER'
 set -eu
 root=/opt/anydualplay-phase7c-codecs
 lib=$root/usr/lib/x86_64-linux-gnu
-exec "$lib/ld-linux-x86-64.so.2" --inhibit-cache --library-path "$lib" "$root/usr/bin/ffmpeg" "$@"
+exec "$lib/ld-linux-x86-64.so.2" --inhibit-cache --library-path "$lib:$lib/pulseaudio" "$root/usr/bin/ffmpeg" "$@"
 WRAPPER
 sudo chmod 0755 "$codec_root/adp-ffmpeg"
 "$codec_root/adp-ffmpeg" -version
+
+lib="$codec_root/usr/lib/x86_64-linux-gnu"
+"$lib/ld-linux-x86-64.so.2" --inhibit-cache --library-path "$lib:$lib/pulseaudio" \
+  --list "$codec_root/usr/bin/ffmpeg" > work/phase7c-codec-linkage.txt
+if awk '/ => \// && $3 !~ /^\/opt\/anydualplay-phase7c-codecs\// { print; outside=1 } END { exit !outside }' work/phase7c-codec-linkage.txt; then
+  echo 'Selected FFmpeg resolved a shared library outside the staged Debian archive.' >&2
+  exit 2
+fi
