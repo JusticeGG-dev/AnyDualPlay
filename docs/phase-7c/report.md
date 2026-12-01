@@ -27,6 +27,33 @@ It records total segment time separately from the decoded-frame span.
 This is a numerical software test. Physical endpoint timing, A/V sync and
 continuous multi-hour operation require separate instrumentation.
 
+## Controlled results
+
+The [controlled run](https://github.com/JusticeGG-dev/AnyDualPlay/actions/runs/46646103094)
+exercised revision `845825eea689b8d2139573d38a5ca6ca56d8e432`. Both scenarios
+ran two clients concurrently, each receiving 180 decoded 1280×720 frames.
+Per-client distinct sampled images ranged from 178 to 180. The SDK observed
+28.79–28.91 FPS over the full request, including buffering and shutdown.
+First decoded frame was 505.0–563.0 ms. Client-side inter-frame p95 was
+71.6–76.8 ms. The decoded interval shows burst and drain behavior and does
+not establish a steady 30-FPS display cadence.
+
+The two AAC tones were distinguished, with 577,536–579,584 PCM bytes decoded
+per measured segment and zero discards at the SDL dummy output. The earlier
+[control](https://github.com/JusticeGG-dev/AnyDualPlay/actions/runs/46645527495)
+had recorded 38,400 discarded bytes per client. The revised SDL queue keeps
+an explicit 76,800-byte ceiling for the experimental route and uses shorter
+demux probing. The original profile's buffering policy remains in effect.
+
+Both cases observed the selected persistent encoder in each DynamicUser
+cgroup and passed four cold starts per topology. The private case used
+authenticated SSH on a veth pair with no default route and rejected a wrong
+session TLS certificate before pairing. Both cases exercised input,
+reconnect, revocation and cleanup. The measured performance
+applies to a hosted software experiment with the project-owned fixture.
+[Raw measurements, package inventory and checksums](../../experiments/evidence/phase-7c/README.md)
+· [Mission status](acceptance.json).
+
 ## Dependency decision
 
 - **FFmpeg CLI.** The current lab can retain its Qt and authenticated transport

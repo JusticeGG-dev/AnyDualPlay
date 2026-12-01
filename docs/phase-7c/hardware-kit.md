@@ -22,7 +22,9 @@ and [release criteria](../phase-2/gates.json).
    X11/PulseAudio host, OpenSSL, Xauth, a C compiler and X11/XTest headers. Build
    the existing shared Qt SDK as described in the [client README](../../clients/shared/README.md).
    Use a reviewed, currently maintained distro FFmpeg with H.264 and AAC.
-   A known package version alone cannot establish decoder security.
+   A known package version alone cannot establish decoder security. The plain
+   Ubuntu Noble FFmpeg build from the older lab is outside the maintained
+   codec case. Use the same reviewed executable for preflight and operation.
 
 ```sh
 python3 -m platforms.linux.host.diagnostics --desktop > device-inventory.json

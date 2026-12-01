@@ -1,0 +1,22 @@
+{
+  "source_revision": "845825eea689b8d2139573d38a5ca6ca56d8e432",
+  "controlled_run": "https://github.com/JusticeGG-dev/AnyDualPlay/actions/runs/46646103094",
+  "physical_validation": false,
+  "missions": {
+    "M048": {
+      "result": "partial",
+      "observed": "Private OpenSSH forwarding between unprivileged Qt clients and integrated Linux host workers in separate software namespaces, certificate isolation, cleanup and four cold starts per network scenario.",
+      "remaining": "Independent physical host/client routes, device ownership, GPU resource enforcement, physical A/V and timing, and reviewed hardware evidence."
+    },
+    "M049": {
+      "result": "partial",
+      "observed": "Concurrent moving 1280x720 H.264 and AAC through the existing TLS protocol and Qt SDK. Selected Debian FFmpeg executed within both host cgroups. Qt decoded 180 frames per client and the first SDL test segments had no PCM discards.",
+      "remaining": "Sustained and comparable testing under physical load, per-platform media review, complete dependency and advisory review, and distribution decision."
+    },
+    "M016": {
+      "result": "partial",
+      "review": "saves.md"
+    }
+  },
+  "release_gate": "../phase-2/gates.json"
+}
