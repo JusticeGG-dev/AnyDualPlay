@@ -167,3 +167,10 @@ The [mission numbering cross-reference](docs/phase-7b/mission-numbering.md)
 preserves the historical M000–M050 range, the M001–M051 engineering matrix,
 and the parallel website, documentation, plugin and collaborator goals.
 See the [authorization](docs/phase-7b/authorization.json) for current scope.
+
+### Phase 7C review (M048 and M049)
+
+See the [hardware qualification and media report](docs/phase-7c/report.md),
+[operator kit](docs/phase-7c/hardware-kit.md), and
+[Freeciv evidence review](docs/phase-7c/saves.md). Physical qualification and
+the original v0.1 gate still require reviewed device and workload evidence.

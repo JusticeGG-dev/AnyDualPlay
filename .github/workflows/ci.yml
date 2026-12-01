@@ -175,8 +175,9 @@ jobs:
           persist-credentials: false
       - name: Install disposable host and SDK prerequisites
         run: |
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends -y ffmpeg pulseaudio xvfb xauth libx11-dev libxtst-dev libsdl2-dev qt6-base-dev ninja-build iproute2
+          apt_options=(-o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 -o Acquire::Retries=2)
+          sudo timeout 150s apt-get "${apt_options[@]}" update
+          sudo timeout 150s apt-get "${apt_options[@]}" install --no-install-recommends -y ffmpeg pulseaudio xvfb xauth libx11-dev libxtst-dev libsdl2-dev qt6-base-dev ninja-build iproute2
       - name: Stage maintained codecs and build the existing SDK
         run: |
           install -d work
